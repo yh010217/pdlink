@@ -1,0 +1,52 @@
+# pdlink — 작업 관리
+
+기획서(이미지/PDF/PPT/Figma) 특정 영역에 고유 ID(`SPEC-xxx`)를 발급하고, 코드 주석과 양방향으로 연결하는 서비스.
+
+> Step ↔ 코드 폴더: 1=`web/`, 2=`vscode-extension/`, 3=`gitlab-sync/`, 4=`intellij-plugin/` (각각 독립 프로젝트)
+>
+> 이 폴더는 작업 기록용. Claude Code에서는 `/task-flow` 스킬로 진행/기록한다. 새 세션 시작 시 **README → PROGRESS.md → DECISIONS.md → 진행 중 task** 순서로 읽고 이어서 작업한다.
+
+## 전체 로드맵
+
+| Step | 내용 | 상태 | 문서 |
+|---|---|---|---|
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 계획 완료 / 스택 미정 | [step1/](step1/00-overview.md) |
+| 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
+| 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
+| 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
+
+## Step 1 Task 목록
+
+| ID | 작업 | 우선순위 | 상태 |
+|---|---|---|---|
+| [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ⚪ 스택 확정 대기 |
+| [T1-02](step1/T1-02-data-model.md) | 데이터 모델 & 저장소 | P0 | ⚪ |
+| [T1-03](step1/T1-03-document-upload-api.md) | 문서 업로드 & 페이지 이미지화 API | P0 | ⚪ |
+| [T1-04](step1/T1-04-pin-api.md) | 핀(Spec) CRUD + ID 발급 API | P0 | ⚪ |
+| [T1-05](step1/T1-05-document-list-ui.md) | 문서 목록 / 업로드 UI | P0 | ⚪ |
+| [T1-06](step1/T1-06-carousel-viewer.md) | 캐러셀 뷰어 | P0 | ⚪ |
+| [T1-07](step1/T1-07-box-drag-pin.md) | 영역 드래그 & 핀 생성 | P0 | ⚪ |
+| [T1-08](step1/T1-08-pin-list-edit.md) | 핀 목록 / 수정 / 삭제 UI | P1 | ⚪ |
+| [T1-09](step1/T1-09-copy-id-template.md) | ID 복사 / 주석 템플릿 복사 | P0 | ⚪ |
+| [T1-10](step1/T1-10-deeplink-highlight.md) | 딥링크 & 하이라이트 뷰 | P0 | ⚪ |
+| [T1-11](step1/T1-11-embed-mode.md) | Embed(iframe) 모드 — Step 2 대비 | P2 | ⚪ |
+| [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | ⚪ |
+| [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | ⚪ |
+
+상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
+
+## 권장 진행 순서
+
+```
+T1-01 → T1-02 → (T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
+                                                                   └ 이후: T1-11, T1-12
+```
+
+**MVP 완료 기준**: 이미지/PDF 올림 → 캐러셀로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
+
+## 파일 규칙
+
+- `PROGRESS.md` — 날짜별 작업 로그. 작업 끝날 때마다 append.
+- `DECISIONS.md` — 확정/미확정 결정 사항. 결정 바뀌면 여기 먼저 갱신.
+- 각 task 파일 하단 `## 작업 메모`에 구현 중 알게 된 것, 남은 TODO 기록.
+- task 상태 바뀌면 이 README 표도 같이 갱신.

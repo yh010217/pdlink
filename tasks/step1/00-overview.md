@@ -1,0 +1,92 @@
+# Step 1 — 코어 서버 + 기획자용 웹 뷰어
+
+## 목표
+
+이미지(다중 업로드/클립보드 붙여넣기)·PDF·(후순위)PPT/Figma를 올리면 캐러셀로 보여주고, 마우스로 영역(Box)을 드래그해 포스트잇(고유 ID `SPEC-xxx`)을 발급하는 웹 서버.
+
+익스텐션 없이도 개발자가 `// @spec: https://<host>/view/SPEC-104 (결제 예외처리)` 형태로 주석을 달고 Ctrl+클릭으로 기획서를 볼 수 있으면 성공.
+
+## 범위
+
+**포함 (MVP)**
+1. 문서/이미지 뷰어 & 캐러셀 — 다중 이미지, PDF, 클립보드 붙여넣기
+2. 영역 드래그 & 포스트잇 생성 — `name`, `description` 입력 후 저장
+3. 고유 ID 발급 & 복사 — [ID 복사], [주석 템플릿 복사]
+4. 딥링크 — `/view/SPEC-xxx` 접속 시 해당 페이지로 이동 + 박스 하이라이트(반짝임)
+
+**후순위 (MVP 이후)**
+- PPT/Word 변환, Figma 링크 import (T1-12)
+- iframe embed 모드 (T1-11, Step 2 진입 전)
+
+**제외**
+- 코드 ↔ 스펙 연결 정보 (Step 3)
+- IDE 연동 (Step 2)
+
+## 도메인 모델 (초안, 스택 확정 후 구체화)
+
+```
+Document  1 ── N  Page  1 ── N  Pin(Spec)
+
+Document: docId(DOC-n), title, totalPages, createdAt, updatedAt, (projectId?)
+Page:     docId, pageNumber(1-base), imageUrl, width, height
+Pin:      specId(SPEC-n, 전역 시퀀스), docId, pageNumber,
+          name, description, x1, y1, x2, y2 (0~1),
+          createdBy?, createdAt, updatedAt, deletedAt?
+```
+
+- `x1 < x2`, `y1 < y2`로 저장 시 정규화 (드래그 방향 무관)
+- `SPEC-n`은 재사용 금지 (D-04)
+
+## 핀 메타데이터 API 응답 (계약 — Step 2/3 공용)
+
+`GET /api/specs/{specId}`
+
+```json
+{
+  "specId": "SPEC-1042",
+  "name": "장바구니 쿠폰 중복 적용 제한",
+  "description": "타임세일 상품이 포함된 경우 등급 쿠폰은 비활성화 처리함",
+  "document": {
+    "docId": "DOC-55",
+    "title": "2026_주문결제_화면정의서_v1.2",
+    "pageNumber": 4,
+    "totalPages": 15,
+    "pageImageUrl": "https://.../docs/DOC-55/page-4.webp"
+  },
+  "position": { "x1": 0.12, "y1": 0.35, "x2": 0.48, "y2": 0.60 },
+  "viewerUrl": "https://.../docs/DOC-55?page=4&highlight=SPEC-1042"
+}
+```
+
+## API 목록 (초안)
+
+| Method | Path | 설명 | Task |
+|---|---|---|---|
+| GET | `/api/documents` | 문서 목록 | T1-03 |
+| POST | `/api/documents` | 문서 생성 (이미지 N장 / PDF) | T1-03 |
+| GET | `/api/documents/{docId}` | 문서 + 페이지 목록 | T1-03 |
+| POST | `/api/documents/{docId}/pages` | 페이지 추가 (붙여넣기 등) | T1-03 |
+| DELETE | `/api/documents/{docId}` | 문서 삭제 | T1-03 |
+| GET | `/api/documents/{docId}/specs` | 문서 내 핀 목록 | T1-04 |
+| POST | `/api/documents/{docId}/specs` | 핀 생성 → specId 발급 | T1-04 |
+| GET | `/api/specs/{specId}` | 핀 메타데이터 (위 계약) | T1-04 |
+| PATCH | `/api/specs/{specId}` | 핀 수정 (name/description/position) | T1-04 |
+| DELETE | `/api/specs/{specId}` | 핀 삭제 (soft) | T1-04 |
+
+## 화면 / 라우트 (초안)
+
+| 경로 | 화면 |
+|---|---|
+| `/` | 문서 목록 + 업로드 |
+| `/docs/{docId}?page=N&highlight=SPEC-x` | 캐러셀 뷰어 + 핀 오버레이 + 사이드 핀 목록 |
+| `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 |
+
+## 완료 기준 (DoD)
+
+- [ ] 이미지 여러 장 / PDF / 클립보드 붙여넣기로 문서 생성 가능
+- [ ] 캐러셀에서 페이지 이동(버튼, 키보드 ←→, 썸네일)
+- [ ] 박스 드래그 → 팝업 → 저장 시 `SPEC-n` 발급, 새로고침 후에도 유지
+- [ ] [ID 복사], [주석 템플릿 복사] 동작
+- [ ] `/view/SPEC-n` 접속 → 해당 페이지 + 박스 하이라이트
+- [ ] `GET /api/specs/{specId}`가 위 계약대로 응답
+- [ ] 창 크기를 바꿔도 박스 위치가 이미지와 일치
