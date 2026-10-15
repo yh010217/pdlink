@@ -22,11 +22,12 @@ src/
 ├── app/       진입점(main.tsx), 라우터, RequireAuth(로그인 가드), RootLayout, 디자인 토큰(tokens.css), 전역 스타일(index.css)
 ├── pages/     라우트 단위 화면
 │              login · document-list · document-viewer · spec-redirect(/view/:specId) · not-found
-├── widgets/   page-viewer(세로 스크롤 + 핀 오버레이) · page-toc(좌측 목차) · spec-side-panel(핀 목록)
+├── widgets/   app-sidebar(좌측 내비, 접기) · page-viewer(세로 스크롤 + 핀 오버레이) · page-toc(뷰어 목차)
+│              spec-side-panel(핀 목록)
 ├── features/  auth(로그인·가입) · upload-document(새 문서·페이지 추가) · create-spec(박스 그리기·입력)
-│              edit-spec(수정·삭제) · copy-spec(ID/링크/주석 복사)
+│              edit-spec(수정·삭제) · copy-spec(ID/링크/주석 복사) · view-code-links(문서 카드 "코드 확인")
 ├── entities/  user(API·로그인 상태) · document(API·타입) · spec(API·타입·링크/주석 문자열)
-└── shared/    api(fetch/업로드 래퍼, 토큰 보관) · lib(복사, 붙여넣기, 포맷) · ui(Modal, toast)
+└── shared/    api(fetch/업로드 래퍼, 토큰 보관) · lib(복사, 붙여넣기, 포맷, 저장되는 on/off) · ui(Modal, toast, 아이콘)
 ```
 
 자주 바꿀 곳

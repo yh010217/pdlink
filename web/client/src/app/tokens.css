@@ -122,7 +122,11 @@
   --z-modal: 100;
   --z-toast: 200;
 
-  --header-height: 52px;
+  /* 앱 레이아웃 */
+  --sidebar-width: 232px;
+  --sidebar-collapsed-width: 72px;
+  --page-padding-y: 28px; /* 본문 여백 (문서 뷰어는 이 값만큼 걷어내 꽉 채움) */
+  --page-padding-x: 32px;
 
   /* ---------- 3. 컴포넌트 토큰 ---------- */
   /* 버튼 (DESIGN.md §3 버튼 표) */
@@ -140,6 +144,22 @@
   --btn-danger-hover-bg: var(--color-danger-bg);
   --btn-disabled-bg: var(--color-disabled-bg);
   --btn-disabled-text: var(--color-disabled-text);
+
+  /* 앱 사이드바 (DESIGN.md §3 헤더·사이드바) */
+  --sidebar-bg: var(--color-background);
+  --sidebar-item-text: var(--color-text-muted);
+  --sidebar-item-hover-bg: var(--color-hover);
+  --sidebar-item-active-bg: var(--color-selected-bg);
+  --sidebar-item-active-text: var(--color-interactive);
+  --sidebar-mark-bg: var(--color-capy-brown); /* 로고 마크 — 브랜드 귀여움은 로고에 */
+  --sidebar-mark-text: var(--color-dark-brown);
+
+  /* 툴팁 (접힌 사이드바 메뉴 이름 등) */
+  --tooltip-bg: var(--color-inverse-bg);
+  --tooltip-text: var(--color-inverse-text);
+
+  /* 문서 카드 */
+  --doc-thumb-bg: var(--color-muted-bg); /* 썸네일 영역 바탕 — 그 위 첫 페이지는 종이처럼 */
 
   /* 입력 */
   --input-bg: var(--color-surface);
