@@ -51,6 +51,10 @@ GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ─�
 | [T3-03](T3-03-scan-webhook.md) | 스캔(전체/증분) & Webhook | P0 | ✅ |
 | [T3-04](T3-04-links-ui.md) | 연결된 코드 API & 뷰어 표시 | P0 | ✅ |
 | [T3-05](T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
+| [T3-06](T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) | P0 | ⚪ |
+| [T3-07](T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) | P0 | ⚪ |
+
+> T3-06/07: 매핑 파일(C-30~C-32, [`../spec-link-file-format.md`](../spec-link-file-format.md))을 스캔해 역방향에 포함. **worktree `../pdlink-web-links`(브랜치 `feature/spec-link-web`)에서 별도 채팅으로 작업** (C-31, J-L-10)
 
 ## 완료 기준 (DoD)
 - [ ] GitLab에 Webhook 등록 → develop에 `@spec` 주석 Push → 웹 뷰어 핀 선택 시 해당 파일·줄 링크 표시

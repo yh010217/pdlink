@@ -52,7 +52,11 @@
 - **2025.2 기준 빌드 확인은 보류** (사용자 요청, IDE 약 1GB 다운로드) — 설치된 2025.3.3 기준으로만 빌드 확인. T4-06 + `intellij-plugin/README.md` "배포 전 확인"에 절차 문서화
 - Step 2 실사용 테스트(사용자): CodeLens·호버 텍스트·패널 동작 확인. 호버 페이지 이미지는 http 차단 → `data:` URI(큰 이미지 10만 자 제한에 잘림) → 로컬 파일(빈칸) 모두 실패 → **T2-06 신설, 보류** (임시: `devpbara.hover.showImage: false`)
 
+- 결정 확정: C-30(매핑 파일 방식 추가, 주석 병행, 순서 없음) · C-31(웹 역방향 포함, 웹은 worktree `../pdlink-web-links` 별도 채팅) · C-32(Java/JS/TS/Python, `.devpbara/{언어}.json`으로 선택)
+- 공통 형식 문서 `tasks/spec-link-file-format.md` (형식·심볼 표기·텍스트 기반 위치 찾기·예시표), 판단 J-L-01~10, task T2-07/08 · T3-06/07 · T4-07/08 추가
+
 **다음 할 일**
+- 매핑 파일: (main) T2-07 → T2-08 → T4-07 → T4-08 / (worktree `feature/spec-link-web`) T3-06 → T3-07
 - (보류) T2-06 호버 페이지 이미지 — 권장안: 서버 썸네일(`?w=480`) + `data:` URI
 - (배포 전) T4-06: `intellij-plugin`에서 2025.2 기준 `buildPlugin` → zip 설치 → 체크리스트 (`intellij-plugin/README.md` "배포 전 확인")
 - (사용자, 마지막에) MariaDB DB 생성 → `web/.env` 작성 → `scripts/build.ps1` → `scripts/run.ps1` → 전체 흐름 확인 (`web/README.md` "배포 실행")

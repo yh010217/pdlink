@@ -33,6 +33,9 @@
 | C-27 | Step 4 최소 지원 버전: **2025.2** (since-build 252, 상한 없음) | 사용자 결정. 팀 버전 편차 약간 허용 + 최신 API(JCEF, Code Vision) |
 | C-28 | Step 4 배포: **zip 수동 설치** (Settings › Plugins › Install Plugin from Disk) | 사용자 결정. VS Code `.vsix`와 같은 방식. 사내 플러그인 저장소는 필요 시 추가 |
 | C-29 | Step 4 구현 언어: **Java 21** (Gradle Groovy DSL, IntelliJ Platform Gradle Plugin 2.x) | 사용자 결정. 팀 BE와 같은 언어로 직접 수정하기 쉽게 |
+| C-30 | **매핑 파일 방식 추가** — 저장소 `.devpbara/`에 "코드 심볼 ↔ SPEC" 매핑(CodeTour 느낌, **순서 없음**). `@spec` 주석 방식도 **유지(병행)** | 사용자 결정 (2026-10-15). 코드 수정 없이 한곳에서 관리. 형식·규칙: [`spec-link-file-format.md`](spec-link-file-format.md) |
+| C-31 | 매핑은 **웹 역방향(기획서 → 코드)까지 이번 범위**. 웹(BE+FE) 작업은 **git worktree `../pdlink-web-links`(브랜치 `feature/spec-link-web`)에서 별도 채팅**으로, IDE(VS Code·IntelliJ)는 main에서 | 사용자 결정. 병렬 작업 격리 |
+| C-32 | 매핑 대상 언어: **Java, JS, TS, Python**. 언어 선택 = **`.devpbara/{언어}.json` 파일을 두는 것** (예: `java.json`, `ts.json`) | 사용자 결정. 쓰는 언어 파일만 만들면 됨 |
 | C-30 | 문서 뷰어 레이아웃: **좌측 목차(페이지 썸네일) + 가운데 세로 스크롤 + 우측 핀 목록** (가로 캐러셀 폐기) | 사용자 결정(화면 시안 제공, 2026-10-15). 세부는 T1-15 |
 
 ## 미정 (사용자 결정 필요)
