@@ -291,8 +291,8 @@ export function DocumentViewerPage() {
             <strong>{issued.name}</strong>
           </p>
           <p className="muted">코드 주석에 붙여 넣어 기획서와 연결하세요.</p>
+          <CopySpecButtons specId={issued.specId} name={issued.name} />
           <div className="form-actions">
-            <CopySpecButtons specId={issued.specId} name={issued.name} />
             <span className="spacer" />
             <button
               type="button"

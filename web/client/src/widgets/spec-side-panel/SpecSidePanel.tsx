@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Spec } from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
+import { IconEdit } from '@/shared/ui';
 import { SpecCodeLinks } from './SpecCodeLinks';
 
 interface SpecSidePanelProps {
@@ -104,10 +105,12 @@ export function SpecSidePanel({
                 {selected && <SpecCodeLinks specId={spec.specId} />}
                 {selected && (
                   <div className="spec-item-actions">
-                    <CopySpecButtons specId={spec.specId} name={spec.name} />
-                    <button type="button" className="btn btn--small" onClick={() => onEdit(spec)}>
-                      수정
-                    </button>
+                    <CopySpecButtons key={spec.specId} specId={spec.specId} name={spec.name}>
+                      <button type="button" className="btn action-btn" onClick={() => onEdit(spec)}>
+                        <IconEdit size={16} />
+                        수정
+                      </button>
+                    </CopySpecButtons>
                   </div>
                 )}
               </li>

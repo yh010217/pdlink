@@ -7,4 +7,5 @@ export type {
   CreateSpecInput,
   UpdateSpecInput,
 } from './api';
-export { specShortUrl, specCommentTemplate } from './links';
+export { specShortUrl, specCommentTemplate, COMMENT_STYLES } from './links';
+export type { CommentStyle } from './links';

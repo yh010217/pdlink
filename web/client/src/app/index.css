@@ -1501,16 +1501,61 @@ label.btn:focus-within {
 }
 
 .spec-item-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 0 12px 10px;
+  padding: 0 12px 12px;
 }
 
-.copy-buttons {
-  display: inline-flex;
-  flex-wrap: wrap;
+/* 세로 액션 목록: 가로로 꽉 찬 Outline 버튼을 줄세움 (핀 카드·발급 창) */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-btn {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.action-btn > svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.action-hint {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.action-chevron {
+  margin-left: auto;
+  transition: transform var(--duration-fast);
+}
+
+.action-btn[aria-expanded='true'] .action-chevron {
+  transform: rotate(180deg);
+}
+
+/* 펼친 하위 버튼: 들여쓰기 + 왼쪽 선으로 위계 표시 */
+.action-sub {
+  display: flex;
+  flex-direction: column;
   gap: 4px;
+  margin-left: 12px;
+  padding-left: 10px;
+  border-left: 2px solid var(--color-border);
+}
+
+.action-btn--sub {
+  padding: 6px 10px;
+}
+
+.action-btn--sub code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 /* ---------- Embed (iframe) 모드 ---------- */

@@ -2,11 +2,15 @@ export { Modal } from './Modal';
 export { Toaster } from './toast';
 export { toast } from './toastStore';
 export {
+  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconCode,
+  IconCopy,
   IconDocument,
+  IconEdit,
   IconExternal,
+  IconLink,
   IconGitBranch,
   IconGlobe,
   IconLogout,

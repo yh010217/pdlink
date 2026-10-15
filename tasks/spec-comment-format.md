@@ -5,7 +5,8 @@ C-23 확정. **모든 프로젝트의 파서는 아래 정규식과 예시표를
 ## 생성 포맷 (Step 1 "주석 복사")
 
 ```
-// @spec: {PUBLIC_BASE_URL}/view/SPEC-104 (결제 예외처리)
+// @spec: {PUBLIC_BASE_URL}/view/SPEC-104 (결제 예외처리)     ← Java·JS·TS 등
+# @spec: {PUBLIC_BASE_URL}/view/SPEC-104 (결제 예외처리)      ← Python 등 (C-38)
 ```
 
 ## 인식 정규식

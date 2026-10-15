@@ -192,6 +192,7 @@
 | `.btn--danger` | Destructive | 삭제 |
 | `.btn--small` | 크기 | 목록·카드 안 작은 버튼 |
 | `.icon-btn` | 아이콘 전용 Ghost | 목차·핀 목록 접기 (`aria-label` 필수) |
+| `.action-list` + `.action-btn` | 세로 액션 목록 (가로로 꽉 찬 Outline, 아이콘 + 글자 + 오른쪽 보조 정보 `.action-hint`). 펼침 하위는 `.action-sub`(들여쓰기 + 왼쪽 선) | 선택한 핀의 복사·수정, 핀 발급 창 (C-38) |
 
 비활성은 `disabled` 속성 또는 `.btn--disabled` → `--color-disabled-bg` / `--color-disabled-text`.
 
