@@ -1,17 +1,23 @@
+# 공통 ignore. 프로젝트별 빌드 산출물은 각 프로젝트 .gitignore에서 관리한다.
+
 # OS / editor
 .DS_Store
 Thumbs.db
 .idea/
+*.iml
 .vscode/*
 !.vscode/extensions.json
 
-# env
+# env (예시 파일만 커밋)
 .env
 .env.*
 !.env.example
 
 # logs
 *.log
+
+# 저장소 내부 도구 캐시 (Gradle GRADLE_USER_HOME, npm cache, 임시 다운로드)
+.cache/
 
 # Claude Code local settings
 .claude/settings.local.json
