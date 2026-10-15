@@ -53,9 +53,9 @@ function appendSpec(md: vscode.MarkdownString, spec: SpecDetail, image: ImageLoo
   }
   md.appendMarkdown(`$(book) ${escape(doc.title)} · ${doc.pageNumber}/${doc.totalPages}페이지\n\n`);
   if (image && doc.pageImageUrl) {
-    // 호버 CSP가 http: 이미지를 막으므로 data: URI로 넣는다 (J-2-13). 못 넣으면 링크로 대체
+    // 호버 CSP가 http: 이미지를 막으므로 확장이 받아둔 로컬 파일로 넣는다 (J-2-13). 못 넣으면 링크로 대체
     if (image.kind === 'ok') {
-      md.appendMarkdown(`<img src="${image.dataUri}" width="420" />\n\n`);
+      md.appendMarkdown(`<img src="${image.src}" width="420" />\n\n`);
     } else {
       const reason = image.kind === 'tooLarge' ? '이미지가 커서 생략' : '이미지를 불러오지 못함';
       md.appendMarkdown(`$(file-media) ${reason} — [페이지 이미지 열기](${doc.pageImageUrl})\n\n`);

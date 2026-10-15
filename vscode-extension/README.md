@@ -59,7 +59,7 @@ src/
 ├── specCache.ts      조회 캐시
 ├── codeLens.ts       CodeLens
 ├── hover.ts          호버 미리보기
-├── imageCache.ts     호버용 페이지 이미지 → data: URI (호버 CSP가 http: 이미지를 막음)
+├── imageCache.ts     호버용 페이지 이미지를 확장 저장소에 받아 file: URI로 (호버 CSP가 http: 이미지를 막음)
 └── specPanel.ts      기획서 패널 (Webview + embed iframe, 토큰·테마 전달)
 ```
 

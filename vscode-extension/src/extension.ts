@@ -13,7 +13,7 @@ export function activate(context: vscode.ExtensionContext) {
   const auth = new AuthStore(context.secrets);
   const api = new DevpbaraApi(auth);
   const cache = new SpecCache(api);
-  const images = new PageImageCache();
+  const images = new PageImageCache(context.globalStorageUri);
   const codeLens = new SpecCodeLensProvider(cache);
   const panel = new SpecPanel(auth);
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
