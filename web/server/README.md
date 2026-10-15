@@ -46,6 +46,9 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | `ACCESS_TOKEN_TTL` | `12h` | access token 유효 기간 |
 | `AUTH_APPROVAL_REQUIRED` | `false` | true면 관리자 승인 전 회원 로그인 불가 (C-21) |
 | `FILE_URL_SECRET` | 개발용 값 | 이미지 URL 서명 키 (32자 이상). **운영 필수 교체** |
+| `GITLAB_URL` / `GITLAB_TOKEN` | (빈 값) | Step 3 GitLab 연동. 비면 GitLab 기능만 꺼짐 |
+| `GITLAB_WEBHOOK_SECRET` | (빈 값) | Webhook Secret token. 비면 Webhook 거부 |
+| `GITLAB_DEFAULT_BRANCH` | `develop` | 스캔 대상 브랜치 기본값 |
 
 ## API
 
@@ -72,6 +75,11 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | PATCH | `/api/specs/{SPEC-n}` | 보낸 필드만 수정 (`description: ""`이면 지움) |
 | DELETE | `/api/specs/{SPEC-n}` | soft delete |
 | GET | `/api/files/{key}?exp&sig` | 페이지 이미지. 헤더 대신 **URL 서명**으로 보호 (API 응답의 imageUrl 사용) |
+| GET | `/api/specs/{SPEC-n}/links` | 연결된 코드 (Step 3 GitLab 스캔 결과, GitLab 줄 URL 포함) |
+| POST | `/api/gitlab/webhook` | GitLab Push Hook. 로그인 대신 `X-Gitlab-Token` 검사 (`gitlab-sync/README.md`) |
+| GET | `/api/admin/gitlab/projects` | (ADMIN) 스캔 대상 프로젝트·상태 |
+| POST | `/api/admin/gitlab/projects` | (ADMIN) `{path, branch?}` 등록 + 전체 스캔 |
+| POST | `/api/admin/gitlab/projects/{id}/scan` | (ADMIN) 전체 재스캔 |
 
 ## 패키지
 
@@ -86,7 +94,8 @@ com.devpbara
 ├── document/              문서·페이지, 업로드(PageImageConverter)
 ├── spec/                  핀
 ├── file/                  서명된 파일 URL 발급·제공
-├── infrastructure/        storage(로컬 디스크), pdf(PDFBox), image(형식·크기 판별), jwt(발급)
+├── gitlab/                Step 3: GitLab 프로젝트·스캔·Webhook·연결된 코드
+├── infrastructure/        storage(로컬 디스크), pdf(PDFBox), pptx(POI), image(형식·크기 판별), jwt(발급), gitlab(API 클라이언트)
 └── devdata                local 프로필 샘플 데이터
 ```
 
