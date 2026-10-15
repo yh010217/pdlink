@@ -19,6 +19,11 @@ export function RootLayout() {
           뎁피바라 <small>DEV-P-BARA</small>
         </Link>
         <span className="layout-user">
+          {me?.role === 'ADMIN' && (
+            <Link to="/admin/gitlab" className="muted">
+              GitLab 연동
+            </Link>
+          )}
           {me && (
             <span title={me.loginId}>
               {me.displayName}

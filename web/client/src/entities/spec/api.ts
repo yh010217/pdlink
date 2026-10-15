@@ -51,6 +51,21 @@ export interface UpdateSpecInput {
   position?: SpecPosition;
 }
 
+/** 스펙을 참조하는 코드 한 곳 (Step 3 GitLab 스캔 결과). url = GitLab 파일·줄 */
+export interface SpecCodeLink {
+  projectPath: string;
+  filePath: string;
+  lineNumber: number;
+  commitSha: string;
+  lineText: string;
+  url: string;
+  scannedAt: string;
+}
+
+export function fetchSpecLinks(specId: string): Promise<SpecCodeLink[]> {
+  return apiRequest<SpecCodeLink[]>(`/specs/${specId}/links`);
+}
+
 export function fetchSpecs(docId: string): Promise<Spec[]> {
   return apiRequest<Spec[]>(`/documents/${docId}/specs`);
 }

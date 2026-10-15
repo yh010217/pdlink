@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { AdminGitLabPage } from '@/pages/admin-gitlab';
 import { DocumentListPage } from '@/pages/document-list';
 import { DocumentViewerPage } from '@/pages/document-viewer';
 import { EmbedViewerPage } from '@/pages/embed-viewer';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <DocumentListPage /> },
       { path: '/docs/:docId', element: <DocumentViewerPage /> },
       { path: '/view/:specId', element: <SpecRedirectPage /> },
+      { path: '/admin/gitlab', element: <AdminGitLabPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

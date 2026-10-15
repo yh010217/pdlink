@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Spec } from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
+import { SpecCodeLinks } from './SpecCodeLinks';
 
 interface SpecSidePanelProps {
   /** 문서의 모든 핀 */
@@ -91,6 +92,7 @@ export function SpecSidePanel({
                   <span className="spec-item-name">{spec.name}</span>
                   {spec.description && <span className="spec-item-desc">{spec.description}</span>}
                 </button>
+                {selected && <SpecCodeLinks specId={spec.specId} />}
                 {selected && (
                   <div className="spec-item-actions">
                     <CopySpecButtons specId={spec.specId} name={spec.name} />
