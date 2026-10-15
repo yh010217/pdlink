@@ -8,7 +8,7 @@
 
 | 폴더 | Step | 내용 | 상태 |
 |---|---|---|---|
-| [`web/`](web/) | 1 (+3) | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크). Step 3 GitLab 연동 코드도 여기 | MVP 구현 |
+| [`web/`](web/) | 1 (+3) | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 세로 스크롤 뷰어, 영역 핀, ID 발급, 딥링크). Step 3 GitLab 연동 코드도 여기 | MVP 구현 |
 | [`vscode-extension/`](vscode-extension/) | 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | MVP 구현 |
 | [`gitlab-sync/`](gitlab-sync/) | 3 | GitLab 역방향 추적 (핀 → 연결된 코드 위치) — **설정 가이드** (코드는 `web/`) | MVP 구현 |
 | [`intellij-plugin/`](intellij-plugin/) | 4 | JetBrains IDE Plugin (전 JetBrains IDE, 2025.2+) — Step 2 기능 이식 (Code Vision/호버/Tool Window) | MVP 구현 (배포 전 확인 남음) |

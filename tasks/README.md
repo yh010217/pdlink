@@ -12,7 +12,7 @@
 
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
-| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 세로 스크롤 뷰어, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | 🟡 MVP 구현 완료 — VS Code 실제 동작 확인 남음 | [step2/](step2/00-overview.md) |
 | 3 | GitLab 역방향 추적 (기획서 핀 → 연결된 코드 위치). 코드는 `web/`에 (J-3-01) | 🟡 MVP 구현 완료 — GitLab 실제 연동 확인 남음 | [step3/](step3/00-overview.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식 (전 JetBrains IDE, 2025.2+) | 🟡 MVP 구현 완료 — 2025.2 기준 빌드·실제 IDE 동작 확인 남음 (T4-06) | [step4/](step4/00-overview.md) |
@@ -35,6 +35,7 @@
 | [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | 🟡 PPTX ✅ / Figma 보류(D-12) |
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
+| [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-30) | P1 | ✅ |
 
 ## Step 2 Task 목록
 
@@ -76,10 +77,10 @@
 
 ```
 T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
-                                                                            └ 이후: T1-11, T1-12
+                                                                            └ 이후: T1-11, T1-12, T1-15
 ```
 
-**MVP 완료 기준**: 이미지/PDF 올림 → 캐러셀로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
+**MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
 
 ## 파일 규칙
 
