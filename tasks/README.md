@@ -36,6 +36,7 @@
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
 | [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-30) | P1 | ✅ |
+| [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-31) | P1 | ✅ |
 
 ## Step 2 Task 목록
 
@@ -93,7 +94,7 @@
 
 ```
 T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
-                                                                            └ 이후: T1-11, T1-12, T1-15
+                                                                            └ 이후: T1-11, T1-12, T1-15, T1-16
 ```
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
