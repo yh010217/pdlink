@@ -51,8 +51,8 @@
 | [T2-04](step2/T2-04-codelens-hover.md) | CodeLens & 호버 | P0 | ✅ |
 | [T2-05](step2/T2-05-spec-panel.md) | 스펙 패널 (embed Webview) | P0 | ✅ |
 | [T2-06](step2/T2-06-hover-page-image.md) | 호버 페이지 이미지 표시 (큰 이미지 빈칸 문제) | P2 | ⚪ 보류 |
-| [T2-07](step2/T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ⚪ |
-| [T2-08](step2/T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ⚪ |
+| [T2-07](step2/T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ |
+| [T2-08](step2/T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 
 ## Step 3 Task 목록
 
@@ -76,8 +76,8 @@
 | [T4-04](step4/T4-04-code-vision-hover.md) | Code Vision & 호버 문서 | P0 | ✅ |
 | [T4-05](step4/T4-05-spec-tool-window.md) | 스펙 Tool Window (JCEF embed) | P0 | ✅ |
 | [T4-06](step4/T4-06-release-check.md) | 배포 전 확인 (2025.2 빌드 & 실제 IDE 동작) | P1 | ⚪ 보류 (사용자) |
-| [T4-07](step4/T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ⚪ |
-| [T4-08](step4/T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ⚪ |
+| [T4-07](step4/T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ (빌드 확인) |
+| [T4-08](step4/T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 
 공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
 

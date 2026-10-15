@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-10-16
+
+**한 일**
+- **T2-08 ✅** VS Code 매핑 CodeLens, 탐색기 SPEC별 연결 트리, Problems 경고, 편집기 우클릭으로 연결 추가, CodeLens/트리에서 삭제. 기존 주석 방식 병행. T2-07 완료 상태도 표에 반영.
+- **T4-07/08 ✅** IntelliJ Java/JS/TS/Python 매핑 해석·gson 편집, 문서/VFS 변경 감지, Code Vision, Tool Window "연결" 탭, 추가/삭제·매핑 파일 경고.
+- 매핑 검증: VS Code `npm run build`, IntelliJ 2025.3.3 기준 `buildPlugin` 및 `compileTestJava` 성공. 테스트 실행·서버 호출·IDE 기동은 생략.
+
+**다음 할 일**
+- (사용자) VS Code F5 재시작 / IntelliJ ZIP 설치 → 코드 우클릭 "이 위치를 SPEC에 연결" → 생성된 `.devpbara/{언어}.json`, 선언 위 표시, 연결 목록, 이름 변경 후 끊어진 연결 경고 확인.
+- 웹 역방향은 별도 worktree의 T3-06/07 진행 후 통합. T2-06 호버 이미지·T4-06 최소 버전 확인은 기존 보류 유지.
+
+**블로커** - 없음
+
 ## 2026-10-15
 
 **한 일**
