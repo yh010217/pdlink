@@ -84,14 +84,14 @@ export function EmbedViewerPage() {
         document={document}
         pageNumber={pageNumber}
         onPageChange={goToPage}
-        specs={specs.filter((s) => s.pageNumber === pageNumber)}
+        onVisiblePageChange={goToPage}
+        specs={specs}
         selectedSpecId={selectedSpecId}
         hoveredSpecId={null}
         highlight={highlight}
-        onSelectSpec={(id) => setSelectedSpecId(id)}
+        onSelectSpec={(spec) => setSelectedSpecId(spec.specId)}
         keyboardEnabled
         onImageError={load}
-        showThumbnails={false}
       />
       {selected && (
         <div className="embed-spec">

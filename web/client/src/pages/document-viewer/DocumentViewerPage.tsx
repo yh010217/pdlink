@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { fetchDocument, type DocumentDetail } from '@/entities/document';
 import {
@@ -13,14 +13,18 @@ import { CreateSpecDialog } from '@/features/create-spec';
 import { EditSpecDialog } from '@/features/edit-spec';
 import { AddPagesButton } from '@/features/upload-document';
 import { ApiError, errorMessage } from '@/shared/api';
-import { isTypingTarget } from '@/shared/lib';
+import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
 import { Modal, toast } from '@/shared/ui';
+import { PageToc } from '@/widgets/page-toc';
 import { PageViewer } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
 
 /**
- * 문서 뷰어 (T1-06 ~ T1-10).
- * URL: `/docs/:docId?page=N&highlight=SPEC-x` — page는 히스토리에 남겨 뒤로가기로 이전 페이지로 돌아간다.
+ * 문서 뷰어 (T1-06 ~ T1-10, 레이아웃 T1-15).
+ * 좌측 목차 · 가운데 세로 스크롤 페이지 · 우측 핀 목록. 목차/핀 목록은 접을 수 있다.
+ * URL: `/docs/:docId?page=N&highlight=SPEC-x`
+ * - 목차 클릭·다른 페이지 핀 선택·←/→ 이동은 히스토리에 남겨 뒤로가기로 돌아간다.
+ * - 스크롤로 현재 페이지가 바뀌면 URL만 교체(replace)한다.
  */
 export function DocumentViewerPage() {
   const { docId = '' } = useParams();
@@ -34,7 +38,11 @@ export function DocumentViewerPage() {
   const [hoveredSpecId, setHoveredSpecId] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<{ specId: string; nonce: number } | null>(null);
   const [drawMode, setDrawMode] = useState(false);
-  const [draft, setDraft] = useState<SpecPosition | null>(null);
+  const [draft, setDraft] = useState<{ pageNumber: number; position: SpecPosition } | null>(
+    null,
+  );
+  const [tocOpen, setTocOpen] = useStoredBoolean('devpbara.viewer.toc', true);
+  const [panelOpen, setPanelOpen] = useStoredBoolean('devpbara.viewer.panel', true);
   const [issued, setIssued] = useState<SpecDetail | null>(null);
   const [editing, setEditing] = useState<Spec | null>(null);
 
@@ -111,6 +119,14 @@ export function DocumentViewerPage() {
     [setSearchParams],
   );
 
+  /** 스크롤로 보이는 페이지가 바뀜 → 히스토리를 쌓지 않고 URL만 맞춘다 */
+  const handleVisiblePageChange = useCallback(
+    (n: number) => {
+      setSearchParams(new URLSearchParams({ page: String(n) }), { replace: true });
+    },
+    [setSearchParams],
+  );
+
   const handleSelectSpec = (spec: Spec) => {
     setSelectedSpecId(spec.specId);
     setHighlight({ specId: spec.specId, nonce: Date.now() });
@@ -131,11 +147,6 @@ export function DocumentViewerPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [dialogOpen]);
-
-  const pageSpecs = useMemo(
-    () => specs.filter((s) => s.pageNumber === pageNumber),
-    [specs, pageNumber],
-  );
 
   /** 박스 이동/리사이즈 저장 (T1-07 P1). 화면은 먼저 바꾸고, 실패하면 다시 불러온다. */
   const handleMoveSpec = (specId: string, position: SpecPosition) => {
@@ -163,59 +174,107 @@ export function DocumentViewerPage() {
   }
 
   return (
-    <section className="viewer-page">
-      <div className="viewer-header">
-        <Link to="/" className="muted">
-          ← 문서
-        </Link>
-        <h1 className="viewer-title" title={document.title}>
-          {document.title} <small className="muted">{document.docId}</small>
-        </h1>
-        <button
-          type="button"
-          className={`btn${drawMode ? ' btn--primary' : ''}`}
-          onClick={() => setDrawMode((v) => !v)}
-          title="핀 추가 모드 (P)"
-        >
-          {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
-        </button>
-        <AddPagesButton docId={docId} onAdded={setDocument} pasteEnabled={!dialogOpen} />
-      </div>
-
-      <div className="viewer-body">
-        <PageViewer
-          document={document}
-          pageNumber={pageNumber}
-          onPageChange={(n) => goToPage(n)}
-          specs={pageSpecs}
-          selectedSpecId={selectedSpecId}
-          hoveredSpecId={hoveredSpecId}
-          highlight={highlight}
-          onSelectSpec={(id) => {
-            const spec = specs.find((s) => s.specId === id);
-            if (spec) handleSelectSpec(spec);
-          }}
-          drawMode={drawMode && !dialogOpen}
-          onDrawn={setDraft}
-          onMoveSpec={handleMoveSpec}
-          keyboardEnabled={!dialogOpen}
-          onImageError={handleImageError}
-        />
-        <SpecSidePanel
-          specs={specs}
+    <section className={`viewer-page${tocOpen ? '' : ' viewer-page--toc-closed'}`}>
+      {tocOpen ? (
+        <PageToc
+          pages={document.pages}
           currentPage={pageNumber}
-          selectedSpecId={selectedSpecId}
-          onSelect={handleSelectSpec}
-          onHover={setHoveredSpecId}
-          onEdit={setEditing}
+          onSelect={(n) => goToPage(n)}
+          onCollapse={() => setTocOpen(false)}
         />
+      ) : (
+        <div className="viewer-rail">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setTocOpen(true)}
+            title="목차 펼치기"
+            aria-label="목차 펼치기"
+          >
+            ›
+          </button>
+        </div>
+      )}
+
+      <div className="viewer-main">
+        <div className="viewer-header">
+          <div className="viewer-heading">
+            <Link to="/" className="viewer-back">
+              ← 문서
+            </Link>
+            <h1 className="viewer-title" title={document.title}>
+              <span className="viewer-title-text">{document.title}</span>
+              <span className="doc-id">{document.docId}</span>
+            </h1>
+          </div>
+          <div className="viewer-actions">
+            <button
+              type="button"
+              className={`btn ${drawMode ? 'btn--primary' : 'btn--outline'}`}
+              onClick={() => setDrawMode((v) => !v)}
+              title="핀 추가 모드 (P)"
+            >
+              {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
+            </button>
+            <AddPagesButton
+              docId={docId}
+              onAdded={setDocument}
+              pasteEnabled={!dialogOpen}
+              className="btn btn--primary"
+            />
+          </div>
+        </div>
+
+        <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
+          <PageViewer
+            document={document}
+            pageNumber={pageNumber}
+            onPageChange={(n) => goToPage(n)}
+            onVisiblePageChange={handleVisiblePageChange}
+            specs={specs}
+            selectedSpecId={selectedSpecId}
+            hoveredSpecId={hoveredSpecId}
+            highlight={highlight}
+            onSelectSpec={(spec) => setSelectedSpecId(spec.specId)}
+            drawMode={drawMode && !dialogOpen}
+            onDrawn={(n, position) => setDraft({ pageNumber: n, position })}
+            onMoveSpec={handleMoveSpec}
+            keyboardEnabled={!dialogOpen}
+            onImageError={handleImageError}
+          />
+          <div className="viewer-side">
+            <button
+              type="button"
+              className="icon-btn viewer-side-toggle"
+              onClick={() => {
+                setPanelOpen((v) => !v);
+                setHoveredSpecId(null);
+              }}
+              title={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
+              aria-label={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
+              aria-expanded={panelOpen}
+            >
+              {panelOpen ? '»' : '«'}
+            </button>
+            {panelOpen && (
+              <SpecSidePanel
+                specs={specs}
+                currentPage={pageNumber}
+                selectedSpecId={selectedSpecId}
+                onSelect={handleSelectSpec}
+                onHover={setHoveredSpecId}
+                onEdit={setEditing}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {draft && (
         <CreateSpecDialog
           docId={docId}
-          pageNumber={pageNumber}
-          position={draft}
+          pageNumber={draft.pageNumber}
+          position={draft.position}
           onCancel={() => setDraft(null)}
           onCreated={(created) => {
             setDraft(null);

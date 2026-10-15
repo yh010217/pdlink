@@ -10,10 +10,17 @@ interface AddPagesButtonProps {
   onAdded: (document: DocumentDetail) => void;
   /** 뷰어에서 Ctrl+V 붙여넣기로도 추가 (다이얼로그가 열려 있을 땐 끈다) */
   pasteEnabled?: boolean;
+  /** 버튼 클래스 (기본 `btn`) */
+  className?: string;
 }
 
 /** 문서 맨 뒤에 페이지 추가 (C-10: 추가만 가능). 버튼 또는 Ctrl+V. */
-export function AddPagesButton({ docId, onAdded, pasteEnabled = true }: AddPagesButtonProps) {
+export function AddPagesButton({
+  docId,
+  onAdded,
+  pasteEnabled = true,
+  className = 'btn',
+}: AddPagesButtonProps) {
   const [progress, setProgress] = useState<number | null>(null);
 
   const upload = async (files: File[]) => {
@@ -36,7 +43,7 @@ export function AddPagesButton({ docId, onAdded, pasteEnabled = true }: AddPages
 
   return (
     <label
-      className={`btn${progress !== null ? ' btn--disabled' : ''}`}
+      className={`${className}${progress !== null ? ' btn--disabled' : ''}`}
       title="이미지/PDF/PPTX 선택 또는 Ctrl+V"
     >
       {progress === null ? '+ 페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}

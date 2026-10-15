@@ -22,7 +22,7 @@ src/
 ├── app/       진입점(main.tsx), 라우터, RequireAuth(로그인 가드), RootLayout, 전역 스타일(index.css)
 ├── pages/     라우트 단위 화면
 │              login · document-list · document-viewer · spec-redirect(/view/:specId) · not-found
-├── widgets/   page-viewer(캐러셀 + 핀 오버레이 + 썸네일) · spec-side-panel(핀 목록)
+├── widgets/   page-viewer(세로 스크롤 + 핀 오버레이) · page-toc(좌측 목차) · spec-side-panel(핀 목록)
 ├── features/  auth(로그인·가입) · upload-document(새 문서·페이지 추가) · create-spec(박스 그리기·입력)
 │              edit-spec(수정·삭제) · copy-spec(ID/링크/주석 복사)
 ├── entities/  user(API·로그인 상태) · document(API·타입) · spec(API·타입·링크/주석 문자열)
@@ -48,6 +48,6 @@ src/
 | 경로 | 화면 | Task |
 |---|---|---|
 | `/` | 문서 목록 + 업로드 | T1-05 |
-| `/docs/:docId?page=N&highlight=SPEC-x` | 캐러셀 뷰어 | T1-06 |
+| `/docs/:docId?page=N&highlight=SPEC-x` | 문서 뷰어 (좌측 목차 + 세로 스크롤) | T1-06, T1-15 |
 | `/view/:specId` | 딥링크 → 뷰어로 이동 | T1-10 |
 | `/login` | 로그인 | T1-14 |

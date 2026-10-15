@@ -42,28 +42,37 @@ export function SpecSidePanel({
   return (
     <aside className="side-panel">
       <div className="side-panel-head">
-        <div className="segmented">
+        <div className="tabs" role="tablist">
           <button
             type="button"
-            className={scope === 'page' ? 'active' : ''}
+            role="tab"
+            aria-selected={scope === 'page'}
+            className={`tab${scope === 'page' ? ' tab--active' : ''}`}
             onClick={() => setScope('page')}
           >
             이 페이지
           </button>
           <button
             type="button"
-            className={scope === 'all' ? 'active' : ''}
+            role="tab"
+            aria-selected={scope === 'all'}
+            className={`tab${scope === 'all' ? ' tab--active' : ''}`}
             onClick={() => setScope('all')}
           >
             전체 {specs.length}
           </button>
         </div>
-        <input
-          className="side-panel-search"
-          placeholder="ID / 이름 검색"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <label className="search-field">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <input
+            placeholder="ID / 이름 검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
       </div>
 
       {visible.length === 0 ? (
@@ -86,8 +95,8 @@ export function SpecSidePanel({
               >
                 <button type="button" className="spec-item-main" onClick={() => onSelect(spec)}>
                   <span className="spec-item-id">
-                    {spec.specId}
-                    {spec.pageNumber !== currentPage && <small> · {spec.pageNumber}p</small>}
+                    <span className="spec-chip">{spec.specId}</span>
+                    {spec.pageNumber !== currentPage && <small>{spec.pageNumber}p</small>}
                   </span>
                   <span className="spec-item-name">{spec.name}</span>
                   {spec.description && <span className="spec-item-desc">{spec.description}</span>}

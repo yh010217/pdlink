@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { DocumentDetail } from '@/entities/document';
+import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import type { DocumentDetail, DocumentPage } from '@/entities/document';
 import type { Spec, SpecPosition } from '@/entities/spec';
 import { BoxDrawLayer } from '@/features/create-spec';
 import { SpecBoxEditor } from '@/features/edit-spec';
@@ -7,36 +7,44 @@ import { isTypingTarget } from '@/shared/lib';
 
 interface PageViewerProps {
   document: DocumentDetail;
+  /** 현재 페이지(URL). 화면에 보이는 페이지와 다르면 그 페이지로 스크롤한다 (목차 클릭, 딥링크, 뒤로가기) */
   pageNumber: number;
+  /** 명시적 페이지 이동 요청 (키보드 ←/→) */
   onPageChange: (pageNumber: number) => void;
-  /** 현재 페이지의 핀 */
+  /** 스크롤 등으로 화면에 가장 많이 보이는 페이지가 바뀜 (이 경우 다시 스크롤하지 않는다) */
+  onVisiblePageChange: (pageNumber: number) => void;
+  /** 문서의 모든 핀 */
   specs: Spec[];
   selectedSpecId: string | null;
   hoveredSpecId: string | null;
-  /** 반짝임 대상 (딥링크 highlight, T1-10). 값이 바뀌면 애니메이션 재시작 */
+  /** 반짝임 대상 (딥링크 highlight, T1-10). 값이 바뀌면 애니메이션 재시작 + 화면 밖이면 스크롤 */
   highlight: { specId: string; nonce: number } | null;
-  onSelectSpec: (specId: string) => void;
+  /** 뷰어에서 핀 클릭 (핀이 있는 페이지는 이미 화면에 보이므로 스크롤하지 않는다) */
+  onSelectSpec: (spec: Spec) => void;
   /** 핀 추가 모드 (없으면 읽기 전용) */
   drawMode?: boolean;
-  onDrawn?: (position: SpecPosition) => void;
+  onDrawn?: (pageNumber: number, position: SpecPosition) => void;
   /** 선택된 핀 이동/리사이즈 저장 (없으면 이동 불가 — embed 등 읽기 전용) */
   onMoveSpec?: (specId: string, position: SpecPosition) => void;
   /** 키보드 ←/→ 페이지 이동 (다이얼로그 열려 있을 땐 끈다) */
   keyboardEnabled: boolean;
   /** 서명된 이미지 URL 만료 등으로 이미지 로딩 실패 시 */
   onImageError: () => void;
-  /** 하단 썸네일 스트립 표시 (기본 true) */
-  showThumbnails?: boolean;
 }
 
+/** 페이지로 스크롤할 때 위쪽 여백(px) */
+const SCROLL_MARGIN = 24;
+
 /**
- * 캐러셀 뷰어 (T1-06). 페이지 이미지 + 핀 오버레이 + 박스 그리기 + 썸네일 스트립.
+ * 세로 스크롤 뷰어 (T1-06 → T1-15). 모든 페이지를 위아래로 이어 보여 주고, 핀 오버레이·박스 그리기는 페이지마다 붙는다.
  * 오버레이는 이미지와 같은 크기의 컨테이너 안에서 % 좌표로 그려 창 크기가 바뀌어도 위치가 맞는다.
+ * 페이지 크기(width/height)로 자리를 먼저 잡아 두므로 이미지가 늦게 로딩돼도 스크롤 위치가 흔들리지 않는다.
  */
 export function PageViewer({
   document,
   pageNumber,
   onPageChange,
+  onVisiblePageChange,
   specs,
   selectedSpecId,
   hoveredSpecId,
@@ -47,12 +55,115 @@ export function PageViewer({
   onMoveSpec,
   keyboardEnabled,
   onImageError,
-  showThumbnails = true,
 }: PageViewerProps) {
   const total = document.totalPages;
-  const page = document.pages[pageNumber - 1];
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const activeThumbRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const sheetRefs = useRef(new Map<number, HTMLDivElement>());
+  /** 화면 기준 현재 페이지. URL(pageNumber)과 다를 때만 스크롤 이동한다 */
+  const visiblePage = useRef<number | null>(null);
+  /** 코드로 스크롤한 위치 — 이 위치에서 난 scroll 이벤트는 현재 페이지 계산에서 무시 */
+  const programmaticTop = useRef<number | null>(null);
+  const frame = useRef(0);
+
+  const specsByPage = useMemo(() => {
+    const map = new Map<number, Spec[]>();
+    specs.forEach((spec) => {
+      const list = map.get(spec.pageNumber);
+      if (list) list.push(spec);
+      else map.set(spec.pageNumber, [spec]);
+    });
+    return map;
+  }, [specs]);
+
+  /** 폭이 바뀌면(창 크기, 목차·패널 접기) 페이지 높이도 바뀌므로 "현재 페이지 안의 위치 비율"을 기억해 복원한다 */
+  const anchor = useRef<{ page: number; ratio: number } | null>(null);
+
+  const saveAnchor = useCallback(() => {
+    const stage = stageRef.current;
+    const page = visiblePage.current;
+    const sheet = page === null ? undefined : sheetRefs.current.get(page);
+    if (!stage || page === null || !sheet || sheet.offsetHeight === 0) return;
+    anchor.current = {
+      page,
+      ratio: (stage.scrollTop - offsetInStage(stage, sheet)) / sheet.offsetHeight,
+    };
+  }, []);
+
+  const scrollStageTo = useCallback(
+    (top: number) => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      stage.scrollTop = Math.max(0, top);
+      programmaticTop.current = stage.scrollTop;
+      saveAnchor();
+    },
+    [saveAnchor],
+  );
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof ResizeObserver === 'undefined') return;
+    let lastWidth = stage.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (stage.clientWidth === lastWidth) return;
+      lastWidth = stage.clientWidth;
+      const saved = anchor.current;
+      const sheet = saved && sheetRefs.current.get(saved.page);
+      if (!saved || !sheet) return;
+      scrollStageTo(offsetInStage(stage, sheet) + saved.ratio * sheet.offsetHeight);
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [scrollStageTo, total]);
+
+  /** 스크롤 없이 현재 페이지만 바꾼다 (이미 보이는 페이지에서 핀 클릭/그리기) */
+  const adoptPage = (n: number) => {
+    if (visiblePage.current === n) return;
+    visiblePage.current = n;
+    onVisiblePageChange(n);
+  };
+
+  // URL 페이지가 화면 페이지와 다르면 그 페이지 맨 위로 이동
+  useEffect(() => {
+    if (visiblePage.current === pageNumber) return;
+    const stage = stageRef.current;
+    const sheet = sheetRefs.current.get(pageNumber);
+    if (!stage || !sheet) return;
+    visiblePage.current = pageNumber;
+    scrollStageTo(offsetInStage(stage, sheet) - SCROLL_MARGIN);
+  }, [pageNumber, scrollStageTo]);
+
+  // 하이라이트 대상 박스가 화면 밖이면 가운데로 (핀 목록이 늦게 와도 동작하도록 존재 여부도 의존)
+  const highlightReady =
+    highlight !== null && specs.some((s) => s.specId === highlight.specId);
+  useEffect(() => {
+    if (!highlightReady) return;
+    const stage = stageRef.current;
+    const pin = stage?.querySelector<HTMLElement>('.pin--highlight');
+    if (!stage || !pin) return;
+    const s = stage.getBoundingClientRect();
+    const p = pin.getBoundingClientRect();
+    if (p.top >= s.top && p.bottom <= s.bottom) return;
+    scrollStageTo(stage.scrollTop + (p.top + p.height / 2) - (s.top + s.height / 2));
+  }, [highlight, highlightReady, scrollStageTo]);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const handleScroll = () => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const stage = stageRef.current;
+      if (!stage) return;
+      if (programmaticTop.current !== null) {
+        if (Math.abs(stage.scrollTop - programmaticTop.current) < 2) return;
+        programmaticTop.current = null;
+      }
+      const n = mostVisiblePage(stage, sheetRefs.current, total);
+      if (n !== null) adoptPage(n);
+      saveAnchor();
+    });
+  };
 
   useEffect(() => {
     if (!keyboardEnabled) return;
@@ -65,129 +176,136 @@ export function PageViewer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [keyboardEnabled, pageNumber, total, onPageChange]);
 
-  // 인접 페이지 이미지 미리 받기
-  useEffect(() => {
-    [pageNumber - 1, pageNumber + 1].forEach((n) => {
-      const adjacent = document.pages[n - 1];
-      if (adjacent) new Image().src = adjacent.imageUrl;
-    });
-  }, [document, pageNumber]);
-
-  // 하이라이트 대상 박스가 화면 밖이면 보이게
-  useEffect(() => {
-    canvasRef.current?.querySelector('.pin--highlight')?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior: 'smooth',
-    });
-  }, [highlight, pageNumber, specs]);
-
-  useEffect(() => {
-    activeThumbRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [pageNumber]);
-
-  if (!page) {
+  if (total === 0) {
     return <div className="viewer-empty">페이지가 없습니다.</div>;
   }
 
+  const renderPin = (spec: Spec) => {
+    const isHighlight = highlight?.specId === spec.specId;
+    const pinKey = isHighlight ? `${spec.specId}-${highlight.nonce}` : spec.specId;
+    if (onMoveSpec && !drawMode && spec.specId === selectedSpecId) {
+      return (
+        <SpecBoxEditor
+          key={pinKey}
+          specId={spec.specId}
+          name={spec.name}
+          position={spec.position}
+          className={isHighlight ? 'pin--highlight' : ''}
+          onCommit={(position) => onMoveSpec(spec.specId, position)}
+        />
+      );
+    }
+    const classNames = [
+      'pin',
+      spec.specId === selectedSpecId && 'pin--selected',
+      spec.specId === hoveredSpecId && 'pin--hovered',
+      isHighlight && 'pin--highlight',
+      drawMode && 'pin--passive',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const { x1, y1, x2, y2 } = spec.position;
+    return (
+      <button
+        type="button"
+        key={pinKey}
+        className={classNames}
+        style={{
+          left: `${x1 * 100}%`,
+          top: `${y1 * 100}%`,
+          width: `${(x2 - x1) * 100}%`,
+          height: `${(y2 - y1) * 100}%`,
+        }}
+        title={`${spec.specId} · ${spec.name}`}
+        onClick={() => {
+          adoptPage(spec.pageNumber);
+          onSelectSpec(spec);
+        }}
+      >
+        <span className="pin-label">{spec.specId}</span>
+      </button>
+    );
+  };
+
   return (
     <div className="viewer">
-      <div className="viewer-nav">
-        <button
-          type="button"
-          className="btn"
-          onClick={() => onPageChange(pageNumber - 1)}
-          disabled={pageNumber <= 1}
-        >
-          ← 이전
-        </button>
-        <span className="viewer-page-count">
-          {pageNumber} / {total}
-        </span>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => onPageChange(pageNumber + 1)}
-          disabled={pageNumber >= total}
-        >
-          다음 →
-        </button>
-      </div>
-
-      <div className="viewer-stage">
-        <div ref={canvasRef} className={`viewer-canvas${drawMode ? ' viewer-canvas--draw' : ''}`}>
-          <img
-            key={page.imageUrl}
-            src={page.imageUrl}
-            alt={`${document.title} ${pageNumber}페이지`}
-            className="viewer-image"
-            draggable={false}
-            onError={onImageError}
-          />
-          {onDrawn && <BoxDrawLayer active={drawMode} onDrawn={onDrawn} />}
-          {specs.map((spec) => {
-            const isHighlight = highlight?.specId === spec.specId;
-            const pinKey = isHighlight ? `${spec.specId}-${highlight.nonce}` : spec.specId;
-            if (onMoveSpec && !drawMode && spec.specId === selectedSpecId) {
-              return (
-                <SpecBoxEditor
-                  key={pinKey}
-                  specId={spec.specId}
-                  name={spec.name}
-                  position={spec.position}
-                  className={isHighlight ? 'pin--highlight' : ''}
-                  onCommit={(position) => onMoveSpec(spec.specId, position)}
-                />
-              );
-            }
-            const classNames = [
-              'pin',
-              spec.specId === selectedSpecId && 'pin--selected',
-              spec.specId === hoveredSpecId && 'pin--hovered',
-              isHighlight && 'pin--highlight',
-              drawMode && 'pin--passive',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            const { x1, y1, x2, y2 } = spec.position;
-            return (
-              <button
-                type="button"
-                key={pinKey}
-                className={classNames}
-                style={{
-                  left: `${x1 * 100}%`,
-                  top: `${y1 * 100}%`,
-                  width: `${(x2 - x1) * 100}%`,
-                  height: `${(y2 - y1) * 100}%`,
-                }}
-                title={`${spec.specId} · ${spec.name}`}
-                onClick={() => onSelectSpec(spec.specId)}
-              >
-                <span className="pin-label">{spec.specId}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {showThumbnails && (
-        <div className="viewer-thumbs">
-          {document.pages.map((p) => (
-            <button
-              type="button"
-              key={p.pageNumber}
-              ref={p.pageNumber === pageNumber ? activeThumbRef : undefined}
-              className={`viewer-thumb${p.pageNumber === pageNumber ? ' viewer-thumb--active' : ''}`}
-              onClick={() => onPageChange(p.pageNumber)}
-              title={`${p.pageNumber}페이지`}
+      <div ref={stageRef} className="viewer-stage" onScroll={handleScroll}>
+        <div className="viewer-pages">
+          {document.pages.map((page) => (
+            <div
+              key={page.pageNumber}
+              ref={(el) => {
+                if (el) sheetRefs.current.set(page.pageNumber, el);
+                else sheetRefs.current.delete(page.pageNumber);
+              }}
+              className="viewer-sheet"
+              data-page={page.pageNumber}
             >
-              <img src={p.imageUrl} alt="" loading="lazy" draggable={false} />
-              <span>{p.pageNumber}</span>
-            </button>
+              <div
+                className={`viewer-canvas${drawMode ? ' viewer-canvas--draw' : ''}`}
+                style={aspectStyle(page)}
+              >
+                <img
+                  src={page.imageUrl}
+                  alt={`${document.title} ${page.pageNumber}페이지`}
+                  className="viewer-image"
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  onError={onImageError}
+                />
+                {onDrawn && (
+                  <BoxDrawLayer
+                    active={drawMode}
+                    onDrawn={(position) => {
+                      adoptPage(page.pageNumber);
+                      onDrawn(page.pageNumber, position);
+                    }}
+                  />
+                )}
+                {specsByPage.get(page.pageNumber)?.map(renderPin)}
+              </div>
+            </div>
           ))}
         </div>
-      )}
+      </div>
+      <div className="viewer-indicator" aria-live="polite">
+        {pageNumber} / {total}
+      </div>
     </div>
   );
+}
+
+/** 페이지 비율로 자리를 미리 잡는다 (크기 정보가 없으면 이미지 원래 크기를 따른다) */
+function aspectStyle(page: DocumentPage): CSSProperties | undefined {
+  if (!(page.width > 0 && page.height > 0)) return undefined;
+  return { aspectRatio: `${page.width} / ${page.height}` };
+}
+
+/** 스크롤 컨테이너 안에서 요소의 위쪽 위치(스크롤 좌표) */
+function offsetInStage(stage: HTMLElement, el: HTMLElement): number {
+  return el.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
+}
+
+/** 화면에 가장 많이 보이는 페이지 (같으면 앞 페이지) */
+function mostVisiblePage(
+  stage: HTMLElement,
+  sheets: Map<number, HTMLElement>,
+  total: number,
+): number | null {
+  const view = stage.getBoundingClientRect();
+  let best: number | null = null;
+  let bestVisible = 0;
+  for (let n = 1; n <= total; n++) {
+    const sheet = sheets.get(n);
+    if (!sheet) continue;
+    const rect = sheet.getBoundingClientRect();
+    if (rect.top >= view.bottom) break;
+    const visible = Math.min(rect.bottom, view.bottom) - Math.max(rect.top, view.top);
+    if (visible > bestVisible) {
+      bestVisible = visible;
+      best = n;
+    }
+  }
+  return best;
 }
