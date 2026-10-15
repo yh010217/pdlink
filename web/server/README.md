@@ -8,12 +8,16 @@ Spring Boot 4.1 / Java 21 / Gradle / MariaDB / Flyway. 패키지 구조·규칙�
 ./gradlew.bat bootRun                                         # nodb 프로필 (DB 없이 기동)
 ./gradlew.bat bootRun --args='--spring.profiles.active=local' # 로컬 MariaDB 사용 + 샘플 데이터
 ./gradlew.bat build                                           # 빌드 + 테스트
+./gradlew.bat bootJar -PwithClient                            # 배포 jar (web/client/dist 포함) — 보통 web/scripts/build.ps1 사용
 ```
 
 | 프로필 | 용도 |
 |---|---|
 | `nodb` (기본) | DB 없이 기동. Flyway·JPA 메타데이터 접근 비활성. DB 쓰는 API는 호출 시 실패 |
 | `local` | 로컬 MariaDB. 기동 시 Flyway 마이그레이션 적용, 문서가 없으면 샘플 문서 1개(3페이지)·핀 3개 생성 |
+| `prod` | 배포. DB·시크릿·`PUBLIC_BASE_URL`·`STORAGE_ROOT` 환경변수 **필수**(기본값 없음), 시드 끔, 로그 파일. `web/scripts/run.ps1`로 실행 (`web/README.md`) |
+
+`-PwithClient`로 만든 jar는 FE 화면도 같이 서빙한다 (`SpaWebConfig`: 없는 경로는 index.html → React Router).
 
 ## DB 준비 (MariaDB 10.6+ 권장)
 

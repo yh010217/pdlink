@@ -37,7 +37,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
  * 인증 설정 (C-09, C-22).
  * <ul>
  *   <li>{@code Authorization: Bearer <accessToken>} 검증 — Spring Security OAuth2 Resource Server(JWT, HS256)</li>
- *   <li>공개: 헬스체크, 회원가입, 로그인, 서명된 파일 URL. 그 외 전부 로그인 필요</li>
+ *   <li>공개: 헬스체크, 회원가입, 로그인, 서명된 파일 URL, FE 정적 파일. 그 외 {@code /api/**}는 로그인 필요</li>
  *   <li>{@code /api/admin/**}는 ADMIN</li>
  * </ul>
  */
@@ -68,7 +68,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/**").authenticated()
+                        // FE 정적 파일·화면 경로(단일 jar 배포). 화면의 로그인 검사는 FE가, 데이터는 위 API 규칙이 보호
+                        .anyRequest().permitAll())
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

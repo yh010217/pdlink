@@ -1,0 +1,24 @@
+# 배포 프로필 (T1-13). 실행: java -jar devpbara-server.jar --spring.profiles.active=prod
+# 시크릿·DB 비밀번호는 기본값 없이 환경변수 필수 — 없으면 기동 실패 (개발용 기본값으로 운영되는 사고 방지)
+# 값은 web/.env 에 두고 web/scripts/run.ps1 로 실행하면 자동으로 읽는다 (web/.env.example 참고)
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+devpbara:
+  # 팀원이 접속하는 주소와 같아야 한다 (viewerUrl·이미지 URL·주석 링크의 기준). 예: http://192.168.0.10:8085
+  public-base-url: ${PUBLIC_BASE_URL}
+  storage:
+    root: ${STORAGE_ROOT}
+  auth:
+    jwt-secret: ${JWT_SECRET}
+  files:
+    url-secret: ${FILE_URL_SECRET}
+  seed:
+    enabled: false
+
+logging:
+  file:
+    name: ${LOG_FILE:./logs/devpbara-server.log}

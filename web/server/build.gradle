@@ -58,3 +58,25 @@ tasks.named('compileJava') {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// 배포용 단일 jar (T1-13): 파일명 고정
+tasks.named('bootJar') {
+    archiveFileName = 'devpbara-server.jar'
+}
+
+// -PwithClient: FE 빌드(web/client/dist)를 jar의 static/에 포함 → 8085 하나로 화면+API 서빙
+// 사용: web/scripts/build.ps1 (FE 빌드 후 이 옵션으로 bootJar)
+if (project.hasProperty('withClient')) {
+    def clientDist = file('../client/dist')
+    tasks.named('processResources') {
+        inputs.dir(clientDist)
+        from(clientDist) {
+            into 'static'
+        }
+        doFirst {
+            if (!clientDist.exists()) {
+                throw new GradleException("FE 빌드가 없습니다: ${clientDist} — web/client에서 npm run build 먼저 실행")
+            }
+        }
+    }
+}
