@@ -46,11 +46,11 @@ GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ─�
 
 | ID | 작업 | 우선순위 | 상태 |
 |---|---|---|---|
-| [T3-01](T3-01-gitlab-client.md) | GitLab 설정 & API 클라이언트 | P0 | ⚪ |
-| [T3-02](T3-02-data-parser.md) | 데이터 모델 & 주석 파서 & 저장소 | P0 | ⚪ |
-| [T3-03](T3-03-scan-webhook.md) | 스캔(전체/증분) & Webhook | P0 | ⚪ |
-| [T3-04](T3-04-links-ui.md) | 연결된 코드 API & 뷰어 표시 | P0 | ⚪ |
-| [T3-05](T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ⚪ |
+| [T3-01](T3-01-gitlab-client.md) | GitLab 설정 & API 클라이언트 | P0 | ✅ |
+| [T3-02](T3-02-data-parser.md) | 데이터 모델 & 주석 파서 & 저장소 | P0 | ✅ |
+| [T3-03](T3-03-scan-webhook.md) | 스캔(전체/증분) & Webhook | P0 | ✅ |
+| [T3-04](T3-04-links-ui.md) | 연결된 코드 API & 뷰어 표시 | P0 | ✅ |
+| [T3-05](T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
 
 ## 완료 기준 (DoD)
 - [ ] GitLab에 Webhook 등록 → develop에 `@spec` 주석 Push → 웹 뷰어 핀 선택 시 해당 파일·줄 링크 표시

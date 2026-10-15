@@ -8,9 +8,9 @@
 
 | 폴더 | Step | 내용 | 상태 |
 |---|---|---|---|
-| [`web/`](web/) | 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 진행 중 |
+| [`web/`](web/) | 1 (+3) | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크). Step 3 GitLab 연동 코드도 여기 | MVP 구현 |
 | [`vscode-extension/`](vscode-extension/) | 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | MVP 구현 |
-| [`gitlab-sync/`](gitlab-sync/) | 3 | GitLab Webhook 역방향 추적 (핀 → 연결된 코드 위치) | 대기 |
+| [`gitlab-sync/`](gitlab-sync/) | 3 | GitLab 역방향 추적 (핀 → 연결된 코드 위치) — **설정 가이드** (코드는 `web/`) | MVP 구현 |
 | [`intellij-plugin/`](intellij-plugin/) | 4 | IntelliJ(JetBrains) Plugin — Step 2 기능 이식 | 대기 |
 | [`tasks/`](tasks/) | - | 작업 계획 / 진행 로그 / 결정 사항 | - |
 

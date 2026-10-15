@@ -14,7 +14,7 @@
 |---|---|---|---|
 | 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | 🟡 MVP 구현 완료 — VS Code 실제 동작 확인 남음 | [step2/](step2/00-overview.md) |
-| 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
+| 3 | GitLab 역방향 추적 (기획서 핀 → 연결된 코드 위치). 코드는 `web/`에 (J-3-01) | 🟡 MVP 구현 완료 — GitLab 실제 연동 확인 남음 | [step3/](step3/00-overview.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
 
 ## Step 1 Task 목록
@@ -45,6 +45,16 @@
 | [T2-03](step2/T2-03-auth-api.md) | 로그인 & API 클라이언트 & 캐시 | P0 | ✅ |
 | [T2-04](step2/T2-04-codelens-hover.md) | CodeLens & 호버 | P0 | ✅ |
 | [T2-05](step2/T2-05-spec-panel.md) | 스펙 패널 (embed Webview) | P0 | ✅ |
+
+## Step 3 Task 목록
+
+| ID | 작업 | 우선순위 | 상태 |
+|---|---|---|---|
+| [T3-01](step3/T3-01-gitlab-client.md) | GitLab 설정 & API 클라이언트 | P0 | ✅ |
+| [T3-02](step3/T3-02-data-parser.md) | 데이터 모델 & 주석 파서 & 저장소 | P0 | ✅ |
+| [T3-03](step3/T3-03-scan-webhook.md) | 스캔(전체/증분) & Webhook | P0 | ✅ |
+| [T3-04](step3/T3-04-links-ui.md) | 연결된 코드 API & 뷰어 표시 | P0 | ✅ |
+| [T3-05](step3/T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
 
 공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
 
