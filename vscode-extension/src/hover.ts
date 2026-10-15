@@ -1,0 +1,58 @@
+import * as vscode from 'vscode';
+import { SpecDetail } from './api';
+import { findInLine } from './commentParser';
+import { hoverShowsImage } from './config';
+import { SpecCache } from './specCache';
+
+/** 호버 미리보기 (T2-04): 이름, 설명, 문서·페이지, 페이지 이미지, 패널/웹 링크. */
+export class SpecHoverProvider implements vscode.HoverProvider {
+  constructor(private readonly cache: SpecCache) {}
+
+  async provideHover(document: vscode.TextDocument, position: vscode.Position): Promise<vscode.Hover | undefined> {
+    const line = document.lineAt(position.line).text;
+    if (!line.includes('@spec')) return undefined;
+    const ref = findInLine(line, position.line).find((r) => position.character >= r.start && position.character <= r.end);
+    if (!ref) return undefined;
+
+    const range = new vscode.Range(ref.line, ref.start, ref.line, ref.end);
+    const result = await this.cache.get(ref.specId);
+    const md = new vscode.MarkdownString(undefined, true);
+    md.supportHtml = true;
+    md.isTrusted = { enabledCommands: ['devpbara.openSpec', 'devpbara.login', 'devpbara.refresh'] };
+
+    switch (result.kind) {
+      case 'found':
+        appendSpec(md, result.spec);
+        break;
+      case 'unauthorized':
+        md.appendMarkdown(`**${ref.specId}** — 로그인이 필요합니다. [로그인](command:devpbara.login)`);
+        break;
+      case 'notFound':
+        md.appendMarkdown(`**${ref.specId}** — 없는 스펙입니다.`);
+        break;
+      case 'error':
+        md.appendMarkdown(`**${ref.specId}** — 조회 실패: ${escape(result.message)}  \n[다시 시도](command:devpbara.refresh)`);
+        break;
+    }
+    return new vscode.Hover(md, range);
+  }
+}
+
+function appendSpec(md: vscode.MarkdownString, spec: SpecDetail) {
+  const { document: doc } = spec;
+  md.appendMarkdown(`**${spec.specId}** · ${escape(spec.name)}${spec.deleted ? ' — ⚠ 삭제된 스펙' : ''}\n\n`);
+  if (spec.description) {
+    md.appendMarkdown(`${escape(spec.description).replace(/\n/g, '  \n')}\n\n`);
+  }
+  md.appendMarkdown(`$(book) ${escape(doc.title)} · ${doc.pageNumber}/${doc.totalPages}페이지\n\n`);
+  if (hoverShowsImage() && doc.pageImageUrl) {
+    md.appendMarkdown(`<img src="${doc.pageImageUrl}" width="420" />\n\n`);
+  }
+  const args = encodeURIComponent(JSON.stringify([spec.specId]));
+  md.appendMarkdown(`[$(preview) 패널에서 보기](command:devpbara.openSpec?${args}) · [$(link-external) 웹에서 열기](${spec.viewerUrl})`);
+}
+
+/** 마크다운 특수문자 이스케이프 (사용자 입력인 이름·설명) */
+function escape(text: string): string {
+  return text.replace(/[\\`*_{}[\]()#+\-.!|<>]/g, '\\$&');
+}

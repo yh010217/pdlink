@@ -1,0 +1,9 @@
+# .vsix 패키지에서 제외
+src/**
+out/test/**
+**/*.map
+node_modules/**
+.vscode/**
+tsconfig.json
+.gitignore
+.editorconfig

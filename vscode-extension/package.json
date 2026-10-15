@@ -1,0 +1,80 @@
+{
+  "name": "devpbara-vscode",
+  "displayName": "DEV-P-BARA (뎁피바라)",
+  "description": "코드의 @spec 주석으로 기획서 영역(SPEC-n)을 CodeLens·호버·패널로 보여줍니다.",
+  "version": "0.1.0",
+  "publisher": "devpbara",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yh010217/pdlink.git",
+    "directory": "vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devpbara.login",
+        "title": "로그인",
+        "category": "DEV-P-BARA"
+      },
+      {
+        "command": "devpbara.logout",
+        "title": "로그아웃",
+        "category": "DEV-P-BARA"
+      },
+      {
+        "command": "devpbara.refresh",
+        "title": "스펙 정보 새로고침",
+        "category": "DEV-P-BARA"
+      },
+      {
+        "command": "devpbara.openSpecById",
+        "title": "스펙 열기 (ID 입력)",
+        "category": "DEV-P-BARA"
+      }
+    ],
+    "configuration": {
+      "title": "DEV-P-BARA",
+      "properties": {
+        "devpbara.serverUrl": {
+          "type": "string",
+          "default": "http://localhost:8085",
+          "markdownDescription": "DEV-P-BARA 서버 주소. 배포 서버는 `http://<PC IP>:8085`, 개발 중 FE 개발 서버는 `http://localhost:5173`."
+        },
+        "devpbara.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "@spec 주석 위에 CodeLens(스펙 이름)를 표시합니다."
+        },
+        "devpbara.hover.showImage": {
+          "type": "boolean",
+          "default": true,
+          "description": "호버 미리보기에 기획서 페이지 이미지를 표시합니다."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.0.0",
+    "typescript": "^7.0.2"
+  }
+}
