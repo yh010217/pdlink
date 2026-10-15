@@ -50,7 +50,9 @@ public class SecurityConfig {
             PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/signup"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/auth/login"),
             // 파일은 <img> 태그로 불러야 해서 헤더 대신 URL 서명으로 보호 (FileController)
-            PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/api/files/**"));
+            PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/api/files/**"),
+            // GitLab Webhook — X-Gitlab-Token(시크릿)으로 보호 (GitLabWebhookService)
+            PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/api/gitlab/webhook"));
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, AppProperties appProperties) throws Exception {

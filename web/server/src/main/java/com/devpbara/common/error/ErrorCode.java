@@ -29,7 +29,12 @@ public enum ErrorCode {
 
     // 스펙(핀)
     SPEC_NOT_FOUND(404),
-    SPEC_DELETED(409);
+    SPEC_DELETED(409),
+
+    // GitLab 연동 (Step 3)
+    GITLAB_NOT_CONFIGURED(503),
+    GITLAB_PROJECT_NOT_FOUND(404),
+    GITLAB_ERROR(502);
 
     private final int httpStatus;
 
