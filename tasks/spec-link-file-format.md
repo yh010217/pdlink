@@ -1,6 +1,6 @@
 # 매핑 파일 (`.devpbara/`) — 형식 & 위치 찾기 규칙 (공통 — Step 2/3/4)
 
-C-30~C-32. **VS Code 확장(T2-07/08), 서버 스캐너(T3-06/07), IntelliJ 플러그인(T4-07/08)은 모두 이 문서를 기준**으로 한다.
+C-30~C-33. **VS Code 확장(T2-07/08), 서버 스캐너(T3-06/07), IntelliJ 플러그인(T4-07/08)은 모두 이 문서를 기준**으로 한다.
 언어가 달라(TS / Java) 코드는 공유하지 않고, 아래 예시표를 각 프로젝트 테스트로 옮긴다 (`spec-comment-format.md`와 같은 방식).
 
 ## 개요
@@ -72,15 +72,20 @@ IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름�
 | 대상 | 표기 | 예 |
 |---|---|---|
 | 타입 (class·interface·enum·record·@interface) | `Type`, 중첩은 `Outer.Inner` | `OrderService.Policy` |
-| 메서드 | `Type#name(파라미터 타입, …)` | `OrderService#applyCoupon(Order, Coupon)` |
-| 생성자 | `Type#Type(…)` | `OrderService#OrderService(int)` |
+| 메서드 | `Type#name` / 오버로드면 `Type#name(파라미터 타입, …)` | `OrderService#cancel`, `OrderService#applyCoupon(Order, Coupon)` |
+| 생성자 | `Type#Type` / 여러 개면 `Type#Type(…)` | `OrderService#OrderService(int)` |
+| 필드·상수 | `Type#NAME` | `OrderService#MAX_COUPON_COUNT` |
+| enum 상수 | `Type#CONSTANT` | `OrderService.Kind#A` |
 
 - 패키지는 쓰지 않는다 (`file`에 이미 있음)
+- **괄호 생략 `Type#name`** → 그 이름의 필드·메서드(생성자)를 모두 후보로: 1개면 그것, 여러 개면 `AMBIGUOUS`
+- **도구가 쓸 때는 괄호 생략이 우선** — 생략해서 후보가 1개면 생략, 아니면(오버로드, 같은 이름 필드) 괄호까지. 파라미터만 바뀌어서는 연결이 끊어지지 않게 (J-L-07)
+- 괄호를 쓴 `Type#name(…)`은 메서드·생성자만, 파라미터 타입까지 같아야 매칭
 - **파라미터 타입 정규화**: 어노테이션·`final`·파라미터 이름·제네릭 `<…>` 제거, 패키지/바깥 타입 한정자 제거(마지막 `.` 뒤만), 배열 `[]`·가변인자 `...` 유지, 공백 제거 후 `, `로 연결
   - `@NonNull final java.util.Map<String, List<Long>> m` → `Map` · `String args[]` → `String[]` · `int... xs` → `int...`
   - 매칭할 때 `symbol` 쪽 파라미터도 같은 방식으로 정규화 (`List<Coupon>`이라고 써도 됨)
-- 괄호 생략 `Type#name` → 그 이름의 메서드가 1개면 그것, 여러 개(오버로드)면 `AMBIGUOUS`. 도구는 항상 괄호까지 쓴다
-- 필드·enum 상수·지역/익명 클래스·람다는 대상 아님
+- 필드는 선언문의 **첫 번째 이름만** (`int a = 1, b = 2;` → `a`). 지역 변수·지역/익명 클래스·람다·enum 상수 본문 안은 대상 아님
+- 메서드 안의 특정 블록·줄은 매핑으로 가리키지 않는다 → `@spec` 주석 사용 (C-30 병행)
 
 ### JS / TS (같은 규칙, 허용 확장자만 다름)
 | 대상 | 표기 | 예 |
@@ -98,10 +103,14 @@ IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름�
 | 대상 | 표기 | 예 |
 |---|---|---|
 | 모듈 수준 함수 (`def`·`async def`) | `name` | `apply_coupon` |
+| 모듈 수준 변수·상수 | `NAME` | `MAX_COUPON_COUNT` |
 | 클래스 (중첩 포함) | `Name`, `Outer.Inner` | `OrderService.Policy` |
 | 메서드 | `Class.method` | `OrderService.Policy.allows` |
+| 클래스 변수 | `Class.NAME` | `OrderService.limit` |
 
-- 같은 이름이 여러 번이면 **첫 번째**. 함수 안에 정의된 것(부모 중 `def`가 있으면), 변수는 대상 아님
+- 변수는 줄 시작의 `NAME = …` / `NAME: 타입 = …` / `NAME: 타입` 만 (튜플 대입 `a, b = …`, `+=`, `==`, `self.x = …` 제외, 파이썬 키워드(`else` `try` `finally` 등)는 이름 아님)
+- `if`·`try`·`with` 등 블록 안은 바깥 범위로 본다 (`if TYPE_CHECKING:` 아래 정의도 모듈 수준)
+- 같은 이름이 여러 번이면 **첫 번째**. 함수 안에 정의된 것(부모 중 `def`가 있으면)은 대상 아님
 
 ## 위치 찾기 규칙
 
@@ -114,11 +123,13 @@ IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름�
    - 한 줄 문자열(`'`, `"`)은 줄 끝에서 닫힌 것으로 본다 (짝이 안 맞아도 피해가 그 줄에서 끝나게)
 2. **범위 추적**
    - Java·JS/TS: 중괄호 `{}`. 타입(클래스) 선언 뒤의 `{`는 "타입 범위", 나머지는 "블록"
-   - Python: 들여쓰기. `class`/`def` 줄의 들여쓰기로 부모를 정한다 (괄호가 열린 채 이어지는 줄은 제외)
+   - Python: 들여쓰기. 내용 있는 줄마다 들여쓰기가 같거나 깊은 `class`/`def` 범위를 닫고, 남은 가장 안쪽 `class`/`def`가 부모 (괄호가 열린 채 이어지는 줄은 제외)
 3. **선언 인식** — 위 "대상"만, 그리고 정해진 위치에서만
    - Java: 타입은 최상위 또는 타입 범위 바로 안. 메서드·생성자는 타입 범위 바로 안에서 `[수식어] [<T>] 반환타입 name(…) [throws …] {` 또는 `;` 형태 (생성자는 반환타입 없이 `Type(`). 앞이 `=` `.` `(` `,` `@` `new` `return` 이면 선언 아님 (호출·초기화·어노테이션)
+     - 필드: 타입 범위 바로 안, **괄호 `()` 밖**에서 `[수식어] 타입 NAME` 다음이 `=` `;` `,` `[` (앞 토큰이 타입 — 이름·`>`·`]`. 메서드 파라미터·어노테이션 인자는 괄호 안이라 제외)
+     - enum 상수: enum 범위 바로 안, 첫 `;` 전까지 본문 시작·`,` 뒤의 이름 (`A`, `A(1)`, `A(1) { … }`)
    - JS/TS: 함수·변수·클래스는 최상위(깊이 0)만. 클래스 멤버는 클래스 범위 바로 안에서 **멤버 시작 위치**(클래스 본문 시작, `;`·`}` 뒤, 줄 시작)의 첫 이름 — 수식어(`public` `private` `protected` `static` `readonly` `abstract` `override` `declare` `async` `get` `set` `accessor` `*` 데코레이터)는 건너뛰되, 다음 글자(공백 제외)가 `(` `=` `:` `;` `?` `!` `<`이면 그 자체가 이름. 이름 다음 글자도 이 중 하나이거나 줄 끝이어야 멤버
-   - Python: 줄 시작(들여쓰기 뒤)의 `class Name`, `def name`, `async def name`
+   - Python: 줄 시작(들여쓰기 뒤)의 `class Name`, `def name`, `async def name`, 변수 `NAME =` / `NAME:` (부모가 없거나 `class`일 때만)
 4. **줄 번호** = 선언 이름이 있는 줄 (1-base). 어노테이션·데코레이터 줄이 아님
 
 ### 결과 상태
@@ -127,7 +138,7 @@ IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름�
 | `OK` | 찾음 (줄 번호 있음) |
 | `FILE_NOT_FOUND` | 파일 없음 |
 | `SYMBOL_NOT_FOUND` | 파일은 있는데 심볼 없음 — 이름·시그니처 변경, 삭제 |
-| `AMBIGUOUS` | Java 괄호 생략 + 오버로드 |
+| `AMBIGUOUS` | Java 괄호 생략인데 후보가 여러 개 (오버로드가 새로 생김 등) |
 | `LANGUAGE_MISMATCH` | 매핑 파일 언어와 `file` 확장자가 다름 |
 | `INVALID` | 항목 형식 오류 |
 
@@ -192,6 +203,8 @@ public class OrderService {
 | 심볼 | 줄 |
 |---|---|
 | `OrderService` | 6 |
+| `OrderService#MSG` | 7 |
+| `OrderService#limit` | 8 |
 | `OrderService#OrderService(int)` | 10 |
 | `OrderService#applyCoupon(Order, Coupon)` | 15 |
 | `OrderService#applyCoupon(Order, List)` | 20 |
@@ -199,8 +212,20 @@ public class OrderService {
 | `OrderService.Policy` | 28 |
 | `OrderService.Policy#allows(Order)` | 29 |
 | `OrderService.Kind` | 32 |
+| `OrderService.Kind#A` | 33 |
+| `OrderService.Kind#B` | 34 |
 | `OrderService.Kind#Kind(int)` | 35 |
 | `OrderService#run()` | 38 |
+
+(목록의 메서드는 항상 괄호까지 쓴 정식 표기. 도구가 매핑 파일에 쓸 때는 괄호 생략 우선)
+
+도구가 쓸 표기 (괄호 생략 우선):
+| 선언 | 매핑 파일에 쓰는 `symbol` |
+|---|---|
+| 15줄 `applyCoupon` | `OrderService#applyCoupon(Order, Coupon)` (오버로드라 괄호) |
+| 24줄 `group` | `OrderService#group` |
+| 10줄 생성자 | `OrderService#OrderService` |
+| 8줄 필드 | `OrderService#limit` |
 
 찾기:
 | `symbol` | 결과 |
@@ -209,7 +234,11 @@ public class OrderService {
 | `OrderService#applyCoupon(Order,List<Coupon>)` | 20 (공백·제네릭 무시) |
 | `OrderService#applyCoupon` | `AMBIGUOUS` |
 | `OrderService#group` | 24 |
+| `OrderService#group(List)` | `SYMBOL_NOT_FOUND` (괄호를 쓰면 파라미터까지 비교) |
 | `OrderService#OrderService` | 10 |
+| `OrderService#limit` | 8 (필드 — 생성자 파라미터 `limit`은 괄호 안이라 아님) |
+| `OrderService#MSG` | 7 |
+| `OrderService.Kind#B` | 34 |
 | `OrderService.Kind#size()` | `SYMBOL_NOT_FOUND` (enum 상수 본문) |
 | `OrderService#compute(int)` | `SYMBOL_NOT_FOUND` (호출) |
 | `OrderService#fake()` | `SYMBOL_NOT_FOUND` (문자열) |
@@ -288,22 +317,32 @@ function overload(a: unknown) {}
 ### Python — `order.py`
 ```python
 import os
+from typing import TYPE_CHECKING
 
 # def fake(): pass
 DOC = """
 def fake2():
 """
+MAX_COUPON_COUNT: int = 3
+a, b = 1, 2
 
 def apply_coupon(order):
     def inner():
         pass
+    total = 0
     return order
+
+if TYPE_CHECKING:
+    Alias = dict
 
 async def fetch(id):
     return id
 
 class OrderService:
     limit = 3
+
+    def __init__(self):
+        self.count = 0
 
     @staticmethod
     def create():
@@ -320,21 +359,30 @@ def apply_coupon(order, coupon):
 선언 목록:
 | 심볼 | 줄 |
 |---|---|
-| `apply_coupon` | 8 |
-| `fetch` | 13 |
-| `OrderService` | 16 |
-| `OrderService.create` | 20 |
-| `OrderService.Policy` | 23 |
-| `OrderService.Policy.allows` | 24 |
-| `apply_coupon` | 27 |
+| `DOC` | 5 |
+| `MAX_COUPON_COUNT` | 8 |
+| `apply_coupon` | 11 |
+| `Alias` | 18 |
+| `fetch` | 20 |
+| `OrderService` | 23 |
+| `OrderService.limit` | 24 |
+| `OrderService.__init__` | 26 |
+| `OrderService.create` | 30 |
+| `OrderService.Policy` | 33 |
+| `OrderService.Policy.allows` | 34 |
+| `apply_coupon` | 37 |
 
 찾기:
 | `symbol` | 결과 |
 |---|---|
-| `apply_coupon` | 8 (첫 번째) |
-| `OrderService.create` | 20 (데코레이터 줄 아님) |
-| `inner` | `SYMBOL_NOT_FOUND` (함수 안) |
-| `OrderService.limit` | `SYMBOL_NOT_FOUND` (변수) |
+| `apply_coupon` | 11 (첫 번째) |
+| `OrderService.create` | 30 (데코레이터 줄 아님) |
+| `MAX_COUPON_COUNT` | 8 |
+| `Alias` | 18 (`if` 블록 안은 모듈 수준) |
+| `OrderService.limit` | 24 |
+| `inner` / `total` | `SYMBOL_NOT_FOUND` (함수 안) |
+| `a` | `SYMBOL_NOT_FOUND` (튜플 대입) |
+| `OrderService.count` | `SYMBOL_NOT_FOUND` (`self.` 속성) |
 | `fake` / `fake2` | `SYMBOL_NOT_FOUND` (주석 / 문자열) |
 
 ### 매핑 파일 단위
