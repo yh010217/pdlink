@@ -1,19 +1,17 @@
 import { useEffect, useRef } from 'react';
 import type { DocumentPage } from '@/entities/document';
-import { IconFiles, IconPanelLeftClose } from '@/shared/ui';
 
 interface PageTocProps {
   pages: DocumentPage[];
   currentPage: number;
   onSelect: (pageNumber: number) => void;
-  onCollapse: () => void;
 }
 
 /**
  * 좌측 목차 (T1-15): 페이지 썸네일을 세로로 나열, 현재 페이지 강조, 클릭 시 그 페이지로 이동.
  * 썸네일은 원본 페이지 이미지를 축소해 쓴다 (J-03-07, lazy 로딩).
  */
-export function PageToc({ pages, currentPage, onSelect, onCollapse }: PageTocProps) {
+export function PageToc({ pages, currentPage, onSelect }: PageTocProps) {
   const listRef = useRef<HTMLOListElement>(null);
 
   // 본문을 스크롤해 현재 페이지가 바뀌면 목차도 따라가게 (목차 영역 안에서만 스크롤)
@@ -30,19 +28,7 @@ export function PageToc({ pages, currentPage, onSelect, onCollapse }: PageTocPro
   return (
     <nav className="toc" aria-label="목차">
       <div className="pane-head">
-        <strong className="pane-title">
-          <IconFiles size={16} />
-          목차
-        </strong>
-        <button
-          type="button"
-          className="icon-btn icon-btn--lg"
-          onClick={onCollapse}
-          title="목차 접기"
-          aria-label="목차 접기"
-        >
-          <IconPanelLeftClose size={20} />
-        </button>
+        <strong className="pane-title">목차</strong>
       </div>
       <ol ref={listRef} className="toc-list">
         {pages.map((page) => {

@@ -168,7 +168,9 @@
 | 2. 의미 | `--color-*` | `--color-interactive`, `--color-danger-bg` | 일반 스타일. §2 표의 이름 그대로. 다크 테마는 이 단만 덮어쓴다 |
 | 3. 컴포넌트 | `--btn-*`, `--sidebar-*`, `--tooltip-*`, `--doc-*`, `--pin-*`, `--viewer-*`, `--input-*` | `--btn-brand-bg`, `--sidebar-item-active-bg`, `--pin-color` | 특정 부품. 부품 색만 바꿀 때 |
 
-공통 스케일도 토큰으로 둔다: 글꼴 `--font-sans/mono`, 글자 `--text-xs(11)~--text-2xl(22)`, 굵기 `--weight-*`, 반경 `--radius-xs(4)/sm(6)/md(8)/lg(12)/pill`, 그림자 `--shadow-sm/overlay`, 레이어 `--z-*`, 치수 `--sidebar-width(232)`, `--sidebar-collapsed-width(72)`, `--page-padding-x/y`, `--toc-width`, `--side-panel-width`, `--sheet-max-width`.
+공통 스케일도 토큰으로 둔다: 글꼴 `--font-sans/mono`, 글자 `--text-xs(12)/sm(13)/base(15)/md(16)/lg(18)/xl(22)/2xl(24)/3xl(28)`, 굵기 `--weight-*`, 반경 `--radius-xs(4)/sm(6)/md(8)/lg(12)/pill`, 그림자 `--shadow-sm/overlay`, 레이어 `--z-*`, 치수 `--sidebar-width(232)`, `--sidebar-collapsed-width(72)`, `--page-padding-x/y`, `--toc-width`, `--side-panel-width`, `--sheet-max-width`.
+
+본문은 `--text-base`(15px), 카드 제목은 `--text-lg`(18px), 목록 화면 제목은 `--text-3xl`(28px). 크기를 조정할 때는 화면별 숫자를 추가하기보다 `tokens.css`의 공통 스케일을 수정한다.
 
 ### §2 외에 추가한 의미 토큰
 
@@ -178,6 +180,7 @@
 | `--color-info` / `--color-info-bg` | `#317F9D` / `#E6F5FB` | §2 상태표 "진행 중/정보"에 이름 부여 |
 | `--color-link` / `--color-link-hover` | interactive 별칭 | 링크 전용 이름 |
 | `--color-focus-ring` | interactive 32% | 입력·검색칸 포커스 링 |
+| `--color-capy-brown-soft` / `--color-capy-brown-soft-hover` | Capy Brown 14% / 24% + surface | 카드 안 코드 확인 버튼의 연한 배경. `color-mix`로 브랜드색·테마 변경을 따라감 |
 | `--color-backdrop` | text 40% | 모달 뒤 배경 |
 | `--color-inverse-bg` / `--color-inverse-text` | `#30383D` / 흰색 | 토스트, 페이지 번호 표시 같은 작은 어두운 면 |
 
@@ -185,16 +188,17 @@
 
 | 클래스 | 유형 | 현재 사용처 |
 | --- | --- | --- |
-| `.btn` | Outline (기본) | 대부분의 액션: 핀 추가·페이지 추가·새 문서·취소·복사 |
-| `.btn--ghost` | Ghost | 문서 카드의 이름 변경·삭제 |
+| `.btn` | Outline (기본) | 새 문서·취소·복사 등 경계가 필요한 액션 |
+| `.btn--ghost` | Ghost | 툴바 등 경계가 필요 없는 보조 액션 |
+| `.btn--text` | 테두리·채움 없는 파란 텍스트, 16px·600 | 뷰어 헤더의 페이지 추가·핀 추가 (`--color-interactive`, 호버 `--color-interactive-hover`) |
 | `.btn--brand` | Filled Brown | 영역의 대표 행동 하나: 로그인·가입·업로드·핀 저장(생성/수정 창) |
-| `.btn--selected` | 켜진 토글 (선택 = 하늘색) | 핀 추가 모드 켜짐, 업로드 패널 열림 |
+| `.btn--selected` | 켜진 토글 (선택 = 하늘색) | 업로드 패널 열림 등. 뷰어 핀 추가는 텍스트 액션 + 밑줄로 켜짐 표시 |
 | `.btn--danger` | Destructive | 삭제 |
 | `.btn--small` | 크기 | 목록·카드 안 작은 버튼 |
 | `.icon-btn` | 아이콘 전용 Ghost, 32px | 일반 아이콘 버튼 (`aria-label` 필수) |
 | `.icon-btn--lg` | 36px (아이콘 20px) | 패널 접기·펼치기: 앱 사이드바, 뷰어 목차, 핀 목록 |
 
-패널 접기 규칙: 펼친 패널은 머리글 오른쪽(또는 왼쪽)에 `panel-*-close` 아이콘 버튼. 접힌 앱 사이드바는 로고 대신 `panel-left-open` 버튼만, 접힌 뷰어 패널은 세로 띠 없이 페이지 영역 위에 떠 있는 내용 아이콘 버튼(목차 = `files`, 핀 목록 = `pin`).
+패널 접기 규칙: 앱 사이드바는 펼치면 로고 옆 `panel-left-close`, 접으면 로고 대신 `panel-left-open` 버튼. 뷰어는 헤더 왼쪽 `files`와 핀 추가 오른쪽 `pin` 토글만 사용하며 패널 안 별도 접기 버튼·페이지 위 떠 있는 펼치기 버튼은 두지 않는다. 열려 있는 패널의 토글은 `.icon-btn--active`와 `aria-expanded`/`aria-pressed`로 표시한다. 뷰어 토글은 선택색 일반 원칙의 예외로 **배경 채움 없이 아이콘·1px 테두리만 Capy Brown**(`--viewer-toggle-active`)을 사용하며, 호버 중에도 유지한다.
 | `.action-list` + `.action-btn` | 세로 액션 목록 (가로로 꽉 찬 Outline, 아이콘 + 글자 + 오른쪽 보조 정보 `.action-hint`). 펼침 하위는 `.action-sub`(들여쓰기 + 왼쪽 선) | 선택한 핀의 복사·수정, 핀 발급 창 (C-38) |
 
 비활성은 `disabled` 속성 또는 `.btn--disabled` → `--color-disabled-bg` / `--color-disabled-text`.
@@ -204,9 +208,10 @@
 - 선택 상태: 탭·분할 버튼·핀 카드·목차 썸네일 = `--color-selected-bg` + `--color-interactive`
 - 링크: 본문 링크는 `.link` (interactive + 호버 밑줄)
 - 핀(기획서 위 영역 박스): 기본 Capy Brown 테두리 + 14% 채움, 라벨 글자는 `#30383D`. 선택·호버·하이라이트는 interactive
-- 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분
+- 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 제목 옆 페이지 추가 · 오른쪽 핀 추가 + 핀 목록 토글. `← 문서` 링크는 앱 사이드바의 문서 메뉴로 대체
 - 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`). 로고 마크만 Capy Brown
-- 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 그림자 없음
+- 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 그림자 없음. DOC 배지 옆 공개 범위는 지구본 아이콘(설명은 툴팁·접근 가능한 이름), 수정일·이름 변경·삭제는 `⋯` 메뉴. 코드 확인은 카드 하단 안쪽 버튼(좌우·아래 16px 여백, `--radius-md`, 연한 Capy Brown 배경, `--doc-code-text` 글자만 16px·600으로 중앙 배치, 아이콘 없음)
+- 더보기 메뉴: `shared/ui/DropdownMenu` + `MenuInfo`(정보) / `MenuDivider`(구분선) / `MenuItem`(액션). 흰 바탕과 경계선, `--shadow-overlay`, `--z-menu`(20). 바깥 클릭·Esc·액션 선택 시 닫히고, 방향키·Home/End로 항목 이동. 메뉴가 잘리지 않도록 부모 카드에 `overflow: hidden`을 두지 않는다
 - 아이콘: `web/client/src/shared/ui/icons.tsx` 선 아이콘(24 그리드, 1.75 굵기, `currentColor`). 아이콘만 있는 버튼은 `aria-label`
 - 다크 테마(`:root[data-theme='dark']`)는 IDE embed 전용 임시 값. 이 문서에 다크 기준이 생기면 `tokens.css` 해당 블록만 바꾼다
 

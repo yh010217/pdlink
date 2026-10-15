@@ -10,7 +10,19 @@ import { UploadDocumentForm } from '@/features/upload-document';
 import { DocumentCodeLinksDialog } from '@/features/view-code-links';
 import { errorMessage } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib';
-import { IconCode, IconGlobe, IconPlus, IconSearch, toast } from '@/shared/ui';
+import {
+  DropdownMenu,
+  IconClock,
+  IconEdit,
+  IconGlobe,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+  MenuDivider,
+  MenuInfo,
+  MenuItem,
+  toast,
+} from '@/shared/ui';
 
 /** 문서 목록 + 새 문서 업로드 (T1-05, 카드 개편 T1-17). */
 export function DocumentListPage() {
@@ -122,7 +134,11 @@ export function DocumentListPage() {
       <ul className="doc-grid">
         {visible.map((doc) => (
           <li key={doc.docId} className="doc-card">
-            <Link to={`/docs/${doc.docId}`} className="doc-card-link">
+            <Link
+              to={`/docs/${doc.docId}`}
+              className="doc-card-link"
+              aria-label={`${doc.title} 열기`}
+            >
               <div className="doc-card-thumb">
                 {doc.thumbnailUrl ? (
                   <img src={doc.thumbnailUrl} alt="" loading="lazy" />
@@ -130,46 +146,57 @@ export function DocumentListPage() {
                   <span>페이지 없음</span>
                 )}
               </div>
-              <div className="doc-card-body">
-                <span className="doc-id">{doc.docId}</span>
-                <strong className="doc-card-title" title={doc.title}>
-                  {doc.title}
-                </strong>
-                <span className="muted">
-                  {doc.totalPages}페이지 · 핀 {doc.specCount}
-                </span>
-                <span className="muted">{formatDateTime(doc.updatedAt)}</span>
-              </div>
             </Link>
-            {/* 접근 권한 관리는 아직 없음 → 실제 상태(로그인한 모든 사용자 열람)만 표시. 권한 기능은 T1-18 */}
-            <div className="doc-card-access" title="로그인한 모든 사용자가 보고 편집할 수 있습니다">
-              <IconGlobe size={14} />
-              전체 공개
+            <div className="doc-card-body">
+              <div className="doc-card-heading">
+                <span className="doc-id">{doc.docId}</span>
+                <span className="spacer" />
+                {/* 현재 공개 범위만 표시. 권한 설정은 T1-18 */}
+                <span
+                  className="doc-card-access"
+                  role="img"
+                  aria-label="전체 공개: 로그인한 모든 사용자가 보고 편집할 수 있습니다"
+                  title="전체 공개 · 로그인한 모든 사용자가 보고 편집할 수 있습니다"
+                  tabIndex={0}
+                >
+                  <IconGlobe size={18} />
+                </span>
+                <DropdownMenu label={`${doc.title} 더보기`}>
+                  <MenuInfo icon={<IconClock size={16} />}>
+                    <span>
+                      수정일
+                      <time dateTime={doc.updatedAt}>{formatDateTime(doc.updatedAt)}</time>
+                    </span>
+                  </MenuInfo>
+                  <MenuDivider />
+                  <MenuItem icon={<IconEdit size={18} />} onSelect={() => void handleRename(doc)}>
+                    이름 변경
+                  </MenuItem>
+                  <MenuItem
+                    icon={<IconTrash size={18} />}
+                    onSelect={() => void handleDelete(doc)}
+                    danger
+                  >
+                    삭제
+                  </MenuItem>
+                </DropdownMenu>
+              </div>
+              <Link to={`/docs/${doc.docId}`} className="doc-card-title" title={doc.title}>
+                {doc.title}
+              </Link>
+              <span className="muted">
+                {doc.totalPages}페이지 · 핀 {doc.specCount}
+              </span>
             </div>
             <div className="doc-card-actions">
               <button
                 type="button"
-                className="btn btn--small"
+                className="doc-card-code"
                 onClick={() => setCodeDoc(doc)}
                 disabled={doc.specCount === 0}
                 title={doc.specCount === 0 ? '핀이 없습니다' : '핀에 연결된 코드 보기'}
               >
-                <IconCode size={14} /> 코드 확인
-              </button>
-              <span className="spacer" />
-              <button
-                type="button"
-                className="btn btn--small btn--ghost"
-                onClick={() => handleRename(doc)}
-              >
-                이름 변경
-              </button>
-              <button
-                type="button"
-                className="btn btn--small btn--ghost btn--danger"
-                onClick={() => handleDelete(doc)}
-              >
-                삭제
+                <span>코드 확인</span>
               </button>
             </div>
           </li>

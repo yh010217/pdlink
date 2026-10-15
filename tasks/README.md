@@ -37,7 +37,7 @@
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
 | [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-35) | P1 | ✅ |
 | [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-36) | P1 | ✅ |
-| [T1-17](step1/T1-17-sidebar-doc-list.md) | 앱 사이드바 + 문서 목록 개편 (코드 확인·공개 범위 표시, C-37) | P1 | ✅ |
+| [T1-17](step1/T1-17-sidebar-doc-list.md) | 앱 사이드바 + 문서 목록 개편 (전폭 코드 확인·공개 범위 아이콘·더보기 메뉴, C-37) | P1 | ✅ |
 | [T1-18](step1/T1-18-document-access.md) | 문서 접근 권한 | P2 | ⚪ 대기 (D-13) |
 | [T1-19](step1/T1-19-document-code-links-api.md) | 문서 단위 연결 코드 API | P2 | ⚪ 대기 |
 

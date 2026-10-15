@@ -14,7 +14,7 @@ import { EditSpecDialog } from '@/features/edit-spec';
 import { AddPagesButton } from '@/features/upload-document';
 import { ApiError, errorMessage } from '@/shared/api';
 import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
-import { IconFiles, IconPanelRightClose, IconPin, Modal, toast } from '@/shared/ui';
+import { IconFiles, IconPin, Modal, toast } from '@/shared/ui';
 import { PageToc } from '@/widgets/page-toc';
 import { PageViewer } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
@@ -176,68 +176,63 @@ export function DocumentViewerPage() {
   return (
     <section className={`viewer-page${tocOpen ? '' : ' viewer-page--toc-closed'}`}>
       {tocOpen && (
-        <PageToc
-          pages={document.pages}
-          currentPage={pageNumber}
-          onSelect={(n) => goToPage(n)}
-          onCollapse={() => setTocOpen(false)}
-        />
+        <PageToc pages={document.pages} currentPage={pageNumber} onSelect={(n) => goToPage(n)} />
       )}
 
       <div className="viewer-main">
         <div className="viewer-header">
-          <div className="viewer-heading">
-            <Link to="/" className="viewer-back">
-              ← 문서
-            </Link>
-            <h1 className="viewer-title" title={document.title}>
-              <span className="viewer-title-text">{document.title}</span>
-              <span className="doc-id">{document.docId}</span>
-            </h1>
-          </div>
-          <div className="viewer-actions">
+          <div className="viewer-header-start">
             <button
               type="button"
-              className={`btn${drawMode ? ' btn--selected' : ''}`}
+              className={`icon-btn icon-btn--lg${tocOpen ? ' icon-btn--active' : ''}`}
+              onClick={() => setTocOpen((v) => !v)}
+              title={tocOpen ? '목차 접기' : `목차 펼치기 (${pageNumber} / ${document.totalPages})`}
+              aria-label={tocOpen ? '목차 접기' : '목차 펼치기'}
+              aria-expanded={tocOpen}
+              aria-pressed={tocOpen}
+            >
+              <IconFiles size={20} />
+            </button>
+          </div>
+          <h1 className="viewer-title" title={document.title}>
+            <span className="viewer-title-text">{document.title}</span>
+            <span className="doc-id">{document.docId}</span>
+          </h1>
+          <div className="viewer-actions">
+            <AddPagesButton
+              docId={docId}
+              onAdded={setDocument}
+              pasteEnabled={!dialogOpen}
+              className="btn btn--text"
+            />
+            <button
+              type="button"
+              className="btn btn--text viewer-pin-add"
               onClick={() => setDrawMode((v) => !v)}
-              title="핀 추가 모드 (P)"
+              title={drawMode ? '페이지에서 영역을 드래그하세요 (Esc 종료)' : '핀 추가 모드 (P)'}
               aria-pressed={drawMode}
             >
-              {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
+              {drawMode ? '핀 추가 중 (Esc)' : '+ 핀 추가 (P)'}
             </button>
-            <AddPagesButton docId={docId} onAdded={setDocument} pasteEnabled={!dialogOpen} />
+            <button
+              type="button"
+              className={`icon-btn icon-btn--lg viewer-panel-toggle${panelOpen ? ' icon-btn--active' : ''}`}
+              onClick={() => {
+                setPanelOpen((v) => !v);
+                setHoveredSpecId(null);
+              }}
+              title={panelOpen ? '핀 목록 접기' : `핀 목록 펼치기 (전체 ${specs.length})`}
+              aria-label={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
+              aria-expanded={panelOpen}
+              aria-pressed={panelOpen}
+            >
+              <IconPin size={20} />
+            </button>
           </div>
         </div>
 
         <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
-          {/*
-            접힌 패널은 세로 띠 없이 페이지 영역 위 떠 있는 버튼 하나로 (목차 = 왼쪽 위 files, 핀 목록 = 오른쪽 위 pin).
-            펼친 패널의 접기 버튼은 각 패널 머리글 안에 있다.
-          */}
-          {!tocOpen && (
-            <button
-              type="button"
-              className="icon-btn icon-btn--lg viewer-float-btn viewer-toc-open"
-              onClick={() => setTocOpen(true)}
-              title={`목차 펼치기 (${pageNumber} / ${document.totalPages})`}
-              aria-label="목차 펼치기"
-              aria-expanded={false}
-            >
-              <IconFiles size={20} />
-            </button>
-          )}
-          {!panelOpen && (
-            <button
-              type="button"
-              className="icon-btn icon-btn--lg viewer-float-btn viewer-panel-open"
-              onClick={() => setPanelOpen(true)}
-              title={`핀 목록 펼치기 (전체 ${specs.length})`}
-              aria-label="핀 목록 펼치기"
-              aria-expanded={false}
-            >
-              <IconPin size={20} />
-            </button>
-          )}
+          {/* 패널 토글은 헤더에만 두고, 열린 상태를 활성 배경으로 표시한다. */}
           <PageViewer
             document={document}
             pageNumber={pageNumber}
@@ -261,19 +256,6 @@ export function DocumentViewerPage() {
                   <strong className="pane-title">
                     <IconPin size={16} />핀 목록
                   </strong>
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn--lg"
-                    onClick={() => {
-                      setPanelOpen(false);
-                      setHoveredSpecId(null);
-                    }}
-                    title="핀 목록 접기"
-                    aria-label="핀 목록 접기"
-                    aria-expanded
-                  >
-                    <IconPanelRightClose size={20} />
-                  </button>
                 </div>
                 <SpecSidePanel
                   specs={specs}

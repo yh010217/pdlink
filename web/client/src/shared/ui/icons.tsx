@@ -49,6 +49,36 @@ export function IconGitBranch(props: IconProps) {
   );
 }
 
+/** 더보기 (lucide `ellipsis`) — 메뉴 버튼 */
+export function IconMore(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="5" cy="12" r="1" fill="currentColor" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" />
+      <circle cx="19" cy="12" r="1" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function IconTrash(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    </Svg>
+  );
+}
+
+export function IconClock(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </Svg>
+  );
+}
+
 /* 패널 접기/펼치기 (lucide `panel-left-close` 등 모양). 왼쪽 패널은 Left, 오른쪽 패널은 Right */
 export function IconPanelLeftClose(props: IconProps) {
   return (
