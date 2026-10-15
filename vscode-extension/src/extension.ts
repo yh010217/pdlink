@@ -4,6 +4,7 @@ import { AuthStore } from './auth';
 import { SpecCodeLensProvider } from './codeLens';
 import { affectsDisplay, affectsServerUrl, serverUrl } from './config';
 import { SpecHoverProvider } from './hover';
+import { PageImageCache } from './imageCache';
 import { SpecCache } from './specCache';
 import { SpecPanel } from './specPanel';
 
@@ -12,12 +13,14 @@ export function activate(context: vscode.ExtensionContext) {
   const auth = new AuthStore(context.secrets);
   const api = new DevpbaraApi(auth);
   const cache = new SpecCache(api);
+  const images = new PageImageCache();
   const codeLens = new SpecCodeLensProvider(cache);
   const panel = new SpecPanel(auth);
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
 
   const refreshAll = () => {
     cache.clear();
+    images.clear();
     codeLens.refresh();
     void updateStatus(status, auth);
   };
@@ -30,7 +33,7 @@ export function activate(context: vscode.ExtensionContext) {
     panel,
     status,
     vscode.languages.registerCodeLensProvider(selector, codeLens),
-    vscode.languages.registerHoverProvider(selector, new SpecHoverProvider(cache)),
+    vscode.languages.registerHoverProvider(selector, new SpecHoverProvider(cache, images)),
 
     vscode.commands.registerCommand('devpbara.login', () => login(api)),
     vscode.commands.registerCommand('devpbara.logout', async () => {
