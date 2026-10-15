@@ -16,9 +16,14 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # 파일 1개 / 요청 전체 상한. 세부 제한(PDF 페이지 수 등)은 devpbara.upload
+      max-file-size: 50MB
+      max-request-size: 200MB
 
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${SERVER_PORT:8085}
 
 devpbara:
   # viewerUrl / pageImageUrl 등 외부 노출 절대 URL의 베이스 (C-04)
@@ -28,6 +33,20 @@ devpbara:
   storage:
     # 업로드 파일 루트. 상대경로면 실행 디렉터리 기준 (C-08: Windows 개발 → Linux 배포)
     root: ${STORAGE_ROOT:./data/storage}
+  auth:
+    # ⚠ 개발용 기본값. 운영에서는 반드시 JWT_SECRET 환경변수로 교체 (32자 이상)
+    jwt-secret: ${JWT_SECRET:devpbara-local-dev-only-jwt-secret-change-me}
+    access-token-ttl: ${ACCESS_TOKEN_TTL:12h}
+    # true면 관리자 승인 전 회원은 로그인 불가. 현재는 차별 없음 (C-21)
+    approval-required: ${AUTH_APPROVAL_REQUIRED:false}
+  files:
+    # ⚠ 개발용 기본값. 운영에서는 반드시 FILE_URL_SECRET 환경변수로 교체 (32자 이상)
+    url-secret: ${FILE_URL_SECRET:devpbara-local-dev-only-file-url-secret-change-me}
+    url-ttl: 1h
+  upload:
+    max-pdf-pages: 200
+    pdf-render-dpi: 150
+    max-image-pixels: 40000000   # 가로*세로 상한 (약 4천만 화소)
   seed:
     # true면 문서가 하나도 없을 때 샘플 문서/핀을 만든다 (local 프로필에서 켬)
     enabled: false
