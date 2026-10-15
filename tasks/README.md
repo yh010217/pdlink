@@ -35,8 +35,8 @@
 | [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | 🟡 PPTX ✅ / Figma 보류(D-12) |
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
-| [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-30) | P1 | ✅ |
-| [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-31) | P1 | ✅ |
+| [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-33) | P1 | ✅ |
+| [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-34) | P1 | ✅ |
 
 ## Step 2 Task 목록
 
