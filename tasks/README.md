@@ -45,6 +45,7 @@
 | [T2-03](step2/T2-03-auth-api.md) | 로그인 & API 클라이언트 & 캐시 | P0 | ✅ |
 | [T2-04](step2/T2-04-codelens-hover.md) | CodeLens & 호버 | P0 | ✅ |
 | [T2-05](step2/T2-05-spec-panel.md) | 스펙 패널 (embed Webview) | P0 | ✅ |
+| [T2-06](step2/T2-06-hover-page-image.md) | 호버 페이지 이미지 표시 (큰 이미지 빈칸 문제) | P2 | ⚪ 보류 |
 
 ## Step 3 Task 목록
 

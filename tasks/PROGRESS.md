@@ -48,8 +48,10 @@
 - 결정 확정: C-26(전 JetBrains IDE) · C-27(2025.2+) · C-28(zip 수동 설치) · C-29(Java 21)
 - **Step 4 MVP ✅ (T4-01~T4-05)**: `intellij-plugin/` — 주석 인식(테스트 14개 통과), 설정·PasswordSafe 로그인·조회 캐시, Code Vision(`SPEC-n · 이름`), 호버/Ctrl+Q 문서(페이지 이미지), Tool Window JCEF embed 패널(호스트 페이지 가로채기로 web 수정 없음), zip 패키징. JUDGMENTS J-4-xx
 - **2025.2 기준 빌드 확인은 보류** (사용자 요청, IDE 약 1GB 다운로드) — 설치된 2025.3.3 기준으로만 빌드 확인. T4-06 + `intellij-plugin/README.md` "배포 전 확인"에 절차 문서화
+- Step 2 실사용 테스트(사용자): CodeLens·호버 텍스트·패널 동작 확인. 호버 페이지 이미지는 http 차단 → `data:` URI(큰 이미지 10만 자 제한에 잘림) → 로컬 파일(빈칸) 모두 실패 → **T2-06 신설, 보류** (임시: `devpbara.hover.showImage: false`)
 
 **다음 할 일**
+- (보류) T2-06 호버 페이지 이미지 — 권장안: 서버 썸네일(`?w=480`) + `data:` URI
 - (배포 전) T4-06: `intellij-plugin`에서 2025.2 기준 `buildPlugin` → zip 설치 → 체크리스트 (`intellij-plugin/README.md` "배포 전 확인")
 - (사용자, 마지막에) MariaDB DB 생성 → `web/.env` 작성 → `scripts/build.ps1` → `scripts/run.ps1` → 전체 흐름 확인 (`web/README.md` "배포 실행")
 - (사용자, 마지막에) `vscode-extension`에서 `npm run package` → `.vsix` 설치 → 서버 주소 설정 → 로그인 → 주석 CodeLens·호버·패널 확인 (`vscode-extension/README.md`)
