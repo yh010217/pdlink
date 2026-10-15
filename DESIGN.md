@@ -191,7 +191,10 @@
 | `.btn--selected` | 켜진 토글 (선택 = 하늘색) | 핀 추가 모드 켜짐, 업로드 패널 열림 |
 | `.btn--danger` | Destructive | 삭제 |
 | `.btn--small` | 크기 | 목록·카드 안 작은 버튼 |
-| `.icon-btn` | 아이콘 전용 Ghost | 목차·핀 목록 접기 (`aria-label` 필수) |
+| `.icon-btn` | 아이콘 전용 Ghost, 32px | 일반 아이콘 버튼 (`aria-label` 필수) |
+| `.icon-btn--lg` | 36px (아이콘 20px) | 패널 접기·펼치기: 앱 사이드바, 뷰어 목차, 핀 목록 |
+
+패널 접기 규칙: 펼친 패널은 머리글 오른쪽(또는 왼쪽)에 `panel-*-close` 아이콘 버튼. 접힌 앱 사이드바는 로고 대신 `panel-left-open` 버튼만, 접힌 뷰어 패널은 세로 띠 없이 페이지 영역 위에 떠 있는 내용 아이콘 버튼(목차 = `files`, 핀 목록 = `pin`).
 | `.action-list` + `.action-btn` | 세로 액션 목록 (가로로 꽉 찬 Outline, 아이콘 + 글자 + 오른쪽 보조 정보 `.action-hint`). 펼침 하위는 `.action-sub`(들여쓰기 + 왼쪽 선) | 선택한 핀의 복사·수정, 핀 발급 창 (C-38) |
 
 비활성은 `disabled` 속성 또는 `.btn--disabled` → `--color-disabled-bg` / `--color-disabled-text`.
