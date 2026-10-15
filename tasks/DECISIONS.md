@@ -23,12 +23,13 @@
 | C-17 | (D-10) BE 아키텍처: **도메인 중심 실용 계층형** — 도메인별 패키지(controller/service/domain/repository/mapper/dto), Domain↔JPA Entity 분리, Repository 인터페이스, 외부 기술 DIP | 사용자 가이드(`BE architecture guide.md`). 에이전트용 요약 `.claude/rules/be-architecture.md` |
 | C-18 | 서비스명 **뎁피바라 / DEV-P-BARA**. 저장소·폴더명 `pdlink`는 유지 | 사용자 결정. 폴더/remote 변경은 비용 대비 이점 없음 |
 | C-19 | (D-11) 코드 식별자 `devpbara`: Java 베이스 패키지 `com.devpbara`, Gradle `devpbara-server`, FE 패키지 `devpbara-client` | Java 패키지는 하이픈 불가 → 소문자 붙여쓰기. 도메인 매핑은 `.claude/rules/be-architecture.md` §7 초안대로 진행, 구현하며 조정 |
+| C-20 | (D-05) PDF → 이미지 변환은 **서버**에서 (Apache PDFBox) | 사용자 결정. 결과 일관성, 업로드 경로(웹/익스텐션 등)와 무관하게 동일 처리 |
+| C-21 | (D-09a) 계정: **자체 회원가입**. 회원은 **관리자 승인 구조**(대기/승인 상태)를 갖되, **현재는 승인 여부로 차별하지 않음** — 가입 즉시 사용 가능("조용히 회원가입") | 사용자 결정. 사내망 전용. 승인 강제는 추후 설정 전환으로 켬 |
+| C-22 | (D-09b) **모든 API·화면은 로그인 필요** (헬스체크·회원가입·로그인 제외). 딥링크 `/view/SPEC-n`도 로그인 후 이동 | 사용자 결정. 기획서는 보안 자료. Step 2 익스텐션은 토큰을 들고 호출해야 함 |
 
 ## 미정 (사용자 결정 필요)
 
 | ID | 질문 | 메모 / 후보 |
 |---|---|---|
-| D-05 | PDF → 이미지 변환 위치 | 서버 변환(일관성, 의존성 필요) vs 브라우저 변환(pdf.js, 서버 단순). Spring이면 서버 변환은 Apache PDFBox(순수 Java)로 가능 |
 | D-06 | 주석 템플릿 기본 포맷 | 예: `// @spec: {viewerUrl} ({name})` — 언어별 주석 기호 선택 옵션 필요 여부 |
 | D-08 | 배포 환경 / 도메인 | Linux 서버 예정(C-08). `viewerUrl` 베이스 URL이 여기서 결정됨 |
-| D-09 | 사용자 계정 생성 방식 / 인증 적용 범위 | 자체 회원가입 vs 관리자 생성 vs 시드 계정. 딥링크(`/view/SPEC-n`)·`GET /api/specs/{id}` 조회도 로그인 필수인지 (Step 2 익스텐션이 토큰을 들고 호출해야 하는지와 연관) |

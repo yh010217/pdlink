@@ -24,13 +24,22 @@
 - **T1-02 ✅**: Flyway `V1__init_schema.sql`(users/documents/pages/specs + 시퀀스), `document`·`spec` 도메인/저장소, `local` 프로필 샘플 시드(PNG 포함)
 - `tasks/JUDGMENTS.md` 신설 — 에이전트 판단 기록 (T1-01 소급 14건, T1-02 19건). task-flow 스킬·CLAUDE.md에 규칙 추가
 
+- 결정 확정: D-05 → C-20(PDF 서버 변환) · D-09 → C-21(자체 가입 + 승인 구조, 현재 차별 없음) / C-22(전부 로그인 필요)
+- BE 포트 8080 → **8085** (사용자 요청)
+- **T1-14 ✅** BE: 가입/로그인/me, 첫 가입자 ADMIN, 승인 API, Spring Security JWT(HS256), 공통 에러 응답, V2 마이그레이션 · FE: 로그인/가입 화면, 토큰 보관, 로그인 가드
+- **T1-03 ✅** 업로드 API: 이미지/PDF(PDFBox 150dpi) 혼합 업로드, 페이지 추가, 목록(핀 개수), 서명된 이미지 URL
+- **T1-04 ✅** 핀 CRUD API, 계약 응답에 `deleted` 필드 추가 → `00-overview.md`, Step 2/3 문서 반영
+- **T1-05~T1-10 ✅** FE MVP: 문서 목록/업로드(Ctrl+V, 순서 조정, 진행률), 캐러셀 뷰어, 핀 추가 모드(P)·드래그 생성, 핀 목록/수정/삭제, ID·링크·주석 복사, `/view/SPEC-n` 딥링크 하이라이트
+- JUDGMENTS에 T1-14/T1-03/T1-04/FE 판단 추가 (J-14, J-03, J-04, J-05~J-10)
+
 **다음 할 일**
-- (사용자) MariaDB DB 생성 → `local` 프로필 기동으로 V1 적용·시드 확인 (`web/server/README.md`)
-- (사용자) `JUDGMENTS.md` 검토 — 특히 J-02-01(번호=PK), J-02-09(Asia/Seoul 고정)
-- T1-04 핀 API → T1-03은 D-05, T1-14는 D-09 결정 후
+- (사용자) MariaDB DB 생성 → `local` 프로필로 BE 기동 → FE에서 가입·업로드·핀·딥링크 전체 흐름 확인 (`web/README.md` 순서)
+- (사용자) D-06 주석 템플릿 포맷 결정 → `entities/spec/links.ts` 반영 (현재 잠정 `// @spec: <url> (<name>)`)
+- (사용자) JUDGMENTS 검토 — 특히 J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석)
+- 이후: T1-07 P1(박스 이동/리사이즈), T1-13 배포(D-08), T1-11 embed, T1-12 PPT/Figma
 
 **블로커**
-- T1-03: D-05 · T1-14: D-09 · T1-02 DB 적용 확인: DB 미생성
+- T1-09 주석 포맷: D-06 · T1-13 배포: D-08 · 실제 동작 확인: DB 미생성
 
 ---
 

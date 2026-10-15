@@ -20,7 +20,13 @@ JetBrains는 구조가 달라 VS Code로 먼저 프로토타이핑.
 - embed 모드 + iframe 허용 헤더 (T1-11)
 - (선택) 영역 크롭 이미지 API: `GET /api/specs/{id}/crop.png` — hover 미리보기용
 
+## Step 1 구현으로 확정된 것 (2026-10-15)
+- **모든 API 로그인 필요 (C-22)** → 익스텐션은 `Authorization: Bearer <accessToken>`으로 호출해야 함. 토큰 획득 방식(로그인 커맨드로 아이디/비번 → `POST /api/auth/login`, SecretStorage 보관) 설계 필요. access token 12h, refresh 미도입(C-09)
+- 계약 응답에 `deleted: boolean` 추가 (C-11) — 삭제된 스펙은 CodeLens/호버에 "삭제됨" 표시
+- `pageImageUrl`은 **서명된 URL**(만료 1~2시간, 헤더 불필요) → Markdown 호버 `<img>`에 바로 사용 가능. 캐싱 시 만료 주의 (JUDGMENTS J-03-01)
+- 외부(익스텐션) 호출용 CORS는 아직 미설정 (T1-04 메모) — VS Code 확장 Node 런타임에서 호출하면 CORS 무관, Webview에서 직접 호출하면 필요
+
 ## 미정
 - Hover 이미지: 전체 페이지 + 박스 vs 크롭
-- 인증 방식 (D-02와 연동)
+- 토큰 획득/보관 UX (위 참고)
 - (JetBrains는 Step 4로 확정 — `step4-intellij-plugin.md`)

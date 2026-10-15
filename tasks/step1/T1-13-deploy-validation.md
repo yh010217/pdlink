@@ -7,7 +7,8 @@
 ## 할 일
 - [ ] 배포 환경 결정 (D-08) — Linux 서버 예정 (C-08)
 - [ ] `PUBLIC_BASE_URL` 설정, 파일 저장소 루트 경로 설정 + 백업
-- [ ] JWT 시크릿 운영값 설정 (C-09)
+- [ ] 운영 시크릿 설정: `JWT_SECRET`, `FILE_URL_SECRET` (각 32자 이상, 개발 기본값 사용 금지), `DB_*`
+- [ ] FE 빌드(`web/client/dist`) 서빙 방식 결정 — BE와 같은 도메인에서 `/api` 프록시 (Nginx 등) 권장 (CORS 불필요, 서명 URL·viewerUrl이 `PUBLIC_BASE_URL` 기준)
 - [ ] 팀 검증 시나리오
   1. 기획자: 실제 화면정의서 업로드 → 핀 10개 이상 생성
   2. 개발자: 주석 템플릿 복사 → 실제 코드에 부착 → Ctrl+클릭으로 확인

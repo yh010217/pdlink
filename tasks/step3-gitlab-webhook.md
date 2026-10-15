@@ -19,6 +19,11 @@
 - (선택) 프로젝트 개념(D-07) — GitLab 프로젝트 ↔ 문서 매핑
 - 핀 상세 UI에 "연결된 코드" 섹션 들어갈 자리 고려 (T1-08)
 
+## Step 1 구현으로 확정된 것 (2026-10-15)
+- 삭제된 스펙도 `GET /api/specs/{id}`가 `deleted: true`로 응답 (C-11) → "끊어진 참조" 판단 가능
+- 모든 API 로그인 필요 (C-22) → 스캐너가 서버 API를 쓰려면 서비스 계정 토큰 또는 서버 내부 호출 방식 필요 (Webhook 엔드포인트 자체는 GitLab Secret Token으로 별도 보호)
+- `documents.project_id` 컬럼 자리 확보됨 (C-12)
+
 ## 신규 데이터 (예상)
 ```
 SpecLink: specId, gitlabProjectId, branch, filePath, line, commitSha, symbol?, scannedAt

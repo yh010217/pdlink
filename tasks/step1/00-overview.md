@@ -42,7 +42,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 
 ## 핀 메타데이터 API 응답 (계약 — Step 2/3 공용)
 
-`GET /api/specs/{specId}`
+`GET /api/specs/{specId}` — `Authorization: Bearer <accessToken>` 필요 (C-22)
 
 ```json
 {
@@ -54,14 +54,24 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
     "title": "2026_주문결제_화면정의서_v1.2",
     "pageNumber": 4,
     "totalPages": 15,
-    "pageImageUrl": "https://.../docs/DOC-55/page-4.webp"
+    "pageImageUrl": "https://.../api/files/documents/DOC-55/3f2a….png?exp=1760000000&sig=…"
   },
   "position": { "x1": 0.12, "y1": 0.35, "x2": 0.48, "y2": 0.60 },
-  "viewerUrl": "https://.../docs/DOC-55?page=4&highlight=SPEC-1042"
+  "viewerUrl": "https://.../docs/DOC-55?page=4&highlight=SPEC-1042",
+  "deleted": false
 }
 ```
 
-## API 목록 (초안)
+- `description`은 없으면 `null`
+- `pageImageUrl`: 서명된 URL. 헤더 없이 접근 가능하지만 **만료(1~2시간)** 있음 — 저장하지 말고 필요할 때 다시 조회
+- `deleted`: 핀 또는 문서가 삭제됨 (2026-10-15 추가, C-11). 삭제돼도 나머지 정보는 응답
+- 없는 ID: 404 `{ "error": { "code": "SPEC_NOT_FOUND", ... } }` / 토큰 없음·만료: 401 `UNAUTHORIZED`
+
+## API 목록 (구현 기준 — 상세는 `web/server/README.md`)
+
+인증: `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me`, `GET|POST /api/admin/users…` (T1-14)
+파일: `GET /api/files/{key}?exp&sig` (서명 검사, 로그인 불필요)
+
 
 | Method | Path | 설명 | Task |
 |---|---|---|---|
@@ -82,7 +92,8 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 |---|---|
 | `/` | 문서 목록 + 업로드 |
 | `/docs/{docId}?page=N&highlight=SPEC-x` | 캐러셀 뷰어 + 핀 오버레이 + 사이드 핀 목록 |
-| `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 |
+| `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 (FE 처리) |
+| `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
 ## 완료 기준 (DoD)
 
