@@ -20,6 +20,8 @@ Step 2~4(IDE 플러그인, GitLab 스캐너)가 모두 이 서버의 API를 사�
 
 ## 개발 실행 (FE·BE 따로)
 
+Docker가 설치된 다른 PC에서 테스트하려면 [Docker MariaDB 준비 및 테스트 순서](README.docker.md)를 참고합니다. DB·계정 생성부터 Flyway 확인, 화면 실행, 중지 방법까지 설명합니다.
+
 ```powershell
 # 0. MariaDB에 DB·계정 생성 (server/README.md "DB 준비")
 

@@ -27,3 +27,6 @@
 - 시크릿을 바꾸면 기존 로그인 토큰·이미지 URL 무효 (재로그인으로 해결)
 - 서비스 등록(재부팅 시 자동 실행)은 안 함 — 필요하면 NSSM/작업 스케줄러 (판단 J-13-05)
 - 판단 근거: `tasks/JUDGMENTS.md` T1-13
+- (사용자 추가) Docker MariaDB 테스트 환경: `web/compose.yml`(MariaDB 10.11, `127.0.0.1:3306`, named volume) + `web/.env.local`(git 제외, 예시 `web/.env.local.example`) + `web/scripts/run-local.ps1`(local 프로필 실행). 절차 `web/README.docker.md`
+  - `.env.local`의 비밀번호는 **빈 볼륨 최초 초기화 때만** 적용 — 나중에 파일만 바꾸면 Access denied (볼륨 초기화 `down -v` 또는 DB에서 직접 변경)
+  - DB 계정 호스트가 `%` (Docker 포트 전달 때문). 포트는 `127.0.0.1`에만 열려 외부 접속 불가
