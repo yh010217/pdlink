@@ -35,8 +35,11 @@
 | [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | 🟡 PPTX ✅ / Figma 보류(D-12) |
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
-| [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-33) | P1 | ✅ |
-| [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-34) | P1 | ✅ |
+| [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-35) | P1 | ✅ |
+| [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-36) | P1 | ✅ |
+| [T1-17](step1/T1-17-sidebar-doc-list.md) | 앱 사이드바 + 문서 목록 개편 (코드 확인·공개 범위 표시, C-37) | P1 | ✅ |
+| [T1-18](step1/T1-18-document-access.md) | 문서 접근 권한 | P2 | ⚪ 대기 (D-13) |
+| [T1-19](step1/T1-19-document-code-links-api.md) | 문서 단위 연결 코드 API | P2 | ⚪ 대기 |
 
 ## Step 2 Task 목록
 
@@ -94,7 +97,7 @@
 
 ```
 T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
-                                                                            └ 이후: T1-11, T1-12, T1-15, T1-16
+                                                                            └ 이후: T1-11, T1-12, T1-15, T1-16, T1-17 (대기: T1-18, T1-19)
 ```
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.

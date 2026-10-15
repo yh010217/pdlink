@@ -166,9 +166,9 @@
 | --- | --- | --- | --- |
 | 1. 팔레트 | `--palette-*` | `--palette-sky-700` | 의미 토큰 정의에만. 화면 CSS에서 직접 쓰지 않는다 |
 | 2. 의미 | `--color-*` | `--color-interactive`, `--color-danger-bg` | 일반 스타일. §2 표의 이름 그대로. 다크 테마는 이 단만 덮어쓴다 |
-| 3. 컴포넌트 | `--btn-*`, `--pin-*`, `--viewer-*`, `--input-*` | `--btn-brand-bg`, `--pin-color` | 특정 부품. 부품 색만 바꿀 때 |
+| 3. 컴포넌트 | `--btn-*`, `--sidebar-*`, `--tooltip-*`, `--doc-*`, `--pin-*`, `--viewer-*`, `--input-*` | `--btn-brand-bg`, `--sidebar-item-active-bg`, `--pin-color` | 특정 부품. 부품 색만 바꿀 때 |
 
-공통 스케일도 토큰으로 둔다: 글꼴 `--font-sans/mono`, 글자 `--text-xs(11)~--text-2xl(22)`, 굵기 `--weight-*`, 반경 `--radius-xs(4)/sm(6)/md(8)/lg(12)/pill`, 그림자 `--shadow-sm/overlay`, 레이어 `--z-*`, 치수 `--header-height`, `--toc-width`, `--side-panel-width`, `--sheet-max-width`.
+공통 스케일도 토큰으로 둔다: 글꼴 `--font-sans/mono`, 글자 `--text-xs(11)~--text-2xl(22)`, 굵기 `--weight-*`, 반경 `--radius-xs(4)/sm(6)/md(8)/lg(12)/pill`, 그림자 `--shadow-sm/overlay`, 레이어 `--z-*`, 치수 `--sidebar-width(232)`, `--sidebar-collapsed-width(72)`, `--page-padding-x/y`, `--toc-width`, `--side-panel-width`, `--sheet-max-width`.
 
 ### §2 외에 추가한 의미 토큰
 
@@ -186,7 +186,7 @@
 | 클래스 | 유형 | 현재 사용처 |
 | --- | --- | --- |
 | `.btn` | Outline (기본) | 대부분의 액션: 핀 추가·페이지 추가·새 문서·취소·복사 |
-| `.btn--ghost` | Ghost | 상단 바 로그아웃 |
+| `.btn--ghost` | Ghost | 문서 카드의 이름 변경·삭제 |
 | `.btn--brand` | Filled Brown | 영역의 대표 행동 하나: 로그인·가입·업로드·핀 저장(생성/수정 창) |
 | `.btn--selected` | 켜진 토글 (선택 = 하늘색) | 핀 추가 모드 켜짐, 업로드 패널 열림 |
 | `.btn--danger` | Destructive | 삭제 |
@@ -201,6 +201,9 @@
 - 링크: 본문 링크는 `.link` (interactive + 호버 밑줄)
 - 핀(기획서 위 영역 박스): 기본 Capy Brown 테두리 + 14% 채움, 라벨 글자는 `#30383D`. 선택·호버·하이라이트는 interactive
 - 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분
+- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`). 로고 마크만 Capy Brown
+- 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 그림자 없음
+- 아이콘: `web/client/src/shared/ui/icons.tsx` 선 아이콘(24 그리드, 1.75 굵기, `currentColor`). 아이콘만 있는 버튼은 `aria-label`
 - 다크 테마(`:root[data-theme='dark']`)는 IDE embed 전용 임시 값. 이 문서에 다크 기준이 생기면 `tokens.css` 해당 블록만 바꾼다
 
 ---
