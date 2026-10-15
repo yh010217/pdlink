@@ -9,8 +9,8 @@ export function specShortUrl(specId: string): string {
 }
 
 /**
- * 주석 템플릿. ⚠ 포맷은 D-06 미정 — 확정되면 여기만 바꾼다.
- * Step 2/3 파서 정규식 초안 `@spec(?:-id)?:\s*(?:\S*\/view\/)?(SPEC-\d+)` 과 맞출 것 (T1-09).
+ * 주석 템플릿 (C-23 확정): `// @spec: {base}/view/SPEC-n ({name})`.
+ * Step 2/3 파서 정규식 `@spec(?:-id)?:\s*(?:\S*\/view\/)?(SPEC-\d+)` 과 반드시 맞출 것 — 바꾸면 파서도 같이.
  */
 export function specCommentTemplate(specId: string, name: string): string {
   return `// @spec: ${specShortUrl(specId)} (${name})`;
