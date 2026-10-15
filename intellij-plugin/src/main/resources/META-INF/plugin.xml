@@ -1,0 +1,66 @@
+<idea-plugin>
+    <id>com.devpbara.intellij</id>
+    <name>DEV-P-BARA</name>
+    <vendor>DEV-P-BARA</vendor>
+
+    <description><![CDATA[
+    코드의 <code>@spec</code> 주석을 기획서(DEV-P-BARA)와 연결합니다.
+    <ul>
+      <li>주석 위에 <b>SPEC-n · 이름</b> 표시 (Code Vision) — 클릭하면 기획서 페이지와 영역 하이라이트</li>
+      <li>마우스 호버 / Ctrl+Q: 스펙 설명, 문서·페이지, 페이지 이미지</li>
+      <li>Tools › DEV-P-BARA: 로그인, 로그아웃, 새로고침, 스펙 ID로 열기</li>
+    </ul>
+    주석 형식: <code>// @spec: http://서버/view/SPEC-104 (이름)</code>
+    ]]></description>
+
+    <!-- C-26: 언어 PSI 없이 텍스트만 보므로 모든 JetBrains IDE -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools"
+                                 id="com.devpbara.intellij.settings"
+                                 displayName="DEV-P-BARA"
+                                 instance="com.devpbara.intellij.settings.DevpbaraConfigurable"/>
+
+        <notificationGroup id="DEV-P-BARA" displayType="BALLOON"/>
+
+        <codeInsight.daemonBoundCodeVisionProvider
+                implementation="com.devpbara.intellij.vision.SpecCodeVisionProvider"/>
+
+        <toolWindow id="DEV-P-BARA"
+                    anchor="right"
+                    secondary="false"
+                    icon="/icons/devpbara.svg"
+                    factoryClass="com.devpbara.intellij.panel.SpecToolWindowFactory"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.intellij.platform.backend">
+        <documentation.targetProvider
+                implementation="com.devpbara.intellij.docs.SpecDocumentationTargetProvider"/>
+        <documentation.linkHandler
+                implementation="com.devpbara.intellij.docs.SpecDocumentationLinkHandler"/>
+    </extensions>
+
+    <actions>
+        <group id="com.devpbara.intellij.menu" text="DEV-P-BARA" popup="true" icon="/icons/devpbara.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="com.devpbara.intellij.login"
+                    class="com.devpbara.intellij.actions.LoginAction"
+                    text="로그인…"
+                    description="DEV-P-BARA 서버에 로그인"/>
+            <action id="com.devpbara.intellij.logout"
+                    class="com.devpbara.intellij.actions.LogoutAction"
+                    text="로그아웃"
+                    description="저장된 DEV-P-BARA 토큰 삭제"/>
+            <separator/>
+            <action id="com.devpbara.intellij.openSpecById"
+                    class="com.devpbara.intellij.actions.OpenSpecByIdAction"
+                    text="스펙 ID로 열기…"
+                    description="SPEC-n을 입력해 기획서 패널에서 열기"/>
+            <action id="com.devpbara.intellij.refresh"
+                    class="com.devpbara.intellij.actions.RefreshAction"
+                    text="스펙 정보 새로고침"
+                    description="스펙 조회 캐시를 비우고 다시 표시"/>
+        </group>
+    </actions>
+</idea-plugin>
