@@ -80,6 +80,9 @@ public final class SpecPanelService implements Disposable {
             return;
         }
         toolWindow.show(() -> {
+            for (Content content : toolWindow.getContentManager().getContents()) {
+                if (content.getComponent() == root) toolWindow.getContentManager().setSelectedContent(content);
+            }
             if (browser == null || !browser.serverUrl().equals(settings.serverUrl())) {
                 replaceBrowser(new SpecBrowser(settings.serverUrl(), settings.serverOrigin(), new BrowserCallbacks()));
             }
@@ -118,9 +121,8 @@ public final class SpecPanelService implements Disposable {
     }
 
     private void setTitle(ToolWindow toolWindow, String specId) {
-        Content content = toolWindow.getContentManager().getSelectedContent();
-        if (content != null) {
-            content.setDisplayName(specId);
+        for (Content content : toolWindow.getContentManager().getContents()) {
+            if (content.getComponent() == root) content.setDisplayName(specId);
         }
     }
 

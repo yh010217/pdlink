@@ -40,8 +40,8 @@ Step 2(VS Code)와 같은 경험을 JetBrains IDE에서: 코드의 `@spec` 주�
 | [T4-04](T4-04-code-vision-hover.md) | Code Vision & 호버 문서 | P0 | ✅ |
 | [T4-05](T4-05-spec-tool-window.md) | 스펙 Tool Window (JCEF embed) | P0 | ✅ |
 | [T4-06](T4-06-release-check.md) | 배포 전 확인 (2025.2 빌드 & 실제 IDE 동작) | P1 | ⚪ 보류 (사용자) |
-| [T4-07](T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ⚪ |
-| [T4-08](T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ⚪ |
+| [T4-07](T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ (빌드 확인) |
+| [T4-08](T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 
 진행 순서: T4-01 → T4-02 → T4-03 → T4-04 → T4-05 → (배포 전) T4-06 · 매핑 파일(C-30): T4-07 → T4-08
 

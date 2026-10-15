@@ -13,7 +13,11 @@ public final class SpecToolWindowFactory implements ToolWindowFactory, DumbAware
     @Override
     public void createToolWindowContent(Project project, ToolWindow toolWindow) {
         Content content = ContentFactory.getInstance()
-                .createContent(SpecPanelService.getInstance(project).component(), "", false);
+                .createContent(SpecPanelService.getInstance(project).component(), "기획서", false);
         toolWindow.getContentManager().addContent(content);
+        var tree = new com.devpbara.intellij.mapping.MappingTree(project);
+        Content connections = ContentFactory.getInstance().createContent(tree, "연결", false);
+        connections.setDisposer(tree);
+        toolWindow.getContentManager().addContent(connections);
     }
 }

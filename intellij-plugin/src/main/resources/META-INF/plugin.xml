@@ -26,6 +26,9 @@
 
         <codeInsight.daemonBoundCodeVisionProvider
                 implementation="com.devpbara.intellij.vision.SpecCodeVisionProvider"/>
+        <codeInsight.daemonBoundCodeVisionProvider
+                implementation="com.devpbara.intellij.vision.MappingCodeVisionProvider"/>
+        <annotator language="ANY" implementationClass="com.devpbara.intellij.mapping.MappingAnnotator"/>
 
         <toolWindow id="DEV-P-BARA"
                     anchor="right"
@@ -53,6 +56,11 @@
                     text="로그아웃"
                     description="저장된 DEV-P-BARA 토큰 삭제"/>
             <separator/>
+            <action id="com.devpbara.intellij.addMapping"
+                    class="com.devpbara.intellij.actions.AddMappingAction"
+                    text="이 위치를 SPEC에 연결…">
+                <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            </action>
             <action id="com.devpbara.intellij.openSpecById"
                     class="com.devpbara.intellij.actions.OpenSpecByIdAction"
                     text="스펙 ID로 열기…"

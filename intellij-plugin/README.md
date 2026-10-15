@@ -33,6 +33,18 @@
 
 ## 빌드 (개발자)
 
+### 매핑 파일로 연결하기 (코드 주석과 병행)
+
+- 편집기 우클릭 또는 Tools › DEV-P-BARA › **이 위치를 SPEC에 연결…** → 선언(또는 파일 전체), SPEC ID, 메모, 저장할 파일을 고릅니다. 서버에서 가져온 스펙 이름 확인 후 저장합니다.
+- 프로젝트 루트 `.devpbara/java.json`, `js.json`, `ts.json`, `python.json` 중 필요한 언어 파일만 둡니다. `java.payment.json`처럼 나누어도 됩니다.
+- 선언 위 Code Vision 클릭 → 연결된 SPEC 목록 → 패널에서 보기 / 연결 삭제.
+- 오른쪽 DEV-P-BARA Tool Window의 **연결** 탭: SPEC별 위치 목록. 더블클릭 → 코드로 이동, **기획서 보기** → 연결된 기획서, **연결 삭제** → 선택 항목 삭제.
+- 심볼·파일이 없어지면 트리에 ⚠, 매핑 파일에 경고. 깨진 연결 더블클릭 → 매핑 파일을 열어 수정합니다.
+- 매핑 JSON은 Git에 커밋해 공유합니다. 편집 중인 내용도 반영하며 시그니처 변경 자동 수정은 하지 않습니다.
+- Java는 `OrderService#cancel`처럼 오버로드가 없으면 파라미터를 생략합니다. Python 예: `OrderService.create`. 형식은 [`tasks/spec-link-file-format.md`](../tasks/spec-link-file-format.md).
+
+### 개발 명령
+
 필요: JDK 21 (없으면 JetBrains IDE에 들어 있는 JBR 지정, 아래 예시). Gradle은 wrapper가 받는다.
 
 ```powershell
