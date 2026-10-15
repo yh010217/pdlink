@@ -1,0 +1,24 @@
+package com.devpbara.common.error;
+
+/**
+ * API 에러 응답 {@code { error: { code, message } }}의 code와 HTTP 상태.
+ * 도메인 객체에서도 사용하므로 Spring 타입(HttpStatus)에 의존하지 않는다.
+ */
+public enum ErrorCode {
+    INVALID_INPUT(400),
+    DOCUMENT_NOT_FOUND(404),
+    PAGE_NOT_FOUND(404),
+    SPEC_NOT_FOUND(404),
+    DOCUMENT_DELETED(409),
+    SPEC_DELETED(409);
+
+    private final int httpStatus;
+
+    ErrorCode(int httpStatus) {
+        this.httpStatus = httpStatus;
+    }
+
+    public int httpStatus() {
+        return httpStatus;
+    }
+}
