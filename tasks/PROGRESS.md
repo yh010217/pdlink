@@ -38,14 +38,18 @@
 - **T1-12 🟡** PPTX 업로드(Apache POI). Figma는 D-12로 보류
 - **T1-13 🟡** 단일 jar 배포 구성(`-PwithClient`, SPA fallback, `prod` 프로필) + `web/scripts/build.ps1`·`run.ps1`·`run.sh`, `web/.env.example`. build.ps1로 jar 생성까지 확인
 - JUDGMENTS에 J-07-03~04, J-11, J-12, J-13 추가
+- 프로젝트 병렬 진행 논의 → Step 2 "알아서 MVP로" 위임
+- 공통 문서 `tasks/spec-comment-format.md` (주석 인식 정규식 + 테스트 예시표, Step 1~4 공용)
+- **Step 2 MVP ✅ (T2-01~T2-05)**: `vscode-extension/` — 로그인(SecretStorage), 주석 인식(테스트 13개 통과), CodeLens·호버(페이지 이미지), embed 패널(토큰·테마 중계), `.vsix` 패키징 확인. JUDGMENTS J-2-01~12
 
 **다음 할 일**
 - (사용자, 마지막에) MariaDB DB 생성 → `web/.env` 작성 → `scripts/build.ps1` → `scripts/run.ps1` → 전체 흐름 확인 (`web/README.md` "배포 실행")
-- (사용자) JUDGMENTS 검토 — 특히 J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석), J-13-01(단일 jar)
-- Step 1 남은 것: Figma(D-12), 팀 검증(T1-13). 이후 Step 2(VS Code 익스텐션) 세부 기획 합의 필요
+- (사용자, 마지막에) `vscode-extension`에서 `npm run package` → `.vsix` 설치 → 서버 주소 설정 → 로그인 → 주석 CodeLens·호버·패널 확인 (`vscode-extension/README.md`)
+- (사용자) JUDGMENTS 검토 — 특히 J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석), J-13-01(단일 jar), J-2-08(호버 이미지 전체 페이지)
+- 다음 후보: Step 3 GitLab(스캔 방식 결정 필요), Step 4 IntelliJ(C-06 순서 — Step 2 확인 후 이식 권장), Figma(D-12)
 
 **블로커**
-- Figma: D-12 · 실제 동작 확인·팀 검증: DB 미생성(사용자 일정)
+- Figma: D-12 · Step 3: 스캔 위치·GitLab 정보·서비스 계정 방식 미정 · 실제 동작 확인: DB 미생성(사용자 일정)
 
 ---
 

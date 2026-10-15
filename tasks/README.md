@@ -13,7 +13,7 @@
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
 | 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
-| 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
+| 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | 🟡 MVP 구현 완료 — VS Code 실제 동작 확인 남음 | [step2/](step2/00-overview.md) |
 | 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
 
@@ -36,9 +36,21 @@
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
 
+## Step 2 Task 목록
+
+| ID | 작업 | 우선순위 | 상태 |
+|---|---|---|---|
+| [T2-01](step2/T2-01-project-setup.md) | 프로젝트 셋업 & 패키징 | P0 | ✅ |
+| [T2-02](step2/T2-02-comment-parser.md) | 주석 인식 | P0 | ✅ |
+| [T2-03](step2/T2-03-auth-api.md) | 로그인 & API 클라이언트 & 캐시 | P0 | ✅ |
+| [T2-04](step2/T2-04-codelens-hover.md) | CodeLens & 호버 | P0 | ✅ |
+| [T2-05](step2/T2-05-spec-panel.md) | 스펙 패널 (embed Webview) | P0 | ✅ |
+
+공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
+
 상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
 
-## 권장 진행 순서
+## 권장 진행 순서 (Step 1)
 
 ```
 T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
