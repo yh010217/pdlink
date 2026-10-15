@@ -30,6 +30,8 @@ devpbara:
   public-base-url: ${PUBLIC_BASE_URL:http://localhost:5173}
   # 시각 기록 기준 (DB DATETIME에 이 시간대의 LocalDateTime으로 저장)
   time-zone: ${APP_TIME_ZONE:Asia/Seoul}
+  # 화면을 iframe으로 띄울 수 있는 출처 (embed 모드, T1-11). VS Code Webview = vscode-webview:
+  embed-frame-ancestors: "${EMBED_FRAME_ANCESTORS:'self' vscode-webview:}"
   storage:
     # 업로드 파일 루트. 상대경로면 실행 디렉터리 기준 (C-08: Windows 개발 → Linux 배포)
     root: ${STORAGE_ROOT:./data/storage}

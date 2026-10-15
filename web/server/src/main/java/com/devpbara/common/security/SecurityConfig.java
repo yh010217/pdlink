@@ -1,5 +1,6 @@
 package com.devpbara.common.security;
 
+import com.devpbara.common.config.AppProperties;
 import com.devpbara.common.error.ErrorCode;
 import com.devpbara.common.error.ErrorResponse;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -52,8 +53,13 @@ public class SecurityConfig {
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/api/files/**"));
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AppProperties appProperties) throws Exception {
         http
+                // embed 모드(T1-11): X-Frame-Options 대신 CSP frame-ancestors로 허용 출처만 iframe 허용
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.disable())
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                "frame-ancestors " + appProperties.embedFrameAncestors())))
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
