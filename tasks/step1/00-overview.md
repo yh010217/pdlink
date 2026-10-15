@@ -22,20 +22,23 @@
 - 코드 ↔ 스펙 연결 정보 (Step 3)
 - IDE 연동 (Step 2)
 
-## 도메인 모델 (초안, 스택 확정 후 구체화)
+## 도메인 모델 (T1-02 구현 기준 — 스키마 `web/server/.../db/migration/V1__init_schema.sql`)
 
 ```
 Document  1 ── N  Page  1 ── N  Pin(Spec)
 
-Document: docId(DOC-n), title, totalPages, createdAt, updatedAt, (projectId?)
-Page:     docId, pageNumber(1-base), imageUrl, width, height
-Pin:      specId(SPEC-n, 전역 시퀀스), docId, pageNumber,
-          name, description, x1, y1, x2, y2 (0~1),
+Document: docId(DOC-n = PK, document_seq), title, projectId?, createdBy?,
+          createdAt, updatedAt, deletedAt?            ※ totalPages는 페이지 수로 계산
+Page:     docId, pageNumber(1-base, 추가만), imageKey(FileStorage key), width, height
+Pin:      specId(SPEC-n = PK, spec_seq 전역), docId, pageNumber,
+          name(≤100), description?(≤2000), x1, y1, x2, y2 (0~1),
           createdBy?, createdAt, updatedAt, deletedAt?
+User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 ```
 
 - `x1 < x2`, `y1 < y2`로 저장 시 정규화 (드래그 방향 무관)
-- `SPEC-n`은 재사용 금지 (D-04)
+- `SPEC-n`/`DOC-n`은 재사용 금지 (C-03, C-11). 문서·핀 모두 soft delete
+- `pageImageUrl`, `viewerUrl`은 저장하지 않고 응답 시 `PUBLIC_BASE_URL` + key로 조립 (JUDGMENTS J-02-05)
 
 ## 핀 메타데이터 API 응답 (계약 — Step 2/3 공용)
 

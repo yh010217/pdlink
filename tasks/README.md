@@ -12,7 +12,7 @@
 
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
-| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 진행 중 (T1-01 셋업 완료) | [step1/](step1/00-overview.md) |
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 진행 중 (T1-01, T1-02 완료) | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
 | 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
@@ -22,7 +22,7 @@
 | ID | 작업 | 우선순위 | 상태 |
 |---|---|---|---|
 | [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ✅ |
-| [T1-02](step1/T1-02-data-model.md) | 데이터 모델 & 저장소 | P0 | ⚪ |
+| [T1-02](step1/T1-02-data-model.md) | 데이터 모델 & 저장소 | P0 | ✅ (DB 적용 미확인) |
 | [T1-03](step1/T1-03-document-upload-api.md) | 문서 업로드 & 페이지 이미지화 API | P0 | ⚪ |
 | [T1-04](step1/T1-04-pin-api.md) | 핀(Spec) CRUD + ID 발급 API | P0 | ⚪ |
 | [T1-05](step1/T1-05-document-list-ui.md) | 문서 목록 / 업로드 UI | P0 | ⚪ |
@@ -50,6 +50,7 @@ T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 �
 ## 파일 규칙
 
 - `PROGRESS.md` — 날짜별 작업 로그. 작업 끝날 때마다 append.
-- `DECISIONS.md` — 확정/미확정 결정 사항. 결정 바뀌면 여기 먼저 갱신.
+- `DECISIONS.md` — 사용자 확정/미확정 결정 사항. 결정 바뀌면 여기 먼저 갱신.
+- `JUDGMENTS.md` — 에이전트가 위임받아 스스로 정한 세부 판단 (task 개발 순서대로). 바꾸고 싶으면 ID로 지정.
 - 각 task 파일 하단 `## 작업 메모`에 구현 중 알게 된 것, 남은 TODO 기록.
 - task 상태 바뀌면 이 README 표도 같이 갱신.

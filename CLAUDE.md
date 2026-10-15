@@ -3,6 +3,7 @@
 - 서비스명: **뎁피바라 / DEV-P-BARA**. 저장소·폴더명 `pdlink`는 초기 코드네임으로 유지. 코드 식별자는 `devpbara` (Java 패키지 `com.devpbara`)
 
 - 작업 진행/기록: `tasks/` 문서 기준, `/task-flow` 스킬 사용 (`.claude/skills/task-flow/SKILL.md`)
+- 에이전트가 스스로 판단한 세부 결정은 `tasks/JUDGMENTS.md`에 task 개발 순서대로 기록한다 (사용자 결정은 `DECISIONS.md`)
 - BE(`web/server`, Spring) 코드 작성 시: `.claude/rules/be-architecture.md` 규칙을 따른다 (원문: `BE architecture guide.md`)
 - FE(`web/client`, React) 코드 작성 시: FSD 경량 적용 — `tasks/step1/T1-01-project-setup.md` 작업 메모 참고 (C-16)
 - Git 작업/커밋: 아래 규칙을 따른다.

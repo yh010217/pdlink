@@ -13,7 +13,8 @@ pdlink는 `tasks/` 폴더를 작업의 단일 기준(source of truth)으로 쓴�
 tasks/
 ├─ README.md          로드맵, Step별 task 표(상태), 권장 진행 순서
 ├─ PROGRESS.md        날짜별 작업 로그 (최신이 위)
-├─ DECISIONS.md       확정(C-xx) / 미정(D-xx) 결정 사항
+├─ DECISIONS.md       사용자 결정: 확정(C-xx) / 미정(D-xx)
+├─ JUDGMENTS.md       에이전트가 위임받아 정한 것 (J-xx-yy), task 개발 순서대로
 ├─ stepN/00-overview.md   Step 범위·모델·API 계약·DoD (세부 기획된 Step만)
 ├─ stepN/TN-xx-*.md       task 1개 = 파일 1개 (체크리스트, 완료 기준, 작업 메모)
 └─ stepN-*.md             세부 기획 전 Step의 개요
@@ -23,12 +24,13 @@ Step ↔ 코드 폴더: 1=`web/`, 2=`vscode-extension/`, 3=`gitlab-sync/`, 4=`in
 
 ## 1. 시작 (컨텍스트 복구)
 
-1. `tasks/README.md` → `tasks/PROGRESS.md` 최신 항목 → `tasks/DECISIONS.md` 순서로 읽는다.
+1. `tasks/README.md` → `tasks/PROGRESS.md` 최신 항목 → `tasks/DECISIONS.md` → `tasks/JUDGMENTS.md` 순서로 읽는다.
 2. 대상 task 결정
    - 사용자가 지정했으면 그것.
    - 아니면 🟡 진행 중 task 우선, 없으면 README "권장 진행 순서"에서 의존이 모두 ✅인 첫 ⚪ task.
 3. 대상 task 파일과 해당 Step `00-overview.md`를 읽는다.
 4. **블로커 확인**: task가 미정 결정(D-xx)에 의존하면 진행 전에 사용자에게 묻는다. 임의로 결정하지 않는다. 결정이 사소하고 되돌리기 쉬우면 권장안을 제시하고 확인받는다.
+   - 사용자가 "판단해서 진행"을 위임한 세부 사항은 에이전트가 정하고 **`JUDGMENTS.md` 해당 task 섹션에 기록**한다 (판단 / 이유 / 되돌리기 난이도).
 5. 무엇을 할지 한두 줄로 사용자에게 알리고 시작한다.
 
 ## 2. 작업 중
@@ -53,7 +55,8 @@ Step ↔ 코드 폴더: 1=`web/`, 2=`vscode-extension/`, 3=`gitlab-sync/`, 4=`in
    **블로커** - D-xx ... (없으면 "없음")
    ```
    같은 날짜 항목이 있으면 그 안에 추가한다.
-4. 커밋은 사용자가 요청할 때만. 요청 시 메시지에 task ID 포함 (예: `T1-04: 핀 생성 API 및 SPEC ID 발급`).
+4. 이번 task에서 에이전트가 판단한 것이 있으면 `JUDGMENTS.md`에 추가 (task 순서 유지).
+5. 커밋: 현재 사용자가 위임함(CLAUDE.md "진행 권한"). 메시지에 task ID 포함 (예: `T1-04: 핀 생성 API 및 SPEC ID 발급`).
 
 상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
 

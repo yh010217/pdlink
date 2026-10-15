@@ -21,12 +21,16 @@
 - 루트 `.gitignore`에 `.cache/` (에이전트용 Gradle/npm 캐시를 저장소 안에 둠)
 - 사용자 요청: 테스트가 오래 걸리면 생략, **빌드 성공만 확인**하고 진행. API 호출 확인은 사용자가 직접
 
+- **T1-02 ✅**: Flyway `V1__init_schema.sql`(users/documents/pages/specs + 시퀀스), `document`·`spec` 도메인/저장소, `local` 프로필 샘플 시드(PNG 포함)
+- `tasks/JUDGMENTS.md` 신설 — 에이전트 판단 기록 (T1-01 소급 14건, T1-02 19건). task-flow 스킬·CLAUDE.md에 규칙 추가
+
 **다음 할 일**
-- T1-02 데이터 모델 — MariaDB DB 생성 후 `nodb` → 실제 DB 프로필 전환 필요 (DB 접속 정보 사용자 확인)
-- T1-14 착수 전 D-09, T1-03 착수 전 D-05 결정
+- (사용자) MariaDB DB 생성 → `local` 프로필 기동으로 V1 적용·시드 확인 (`web/server/README.md`)
+- (사용자) `JUDGMENTS.md` 검토 — 특히 J-02-01(번호=PK), J-02-09(Asia/Seoul 고정)
+- T1-04 핀 API → T1-03은 D-05, T1-14는 D-09 결정 후
 
 **블로커**
-- T1-02: MariaDB DB 미생성 (마이그레이션 작성은 가능, 적용 확인은 DB 필요) · T1-03: D-05 · T1-14: D-09
+- T1-03: D-05 · T1-14: D-09 · T1-02 DB 적용 확인: DB 미생성
 
 ---
 
