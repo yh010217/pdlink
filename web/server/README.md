@@ -32,23 +32,57 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 
 | 이름 | 기본값 | 설명 |
 |---|---|---|
-| `SERVER_PORT` | `8080` | |
+| `SERVER_PORT` | `8085` | |
 | `PUBLIC_BASE_URL` | `http://localhost:5173` | viewerUrl 등 외부 노출 절대 URL 베이스 |
 | `APP_TIME_ZONE` | `Asia/Seoul` | 시각 기록 기준 시간대 (서버 OS 시간대와 무관) |
 | `STORAGE_ROOT` | `./data/storage` | 업로드 파일 루트 (Linux 배포 시 절대경로 지정) |
 | `DB_URL` | `jdbc:mariadb://localhost:3306/devpbara` | |
 | `DB_USERNAME` / `DB_PASSWORD` | `devpbara` / (빈 값) | |
+| `JWT_SECRET` | 개발용 값 | access token 서명 키 (32자 이상). **운영 필수 교체** |
+| `ACCESS_TOKEN_TTL` | `12h` | access token 유효 기간 |
+| `AUTH_APPROVAL_REQUIRED` | `false` | true면 관리자 승인 전 회원 로그인 불가 (C-21) |
+| `FILE_URL_SECRET` | 개발용 값 | 이미지 URL 서명 키 (32자 이상). **운영 필수 교체** |
+
+## API
+
+모든 API는 `Authorization: Bearer <accessToken>` 필요 (C-22). 예외: 헬스체크, 회원가입, 로그인, 서명된 파일 URL.
+에러는 `{ "error": { "code", "message" } }` (`ErrorCode`).
+
+| Method | Path | 설명 |
+|---|---|---|
+| GET | `/api/health` | 공개 |
+| POST | `/api/auth/signup` | `{loginId, password, displayName}` → 회원. **첫 가입자는 ADMIN** |
+| POST | `/api/auth/login` | `{loginId, password}` → `{accessToken, tokenType, expiresIn}` |
+| GET | `/api/auth/me` | 내 정보 |
+| GET | `/api/admin/users?status=PENDING` | (ADMIN) 회원 목록 |
+| POST | `/api/admin/users/{id}/approve` | (ADMIN) 승인 |
+| GET | `/api/documents` | 문서 목록 (핀 개수, 썸네일) |
+| POST | `/api/documents` | multipart `title` + `files`(이미지/PDF 여러 개, 순서 = 페이지 순서) |
+| GET | `/api/documents/{DOC-n}` | 문서 + 페이지 |
+| POST | `/api/documents/{DOC-n}/pages` | multipart `files` → 맨 뒤에 페이지 추가 |
+| PATCH | `/api/documents/{DOC-n}` | `{title}` |
+| DELETE | `/api/documents/{DOC-n}` | soft delete |
+| GET | `/api/documents/{DOC-n}/specs?page=N` | 핀 목록 |
+| POST | `/api/documents/{DOC-n}/specs` | `{pageNumber, name, description, position{x1,y1,x2,y2}}` → 핀 |
+| GET | `/api/specs/{SPEC-n}` | 핀 메타데이터 (**Step 2/3 계약**, 삭제돼도 `deleted: true`로 응답) |
+| PATCH | `/api/specs/{SPEC-n}` | 보낸 필드만 수정 (`description: ""`이면 지움) |
+| DELETE | `/api/specs/{SPEC-n}` | soft delete |
+| GET | `/api/files/{key}?exp&sig` | 페이지 이미지. 헤더 대신 **URL 서명**으로 보호 (API 응답의 imageUrl 사용) |
 
 ## 패키지
 
 ```
 com.devpbara
 ├── common/config          AppProperties(devpbara.*), Clock
-├── common/error           ErrorCode, BusinessException
+├── common/error           ErrorCode, BusinessException, 전역 예외 처리
+├── common/security        SecurityConfig(JWT 검증), AuthProperties, LoginUser
 ├── common/health          GET /api/health
-├── document/              domain(Document, Page, DocId) · repository · mapper
-├── spec/                  domain(Spec, SpecPosition, SpecId) · repository · mapper
-├── infrastructure/storage FileStorage(I/F) + LocalFileStorage
+├── auth/                  회원가입·로그인, TokenIssuer(I/F)
+├── user/                  회원 도메인, 관리자 승인 API
+├── document/              문서·페이지, 업로드(PageImageConverter)
+├── spec/                  핀
+├── file/                  서명된 파일 URL 발급·제공
+├── infrastructure/        storage(로컬 디스크), pdf(PDFBox), image(형식·크기 판별), jwt(발급)
 └── devdata                local 프로필 샘플 데이터
 ```
 
