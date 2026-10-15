@@ -462,7 +462,7 @@ textarea {
   background: #f4f4f5;
 }
 
-.upload-file-preview--pdf {
+.upload-file-preview--doc {
   display: flex;
   align-items: center;
   justify-content: center;

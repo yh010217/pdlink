@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'rea
 import { createDocument, type DocumentDetail } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { stripExtension, usePasteFiles } from '@/shared/lib';
+import { filterUploadable, UPLOAD_ACCEPT, uploadKind } from './uploadFiles';
 
 interface SelectedFile {
   id: string;
   file: File;
-  /** 이미지 미리보기 URL. PDF는 null */
+  /** 이미지 미리보기 URL. PDF/PPTX는 null */
   previewUrl: string | null;
 }
 
@@ -14,11 +15,9 @@ interface UploadDocumentFormProps {
   onCreated: (document: DocumentDetail) => void;
 }
 
-const ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,application/pdf';
-
 /**
  * 새 문서 업로드 (T1-05). 파일 선택 / 드래그앤드롭 / Ctrl+V 붙여넣기 → 순서 조정 → 업로드.
- * 파일 순서 = 페이지 순서. PDF는 서버에서 페이지별 이미지로 변환된다.
+ * 파일 순서 = 페이지 순서. PDF·PPTX는 서버에서 페이지별 이미지로 변환된다.
  */
 export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
   const [files, setFiles] = useState<SelectedFile[]>([]);
@@ -29,9 +28,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
   const [error, setError] = useState<string | null>(null);
 
   const addFiles = (incoming: File[]) => {
-    const accepted = incoming.filter(
-      (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
-    );
+    const accepted = filterUploadable(incoming);
     if (accepted.length === 0) return;
     setFiles((prev) => [
       ...prev,
@@ -114,13 +111,13 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
         onDrop={handleDrop}
       >
         <p>
-          이미지·PDF를 끌어다 놓거나 <strong>Ctrl+V</strong>로 스크린샷을 붙여넣으세요.
+          이미지·PDF·PPTX를 끌어다 놓거나 <strong>Ctrl+V</strong>로 스크린샷을 붙여넣으세요.
         </p>
         <label className="btn">
           파일 선택
           <input
             type="file"
-            accept={ACCEPT}
+            accept={UPLOAD_ACCEPT}
             multiple
             hidden
             onChange={(e) => {
@@ -139,7 +136,9 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
               {f.previewUrl ? (
                 <img src={f.previewUrl} alt="" className="upload-file-preview" />
               ) : (
-                <span className="upload-file-preview upload-file-preview--pdf">PDF</span>
+                <span className="upload-file-preview upload-file-preview--doc">
+                  {uploadKind(f.file)?.toUpperCase()}
+                </span>
               )}
               <span className="upload-file-name" title={f.file.name}>
                 {f.file.name}

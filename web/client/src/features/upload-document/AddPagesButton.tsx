@@ -3,6 +3,7 @@ import { addPages, type DocumentDetail } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { usePasteFiles } from '@/shared/lib';
 import { toast } from '@/shared/ui';
+import { filterUploadable, UPLOAD_ACCEPT } from './uploadFiles';
 
 interface AddPagesButtonProps {
   docId: string;
@@ -16,9 +17,7 @@ export function AddPagesButton({ docId, onAdded, pasteEnabled = true }: AddPages
   const [progress, setProgress] = useState<number | null>(null);
 
   const upload = async (files: File[]) => {
-    const accepted = files.filter(
-      (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
-    );
+    const accepted = filterUploadable(files);
     if (accepted.length === 0 || progress !== null) return;
     if (!window.confirm(`${accepted.length}개 파일을 문서 맨 뒤에 페이지로 추가할까요?`)) return;
     setProgress(0);
@@ -38,12 +37,12 @@ export function AddPagesButton({ docId, onAdded, pasteEnabled = true }: AddPages
   return (
     <label
       className={`btn${progress !== null ? ' btn--disabled' : ''}`}
-      title="이미지/PDF 선택 또는 Ctrl+V"
+      title="이미지/PDF/PPTX 선택 또는 Ctrl+V"
     >
       {progress === null ? '+ 페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}
       <input
         type="file"
-        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
+        accept={UPLOAD_ACCEPT}
         multiple
         hidden
         disabled={progress !== null}
