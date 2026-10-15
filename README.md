@@ -1,4 +1,6 @@
-# pdlink
+# 뎁피바라 (DEV-P-BARA)
+
+> 저장소/폴더명은 `pdlink` (초기 코드네임)
 
 기획서(이미지/PDF/PPT/Figma) 특정 영역에 고유 ID(`SPEC-xxx`)를 발급하고, 코드 주석과 양방향으로 연결하는 서비스.
 

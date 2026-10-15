@@ -10,16 +10,25 @@
 | C-04 | 핀 메타데이터 API 응답은 `step1/00-overview.md`의 JSON 스키마를 따름 | Step 2 호버, Step 3 스캐너가 동일 계약 사용 |
 | C-05 | 모노레포, Step별 독립 프로젝트 폴더: `web/`, `vscode-extension/`, `gitlab-sync/`, `intellij-plugin/` | Step마다 런타임/배포 방식이 다름 |
 | C-06 | IntelliJ 플러그인은 Step 4로, Step 3 완료 후 진행 | 팀이 IntelliJ도 사용. VS Code로 먼저 검증 후 이식 |
+| C-07 | (D-01) 기술 스택: **FE React / BE Spring / DB MariaDB** | 사용자 결정. DB는 아직 미생성 → T1-01에서 DB 연결 테스트는 하지 않음 |
+| C-08 | (D-01) 파일 저장소: **서버 로컬 디스크**. 개발 중엔 Windows 로컬, 배포 시 Linux 서버 디스크. 루트 경로는 설정값(환경변수)으로 주입 | 별도 오브젝트 스토리지 없이 단순하게. OS 경로 차이는 설정으로 흡수 (경로 하드코딩 금지) |
+| C-09 | (D-02) 인증: **JWT access token**, `Authorization: Bearer <accessToken>` 헤더로 전송. 현재 refresh token 없음 | 사용자 결정. **추후 refresh token 도입 예정** → 토큰 발급/검증 구조를 단일 토큰 전제로 굳히지 말 것 (발급 응답 필드·서비스 분리 등 확장 여지 유지) |
+| C-10 | (D-03) 문서 개정: MVP는 **페이지 추가만 허용**, 페이지 교체/재정렬/삭제 불가 | 기존 핀 `pageNumber` 깨짐 방지. 버전 관리는 MVP 이후 |
+| C-11 | (D-04) 핀 삭제: **soft delete**(`deleted_at`) + "삭제된 스펙" 표시, `SPEC-n` 재사용 금지 | 코드 주석이 삭제된 ID를 참조할 수 있음 |
+| C-12 | (D-07) 프로젝트/워크스페이스: MVP에서는 사용 안 함, `project_id` 컬럼 자리만 확보 | Step 3 GitLab 프로젝트 매핑 대비 |
+| C-13 | `web/` 구성: `web/server`(Spring) + `web/client`(React) 분리 | FE/BE 빌드·실행 독립 |
+| C-14 | BE: **Spring Boot 4.x**, Java 21, Gradle, 마이그레이션 Flyway | 사용자 결정(Boot 4.x). Java 21은 로컬 설치 버전 |
+| C-15 | FE: Vite + React + TypeScript + React Router | 사용자 결정 |
+| C-16 | FE 아키텍처: **FSD(Feature-Sliced Design)**, 가독성 우선의 경량 적용 | 사용자가 직접 수정할 예정 → 구조는 명확하되 빈 폴더·과한 분할 지양. 규칙은 `step1/T1-01-project-setup.md` 메모 참고 |
+| C-17 | (D-10) BE 아키텍처: **도메인 중심 실용 계층형** — 도메인별 패키지(controller/service/domain/repository/mapper/dto), Domain↔JPA Entity 분리, Repository 인터페이스, 외부 기술 DIP | 사용자 가이드(`BE architecture guide.md`). 에이전트용 요약 `.claude/rules/be-architecture.md` |
+| C-18 | 서비스명 **뎁피바라 / DEV-P-BARA**. 저장소·폴더명 `pdlink`는 유지 | 사용자 결정. 폴더/remote 변경은 비용 대비 이점 없음 |
+| C-19 | (D-11) 코드 식별자 `devpbara`: Java 베이스 패키지 `com.devpbara`, Gradle `devpbara-server`, FE 패키지 `devpbara-client` | Java 패키지는 하이픈 불가 → 소문자 붙여쓰기. 도메인 매핑은 `.claude/rules/be-architecture.md` §7 초안대로 진행, 구현하며 조정 |
 
 ## 미정 (사용자 결정 필요)
 
 | ID | 질문 | 메모 / 후보 |
 |---|---|---|
-| D-01 | **기술 스택** (FE / BE / DB / 파일 저장소) | 사용자가 알려주기로 함 |
-| D-02 | 인증/권한 범위 | MVP는 사내망 무인증? 아니면 SSO/GitLab OAuth? (Step 3에서 GitLab 연동 예정이라 GitLab OAuth 유력) |
-| D-03 | 문서 개정(v1.2 → v1.3) 시 기존 핀 처리 | ① 새 문서로 취급 ② 버전 관리 + 핀 이관 UI ③ MVP는 페이지 교체 불가 |
-| D-04 | 핀 삭제 정책 | 코드 주석이 참조할 수 있으므로 soft delete + "삭제된 스펙" 표시 권장. ID 재사용 금지 |
-| D-05 | PDF → 이미지 변환 위치 | 서버 변환(일관성, 의존성 필요) vs 브라우저 변환(pdf.js, 서버 단순) |
+| D-05 | PDF → 이미지 변환 위치 | 서버 변환(일관성, 의존성 필요) vs 브라우저 변환(pdf.js, 서버 단순). Spring이면 서버 변환은 Apache PDFBox(순수 Java)로 가능 |
 | D-06 | 주석 템플릿 기본 포맷 | 예: `// @spec: {viewerUrl} ({name})` — 언어별 주석 기호 선택 옵션 필요 여부 |
-| D-07 | 프로젝트/워크스페이스 개념 필요 여부 | 문서를 프로젝트 단위로 묶을지 (Step 3 GitLab 프로젝트 매핑과 연관) |
-| D-08 | 배포 환경 / 도메인 | `viewerUrl` 베이스 URL이 여기서 결정됨 |
+| D-08 | 배포 환경 / 도메인 | Linux 서버 예정(C-08). `viewerUrl` 베이스 URL이 여기서 결정됨 |
+| D-09 | 사용자 계정 생성 방식 / 인증 적용 범위 | 자체 회원가입 vs 관리자 생성 vs 시드 계정. 딥링크(`/view/SPEC-n`)·`GET /api/specs/{id}` 조회도 로그인 필수인지 (Step 2 익스텐션이 토큰을 들고 호출해야 하는지와 연관) |

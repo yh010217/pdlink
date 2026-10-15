@@ -4,6 +4,26 @@
 
 ---
 
+## 2026-10-15
+
+**한 일**
+- 결정 확정: D-01 → C-07(React/Spring/MariaDB), C-08(로컬 디스크 저장소) · D-02 → C-09(JWT access token, Bearer) · D-03 → C-10 · D-04 → C-11 · D-07 → C-12
+- 신규 결정 항목 D-09 (계정 생성 방식 / 인증 적용 범위) 추가
+- 신규 task T1-14 인증(JWT) 추가, T1-01/02/03/04/13 문서에 결정 반영
+- 추가 확정: C-13(`web/server`+`web/client`), C-14(Spring Boot 4.x/Java 21/Gradle/Flyway), C-15(Vite+React+TS+Router), C-16(FE FSD 경량 적용)
+
+- D-10 → C-17: BE 아키텍처 가이드 수령, 에이전트용 요약 `.claude/rules/be-architecture.md` 작성, CLAUDE.md에 참조 추가
+
+- C-18: 서비스명 뎁피바라 / DEV-P-BARA (저장소명 `pdlink` 유지) · D-11 → C-19: 패키지 `com.devpbara`
+
+**다음 할 일**
+- T1-01 착수
+
+**블로커**
+- T1-01: 없음 · T1-03: D-05 · T1-14: D-09
+
+---
+
 ## 2026-10-14
 
 **한 일**

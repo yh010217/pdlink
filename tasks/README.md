@@ -1,4 +1,6 @@
-# pdlink — 작업 관리
+# 뎁피바라 (DEV-P-BARA) — 작업 관리
+
+> 저장소/폴더명은 `pdlink` (초기 코드네임). 서비스명·화면 표기는 뎁피바라 / DEV-P-BARA (C-18)
 
 기획서(이미지/PDF/PPT/Figma) 특정 영역에 고유 ID(`SPEC-xxx`)를 발급하고, 코드 주석과 양방향으로 연결하는 서비스.
 
@@ -10,7 +12,7 @@
 
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
-| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 계획 완료 / 스택 미정 | [step1/](step1/00-overview.md) |
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 계획 완료 / 스택 확정 (React · Spring · MariaDB) | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
 | 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
@@ -19,7 +21,7 @@
 
 | ID | 작업 | 우선순위 | 상태 |
 |---|---|---|---|
-| [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ⚪ 스택 확정 대기 |
+| [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ⚪ |
 | [T1-02](step1/T1-02-data-model.md) | 데이터 모델 & 저장소 | P0 | ⚪ |
 | [T1-03](step1/T1-03-document-upload-api.md) | 문서 업로드 & 페이지 이미지화 API | P0 | ⚪ |
 | [T1-04](step1/T1-04-pin-api.md) | 핀(Spec) CRUD + ID 발급 API | P0 | ⚪ |
@@ -32,14 +34,15 @@
 | [T1-11](step1/T1-11-embed-mode.md) | Embed(iframe) 모드 — Step 2 대비 | P2 | ⚪ |
 | [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | ⚪ |
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | ⚪ |
+| [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ⚪ |
 
 상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
 
 ## 권장 진행 순서
 
 ```
-T1-01 → T1-02 → (T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
-                                                                   └ 이후: T1-11, T1-12
+T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
+                                                                            └ 이후: T1-11, T1-12
 ```
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 캐러셀로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.

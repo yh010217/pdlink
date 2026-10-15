@@ -11,7 +11,7 @@
 - [ ] `GET /api/documents/{docId}/specs?page=N` — 페이지별 필터 옵션
 - [ ] `GET /api/specs/{specId}` — **계약 JSON** (`00-overview.md`) 그대로 응답
   - `viewerUrl`, `pageImageUrl`은 `PUBLIC_BASE_URL` 기준 절대 URL
-  - 삭제된 스펙: 404 대신 `deleted: true` + 정보 유지 응답 고려 (D-04)
+  - 삭제된 스펙: 404 대신 `deleted: true` + 정보 유지 응답 고려 (C-11) — 필드 추가 시 계약(C-04) 변경이므로 Step 2/3 문서에도 표시
 - [ ] `PATCH /api/specs/{specId}` — name, description, position 수정
 - [ ] `DELETE /api/specs/{specId}` — soft delete
 - [ ] 에러 포맷 통일 (`{ error: { code, message } }`)
