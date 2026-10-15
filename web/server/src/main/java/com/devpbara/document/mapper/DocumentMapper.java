@@ -3,12 +3,21 @@ package com.devpbara.document.mapper;
 import com.devpbara.document.domain.DocId;
 import com.devpbara.document.domain.Document;
 import com.devpbara.document.domain.Page;
+import com.devpbara.document.dto.DocumentResponses;
 import com.devpbara.document.repository.DocumentJpaEntity;
+import com.devpbara.document.repository.DocumentSummary;
 import com.devpbara.document.repository.PageJpaEntity;
+import com.devpbara.file.service.FileUrlSigner;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class DocumentMapper {
+
+    private final FileUrlSigner fileUrlSigner;
+
+    // ---- Entity ↔ Domain ----
 
     public Document toDomain(DocumentJpaEntity entity) {
         return Document.restore(
@@ -42,5 +51,32 @@ public class DocumentMapper {
 
     public PageJpaEntity toPageEntity(Page page) {
         return new PageJpaEntity(page.pageNumber(), page.imageKey(), page.width(), page.height(), page.createdAt());
+    }
+
+    // ---- Domain → Response ----
+
+    public DocumentResponses.Detail toDetail(Document document) {
+        return new DocumentResponses.Detail(
+                document.getId().toString(),
+                document.getTitle(),
+                document.totalPages(),
+                document.getPages().stream().map(this::toPageResponse).toList(),
+                document.getCreatedAt(),
+                document.getUpdatedAt());
+    }
+
+    public DocumentResponses.Page toPageResponse(Page page) {
+        return new DocumentResponses.Page(page.pageNumber(), fileUrlSigner.signedUrl(page.imageKey()),
+                page.width(), page.height());
+    }
+
+    public DocumentResponses.Summary toSummary(DocumentSummary summary) {
+        return new DocumentResponses.Summary(
+                summary.docId().toString(),
+                summary.title(),
+                summary.totalPages(),
+                summary.specCount(),
+                summary.thumbnailKey() == null ? null : fileUrlSigner.signedUrl(summary.thumbnailKey()),
+                summary.updatedAt());
     }
 }

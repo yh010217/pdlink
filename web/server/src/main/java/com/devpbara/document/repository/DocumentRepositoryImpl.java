@@ -4,6 +4,9 @@ import com.devpbara.document.domain.DocId;
 import com.devpbara.document.domain.Document;
 import com.devpbara.document.mapper.DocumentMapper;
 import jakarta.persistence.EntityManager;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -34,6 +37,39 @@ public class DocumentRepositoryImpl implements DocumentRepository {
     @Override
     public boolean isEmpty() {
         return jpaRepository.count() == 0;
+    }
+
+    /** 목록 + 집계를 한 번에 조회 (N+1 방지). specs 테이블은 집계에만 사용한다. */
+    private static final String SUMMARY_SQL = """
+            SELECT d.id, d.title, d.updated_at,
+                   (SELECT COUNT(*) FROM pages p WHERE p.document_id = d.id) AS total_pages,
+                   (SELECT COUNT(*) FROM specs s WHERE s.document_id = d.id AND s.deleted_at IS NULL) AS spec_count,
+                   (SELECT p.image_key FROM pages p WHERE p.document_id = d.id AND p.page_number = 1) AS thumbnail_key
+            FROM documents d
+            WHERE d.deleted_at IS NULL
+            ORDER BY d.updated_at DESC, d.id DESC
+            """;
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<DocumentSummary> findActiveSummaries() {
+        List<Object[]> rows = entityManager.createNativeQuery(SUMMARY_SQL).getResultList();
+        return rows.stream()
+                .map(row -> new DocumentSummary(
+                        DocId.of(((Number) row[0]).longValue()),
+                        (String) row[1],
+                        ((Number) row[3]).intValue(),
+                        ((Number) row[4]).intValue(),
+                        (String) row[5],
+                        toLocalDateTime(row[2])))
+                .toList();
+    }
+
+    private static LocalDateTime toLocalDateTime(Object value) {
+        if (value instanceof Timestamp timestamp) {
+            return timestamp.toLocalDateTime();
+        }
+        return (LocalDateTime) value;
     }
 
     @Override
