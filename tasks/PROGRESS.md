@@ -45,15 +45,21 @@
 - 사용자: Figma 미룸(읽기 토큰이면 될 듯 → D-12 메모), Step 3은 서버가 GitLab 파일 읽기 (C-25)
 - **Step 3 MVP ✅ (T3-01~T3-05)**: 코드는 `web/`에 (J-3-01). GitLab API 클라이언트, V3(`gitlab_projects`, `spec_links`), Java 주석 파서(공통 예시표 13개 통과), Push Webhook → 전체(코드 검색)/증분(compare) 스캔, `GET /api/specs/{id}/links`, 핀 패널 "연결된 코드", 관리자 `/admin/gitlab`, `gitlab-sync/README.md` 설정 가이드. JUDGMENTS J-3-01~13
 
+- 결정 확정: C-26(전 JetBrains IDE) · C-27(2025.2+) · C-28(zip 수동 설치) · C-29(Java 21)
+- **Step 4 MVP ✅ (T4-01~T4-05)**: `intellij-plugin/` — 주석 인식(테스트 14개 통과), 설정·PasswordSafe 로그인·조회 캐시, Code Vision(`SPEC-n · 이름`), 호버/Ctrl+Q 문서(페이지 이미지), Tool Window JCEF embed 패널(호스트 페이지 가로채기로 web 수정 없음), zip 패키징. JUDGMENTS J-4-xx
+- **2025.2 기준 빌드 확인은 보류** (사용자 요청, IDE 약 1GB 다운로드) — 설치된 2025.3.3 기준으로만 빌드 확인. T4-06 + `intellij-plugin/README.md` "배포 전 확인"에 절차 문서화
+
 **다음 할 일**
+- (배포 전) T4-06: `intellij-plugin`에서 2025.2 기준 `buildPlugin` → zip 설치 → 체크리스트 (`intellij-plugin/README.md` "배포 전 확인")
 - (사용자, 마지막에) MariaDB DB 생성 → `web/.env` 작성 → `scripts/build.ps1` → `scripts/run.ps1` → 전체 흐름 확인 (`web/README.md` "배포 실행")
 - (사용자, 마지막에) `vscode-extension`에서 `npm run package` → `.vsix` 설치 → 서버 주소 설정 → 로그인 → 주석 CodeLens·호버·패널 확인 (`vscode-extension/README.md`)
 - (사용자, 마지막에) GitLab 토큰·Webhook 설정 → Push → 핀 패널에 연결된 코드 확인 (`gitlab-sync/README.md`)
 - (사용자) JUDGMENTS 검토 — 특히 J-3-01(Step 3 코드를 web에 둔 것), J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석), J-13-01(단일 jar)
-- 다음 후보: Step 4 IntelliJ(C-06 순서상 이제 가능 — Step 2 실제 확인 후 이식 권장), Figma(D-12)
+- (사용자) Step 4 판단 검토 — 특히 J-4-05-01(JCEF 호스트 페이지 가로채기), J-4-04-01(Code Vision)
+- 다음 후보: Figma(D-12), Step 3 "연결된 코드"를 IDE에서 표시(Step 2/4 공통)
 
 **블로커**
-- Figma: D-12(미룸) · 실제 동작 확인: DB 미생성(사용자 일정)
+- Figma: D-12(미룸) · 실제 동작 확인: DB 미생성(사용자 일정) · Step 4 2025.2 빌드: 사용자 보류
 
 ---
 

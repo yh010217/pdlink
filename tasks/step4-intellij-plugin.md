@@ -1,24 +1,23 @@
 # Step 4 — IntelliJ (JetBrains) Plugin
 
-> 세부 기획 없음. 참조용 개요. **Step 3 완료 후** 진행. 팀에서 IntelliJ도 쓰기 때문에 추가.
+> **세부 기획·task로 분리됨 (2026-10-15)** → [`step4/00-overview.md`](step4/00-overview.md). 이 파일은 초기 개요 기록용.
 
-## 목표
+## 초기 개요 (참고)
 Step 2(VS Code)에서 검증한 기능을 IntelliJ 계열 IDE로 이식. 가능하면 Step 3의 "연결된 코드" 정보도 IDE에서 활용.
 
-## 기능 후보 (VS Code 대응)
 | VS Code (Step 2) | IntelliJ 대응 |
 |---|---|
 | 주석 파싱 | 같은 정규식 (Step 2 파서 규칙 재사용) |
-| CodeLens | Inlay Hints / Line Marker (gutter 아이콘) |
+| CodeLens | Inlay Hints / Line Marker (gutter 아이콘) → **Code Vision**으로 결정 |
 | Hover Markdown Tooltip | Documentation provider / hover 팝업 |
 | Webview 사이드 패널 | Tool Window + JCEF 브라우저에 `web/` embed 모드 로드 |
 | 설정 | Settings 페이지 (서버 URL, 토큰) |
 
-## Step 1~3에 대한 요구
-- embed 모드는 JCEF에서도 동작해야 함 (T1-11: iframe 허용 헤더, `postMessage`, 다크 테마)
-- API 계약 / 주석 포맷 변경 시 VS Code·IntelliJ 양쪽 파서 동시 수정
+## 결정된 미정 항목
+- 지원 IDE 범위 → C-26 전 JetBrains IDE
+- 최소 지원 플랫폼 버전 → C-27 2025.2
+- 배포 → C-28 zip 수동 설치
 
-## 미정
-- 지원 IDE 범위 (IntelliJ IDEA만 vs WebStorm 등 전 JetBrains)
-- 최소 지원 플랫폼 버전
-- 배포: 사내 플러그인 저장소 vs zip 수동 설치
+## MVP 이후 후보
+- Step 3 "연결된 코드"를 IDE에서 표시 (`GET /api/specs/{id}/links`)
+- 사내 플러그인 저장소(`updatePlugins.xml`) 배포

@@ -15,7 +15,7 @@
 | 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec` 주석 → CodeLens/호버/사이드패널) | 🟡 MVP 구현 완료 — VS Code 실제 동작 확인 남음 | [step2/](step2/00-overview.md) |
 | 3 | GitLab 역방향 추적 (기획서 핀 → 연결된 코드 위치). 코드는 `web/`에 (J-3-01) | 🟡 MVP 구현 완료 — GitLab 실제 연동 확인 남음 | [step3/](step3/00-overview.md) |
-| 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
+| 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식 (전 JetBrains IDE, 2025.2+) | 🟡 MVP 구현 완료 — 2025.2 기준 빌드·실제 IDE 동작 확인 남음 (T4-06) | [step4/](step4/00-overview.md) |
 
 ## Step 1 Task 목록
 
@@ -55,6 +55,17 @@
 | [T3-03](step3/T3-03-scan-webhook.md) | 스캔(전체/증분) & Webhook | P0 | ✅ |
 | [T3-04](step3/T3-04-links-ui.md) | 연결된 코드 API & 뷰어 표시 | P0 | ✅ |
 | [T3-05](step3/T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
+
+## Step 4 Task 목록
+
+| ID | 작업 | 우선순위 | 상태 |
+|---|---|---|---|
+| [T4-01](step4/T4-01-project-setup.md) | 프로젝트 셋업 & 패키징 | P0 | ✅ (2025.3.3 기준 빌드) |
+| [T4-02](step4/T4-02-comment-parser.md) | 주석 인식 | P0 | ✅ |
+| [T4-03](step4/T4-03-auth-api.md) | 설정·로그인 & API 클라이언트 & 캐시 | P0 | ✅ |
+| [T4-04](step4/T4-04-code-vision-hover.md) | Code Vision & 호버 문서 | P0 | ✅ |
+| [T4-05](step4/T4-05-spec-tool-window.md) | 스펙 Tool Window (JCEF embed) | P0 | ✅ |
+| [T4-06](step4/T4-06-release-check.md) | 배포 전 확인 (2025.2 빌드 & 실제 IDE 동작) | P1 | ⚪ 보류 (사용자) |
 
 공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
 

@@ -29,6 +29,10 @@
 | C-23 | (D-06) 주석 템플릿: **`// @spec: {base}/view/SPEC-n ({name})`** (잠정 포맷 그대로 확정). 주석 기호 선택 옵션 없음 | 사용자 결정. Step 2/3 파서 정규식 `@spec(?:-id)?:\s*(?:\S*/view/)?(SPEC-\d+)` 기준 |
 | C-24 | (D-08) 배포: 당분간 **사용자 Windows PC 로컬 실행**. 도메인 미정 → 배포 구성은 에이전트 판단(JUDGMENTS T1-13), 실제 배포·테스트는 마지막에 사용자가 | 사용자 결정. 추후 Linux 서버(C-08) 이전 가능하게 OS 의존 없이 |
 | C-25 | Step 3: **서버가 GitLab API로 파일을 읽어** 주석을 스캔 (CI에서 스캔해 보내는 방식 아님) | 사용자 결정. 세부(코드 위치·트리거 등)는 JUDGMENTS Step 3 |
+| C-26 | Step 4 지원 IDE: **전 JetBrains IDE** (`com.intellij.modules.platform`만 의존) | 사용자 결정. 주석 인식이 정규식 기반이라 언어 PSI 불필요 → IDEA·WebStorm·PyCharm 등 공통 |
+| C-27 | Step 4 최소 지원 버전: **2025.2** (since-build 252, 상한 없음) | 사용자 결정. 팀 버전 편차 약간 허용 + 최신 API(JCEF, Code Vision) |
+| C-28 | Step 4 배포: **zip 수동 설치** (Settings › Plugins › Install Plugin from Disk) | 사용자 결정. VS Code `.vsix`와 같은 방식. 사내 플러그인 저장소는 필요 시 추가 |
+| C-29 | Step 4 구현 언어: **Java 21** (Gradle Groovy DSL, IntelliJ Platform Gradle Plugin 2.x) | 사용자 결정. 팀 BE와 같은 언어로 직접 수정하기 쉽게 |
 
 ## 미정 (사용자 결정 필요)
 

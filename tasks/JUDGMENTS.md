@@ -200,3 +200,27 @@
 | J-3-11 | 링크 URL은 스캔 커밋에 고정(`/-/blob/{sha}/{path}#L{n}`) | 브랜치 링크는 코드가 바뀌면 줄이 어긋남 | 쉬움 |
 | J-3-12 | 연결된 코드는 계약 API와 **별도** `GET /api/specs/{id}/links` | Step 2/4가 쓰는 계약(C-04)을 바꾸지 않음 | 쉬움 |
 | J-3-13 | 관리자 화면 `/admin/gitlab`(ADMIN만 메뉴 노출), 스캔 중이면 5초 자동 갱신 | 등록·재스캔·실패 원인 확인을 웹에서 | 쉬움 |
+
+---
+
+# Step 4 — IntelliJ (JetBrains) Plugin
+
+사용자 결정 C-26~C-29(전 JetBrains IDE, 2025.2+, zip, Java 21) 외 세부는 에이전트 판단. 범위는 Step 2 MVP 그대로 이식.
+
+| ID | 판단 | 이유 | 되돌리기 |
+|---|---|---|---|
+| J-4-01-01 | Gradle **Groovy DSL**, Wrapper 9.8.1, IntelliJ Platform Gradle Plugin **2.19.0** | `web/server`와 같은 빌드 방식(J-01-01). 플러그인 최신 버전 | 쉬움 |
+| J-4-01-02 | 컴파일 기준 IDE: 기본 **IntelliJ IDEA Community 2025.2** 다운로드, `-PplatformLocalPath`로 설치 IDE 사용 가능 | 최소 지원 버전 API로 컴파일해야 2025.2 호환 보장. 로컬 옵션은 빠른 개발용 | 쉬움 |
+| J-4-01-03 | **2025.2 기준 빌드 확인은 보류** — 2025.3.3(설치 IDE)으로만 확인, T4-06으로 분리·README에 절차 문서화 | 사용자 요청 (다운로드 약 1GB 시간). 배포 전 1회 필요 | - |
+| J-4-01-04 | JSON은 **gson을 플러그인에 포함**(약 290KB), IDE 내부 gson 미사용 | 2025.x에서 gson이 별도 모듈(`intellij.libraries.gson`)이라 IDE 버전별 접근 차이 위험 | 쉬움 |
+| J-4-01-05 | HTTP는 JDK `java.net.http` (IDE `HttpRequests` 미사용) | 의존 최소. 사내망이라 IDE 프록시 설정 반영 불필요 — 필요해지면 교체 | 쉬움 |
+| J-4-03-01 | 토큰은 **PasswordSafe**(OS 자격 증명 저장소), 서버 주소와 묶어 저장 — 주소 바꾸면 재로그인 | Step 2 J-2-04/05와 같은 정책 | 보통 |
+| J-4-03-02 | 설정은 IDE 전체 공통(애플리케이션 수준), 프로젝트별 서버 주소 없음 | 서버가 하나(C-24). VS Code도 사용자 설정 | 쉬움 |
+| J-4-03-03 | 메뉴는 **Tools › DEV-P-BARA** 하위(로그인·로그아웃·스펙 ID로 열기·새로고침), 상태 표시줄 위젯 없음 | 로그인 필요 상태는 Code Vision `로그인 필요` 표시로 알 수 있음. VS Code의 상태 표시줄(J-2-11)은 생략 | 쉬움 |
+| J-4-04-01 | CodeLens 대응은 **Code Vision**(줄 위 텍스트, 클릭 가능). Inlay Hint·gutter 아이콘 아님 | CodeLens와 가장 비슷한 모양. gutter는 이름 표시 불가 | 보통 |
+| J-4-04-02 | Code Vision은 캐시만 보고 즉시 반환, 없으면 `불러오는 중…` 표시 후 결과 도착 시 편집기 재계산(300ms 모음) | 데몬 스레드에서 네트워크 대기 금지 | 쉬움 |
+| J-4-04-03 | 호버는 언어 무관 **`DocumentationTargetProvider`**(offset 기반) — 마우스 호버·Ctrl+Q 공용 | 전 JetBrains IDE(C-26), 언어별 provider 불필요 | 보통 |
+| J-4-04-04 | 호버 이미지는 플러그인이 받아 가로 420px로 축소해 문서에 직접 전달 | 문서 창의 원격 이미지 로딩은 IDE 버전별 차이 위험. 크기도 Step 2와 같게 | 쉬움 |
+| J-4-05-01 | 패널 = JCEF가 **`{서버}/__devpbara_ide_host`를 가로채 플러그인 HTML 응답** → 그 안 iframe으로 embed 화면 | 호스트가 서버와 같은 출처라 CSP `frame-ancestors 'self'` 통과 → **web/서버 수정 없음**. `loadHTML()`(file:// 출처)은 CSP에 막힘. VS Code와 같은 메시지 규약 재사용 | 보통 |
+| J-4-05-02 | Tool Window는 오른쪽, 프로젝트당 브라우저 1개 재사용, 탭 제목 = 스펙 ID | VS Code 패널 재사용(J-2-09)과 같음 | 쉬움 |
+| J-4-05-03 | JCEF 미지원 환경(원격 개발 등)이면 `/view/SPEC-n`을 웹 브라우저로 | 기능 손실 최소 | 쉬움 |
