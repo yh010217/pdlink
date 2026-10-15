@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { DocumentPage } from '@/entities/document';
+import { IconChevronLeft, IconFiles } from '@/shared/ui';
 
 interface PageTocProps {
   pages: DocumentPage[];
@@ -29,7 +30,10 @@ export function PageToc({ pages, currentPage, onSelect, onCollapse }: PageTocPro
   return (
     <nav className="toc" aria-label="목차">
       <div className="toc-head">
-        <strong>목차</strong>
+        <strong className="toc-title">
+          <IconFiles size={16} />
+          목차
+        </strong>
         <button
           type="button"
           className="icon-btn"
@@ -37,7 +41,7 @@ export function PageToc({ pages, currentPage, onSelect, onCollapse }: PageTocPro
           title="목차 접기"
           aria-label="목차 접기"
         >
-          ‹
+          <IconChevronLeft size={16} />
         </button>
       </div>
       <ol ref={listRef} className="toc-list">

@@ -49,6 +49,17 @@ export function IconGitBranch(props: IconProps) {
   );
 }
 
+/** 여러 페이지 (lucide `files` 모양) — 문서 뷰어 목차 */
+export function IconFiles(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 7h-3a2 2 0 0 1-2-2V2" />
+      <path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" />
+      <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
+    </Svg>
+  );
+}
+
 export function IconCode(props: IconProps) {
   return (
     <Svg {...props}>

@@ -10,6 +10,7 @@ export {
   IconDocument,
   IconEdit,
   IconExternal,
+  IconFiles,
   IconLink,
   IconGitBranch,
   IconGlobe,

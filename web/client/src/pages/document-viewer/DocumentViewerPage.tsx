@@ -14,7 +14,7 @@ import { EditSpecDialog } from '@/features/edit-spec';
 import { AddPagesButton } from '@/features/upload-document';
 import { ApiError, errorMessage } from '@/shared/api';
 import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
-import { Modal, toast } from '@/shared/ui';
+import { IconFiles, Modal, toast } from '@/shared/ui';
 import { PageToc } from '@/widgets/page-toc';
 import { PageViewer } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
@@ -38,9 +38,7 @@ export function DocumentViewerPage() {
   const [hoveredSpecId, setHoveredSpecId] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<{ specId: string; nonce: number } | null>(null);
   const [drawMode, setDrawMode] = useState(false);
-  const [draft, setDraft] = useState<{ pageNumber: number; position: SpecPosition } | null>(
-    null,
-  );
+  const [draft, setDraft] = useState<{ pageNumber: number; position: SpecPosition } | null>(null);
   const [tocOpen, setTocOpen] = useStoredBoolean('devpbara.viewer.toc', true);
   const [panelOpen, setPanelOpen] = useStoredBoolean('devpbara.viewer.panel', true);
   const [issued, setIssued] = useState<SpecDetail | null>(null);
@@ -165,7 +163,9 @@ export function DocumentViewerPage() {
       <section className="notice">
         <h1>문서를 열 수 없습니다</h1>
         <p>{loadError}</p>
-        <Link to="/" className="link">문서 목록으로</Link>
+        <Link to="/" className="link">
+          문서 목록으로
+        </Link>
       </section>
     );
   }
@@ -175,25 +175,13 @@ export function DocumentViewerPage() {
 
   return (
     <section className={`viewer-page${tocOpen ? '' : ' viewer-page--toc-closed'}`}>
-      {tocOpen ? (
+      {tocOpen && (
         <PageToc
           pages={document.pages}
           currentPage={pageNumber}
           onSelect={(n) => goToPage(n)}
           onCollapse={() => setTocOpen(false)}
         />
-      ) : (
-        <div className="viewer-rail">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setTocOpen(true)}
-            title="목차 펼치기"
-            aria-label="목차 펼치기"
-          >
-            ›
-          </button>
-        </div>
       )}
 
       <div className="viewer-main">
@@ -217,15 +205,24 @@ export function DocumentViewerPage() {
             >
               {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
             </button>
-            <AddPagesButton
-              docId={docId}
-              onAdded={setDocument}
-              pasteEnabled={!dialogOpen}
-            />
+            <AddPagesButton docId={docId} onAdded={setDocument} pasteEnabled={!dialogOpen} />
           </div>
         </div>
 
         <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
+          {/* 목차를 접으면 세로 띠 대신 페이지 영역 왼쪽 위에 떠 있는 아이콘 버튼만 (핀 목록 버튼과 대칭) */}
+          {!tocOpen && (
+            <button
+              type="button"
+              className="icon-btn viewer-float-btn viewer-toc-open"
+              onClick={() => setTocOpen(true)}
+              title={`목차 펼치기 (${pageNumber} / ${document.totalPages})`}
+              aria-label="목차 펼치기"
+              aria-expanded={false}
+            >
+              <IconFiles size={16} />
+            </button>
+          )}
           <PageViewer
             document={document}
             pageNumber={pageNumber}
@@ -245,7 +242,7 @@ export function DocumentViewerPage() {
           <div className="viewer-side">
             <button
               type="button"
-              className="icon-btn viewer-side-toggle"
+              className="icon-btn viewer-float-btn viewer-side-toggle"
               onClick={() => {
                 setPanelOpen((v) => !v);
                 setHoveredSpecId(null);
@@ -294,12 +291,7 @@ export function DocumentViewerPage() {
           <CopySpecButtons specId={issued.specId} name={issued.name} />
           <div className="form-actions">
             <span className="spacer" />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setIssued(null)}
-              autoFocus
-            >
+            <button type="button" className="btn" onClick={() => setIssued(null)} autoFocus>
               닫기
             </button>
           </div>
