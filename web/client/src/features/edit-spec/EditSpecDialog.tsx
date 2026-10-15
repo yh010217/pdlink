@@ -89,7 +89,7 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
           <button type="button" className="btn" onClick={onCancel}>
             취소
           </button>
-          <button type="submit" className="btn btn--primary" disabled={busy || !name.trim()}>
+          <button type="submit" className="btn btn--brand" disabled={busy || !name.trim()}>
             저장
           </button>
         </div>

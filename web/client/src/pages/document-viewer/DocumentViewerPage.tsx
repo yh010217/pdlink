@@ -165,7 +165,7 @@ export function DocumentViewerPage() {
       <section className="notice">
         <h1>문서를 열 수 없습니다</h1>
         <p>{loadError}</p>
-        <Link to="/">문서 목록으로</Link>
+        <Link to="/" className="link">문서 목록으로</Link>
       </section>
     );
   }
@@ -210,9 +210,10 @@ export function DocumentViewerPage() {
           <div className="viewer-actions">
             <button
               type="button"
-              className={`btn ${drawMode ? 'btn--primary' : 'btn--outline'}`}
+              className={`btn${drawMode ? ' btn--selected' : ''}`}
               onClick={() => setDrawMode((v) => !v)}
               title="핀 추가 모드 (P)"
+              aria-pressed={drawMode}
             >
               {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
             </button>
@@ -220,7 +221,6 @@ export function DocumentViewerPage() {
               docId={docId}
               onAdded={setDocument}
               pasteEnabled={!dialogOpen}
-              className="btn btn--primary"
             />
           </div>
         </div>
@@ -296,7 +296,7 @@ export function DocumentViewerPage() {
             <span className="spacer" />
             <button
               type="button"
-              className="btn btn--primary"
+              className="btn"
               onClick={() => setIssued(null)}
               autoFocus
             >

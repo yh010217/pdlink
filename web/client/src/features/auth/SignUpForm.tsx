@@ -77,7 +77,7 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
         />
       </label>
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn--primary" disabled={submitting}>
+      <button type="submit" className="btn btn--brand" disabled={submitting}>
         {submitting ? '가입 중…' : '가입하기'}
       </button>
     </form>

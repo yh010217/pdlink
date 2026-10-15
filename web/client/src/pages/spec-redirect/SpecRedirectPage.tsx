@@ -42,7 +42,7 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
       <section className="notice">
         <h1>스펙을 찾을 수 없습니다</h1>
         <p>{state.message}</p>
-        <Link to="/">문서 목록으로</Link>
+        <Link to="/" className="link">문서 목록으로</Link>
       </section>
     );
   }
@@ -76,7 +76,7 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
       {spec.document.pageImageUrl && (
         <img className="notice-image" src={spec.document.pageImageUrl} alt="" />
       )}
-      <Link to="/">문서 목록으로</Link>
+      <Link to="/" className="link">문서 목록으로</Link>
     </section>
   );
 }

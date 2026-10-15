@@ -103,7 +103,7 @@ export function AdminGitLabPage() {
           value={branch}
           onChange={(e) => setBranch(e.target.value)}
         />
-        <button type="submit" className="btn btn--primary" disabled={submitting || !path.trim()}>
+        <button type="submit" className="btn" disabled={submitting || !path.trim()}>
           등록 + 전체 스캔
         </button>
       </form>
@@ -129,7 +129,7 @@ export function AdminGitLabPage() {
             {projects.map((p) => (
               <tr key={p.id}>
                 <td>
-                  <a href={p.webUrl} target="_blank" rel="noreferrer">
+                  <a className="link" href={p.webUrl} target="_blank" rel="noreferrer">
                     {p.path}
                   </a>
                 </td>

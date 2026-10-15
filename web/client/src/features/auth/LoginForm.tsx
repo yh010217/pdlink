@@ -50,7 +50,7 @@ export function LoginForm({ onSuccess, initialLoginId = '' }: LoginFormProps) {
         />
       </label>
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn--primary" disabled={submitting}>
+      <button type="submit" className="btn btn--brand" disabled={submitting}>
         {submitting ? '로그인 중…' : '로그인'}
       </button>
     </form>

@@ -73,7 +73,12 @@ export function DocumentListPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <button type="button" className="btn btn--primary" onClick={() => setShowUpload((v) => !v)}>
+        <button
+          type="button"
+          className={`btn${showUpload ? ' btn--selected' : ''}`}
+          onClick={() => setShowUpload((v) => !v)}
+          aria-expanded={showUpload}
+        >
           {showUpload ? '닫기' : '+ 새 문서'}
         </button>
       </div>

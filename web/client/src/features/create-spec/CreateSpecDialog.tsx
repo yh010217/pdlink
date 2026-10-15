@@ -82,7 +82,7 @@ export function CreateSpecDialog({
           <button type="button" className="btn" onClick={onCancel}>
             취소
           </button>
-          <button type="submit" className="btn btn--primary" disabled={saving || !name.trim()}>
+          <button type="submit" className="btn btn--brand" disabled={saving || !name.trim()}>
             {saving ? '저장 중…' : '저장'}
           </button>
         </div>

@@ -19,7 +19,7 @@ BE(`web/server`)를 같이 띄운 뒤 `/login`에서 회원가입 → 로그인.
 
 ```
 src/
-├── app/       진입점(main.tsx), 라우터, RequireAuth(로그인 가드), RootLayout, 전역 스타일(index.css)
+├── app/       진입점(main.tsx), 라우터, RequireAuth(로그인 가드), RootLayout, 디자인 토큰(tokens.css), 전역 스타일(index.css)
 ├── pages/     라우트 단위 화면
 │              login · document-list · document-viewer · spec-redirect(/view/:specId) · not-found
 ├── widgets/   page-viewer(세로 스크롤 + 핀 오버레이) · page-toc(좌측 목차) · spec-side-panel(핀 목록)
@@ -31,8 +31,9 @@ src/
 
 자주 바꿀 곳
 - 주석 템플릿 포맷(D-06): `entities/spec/links.ts`
-- 색상·크기: `app/index.css` 상단 `:root` 변수
-- 이미지 표시 높이(fit): `.viewer-image`의 `max-height`
+- 색상·글꼴·반경·그림자·치수: `app/tokens.css` (규칙은 루트 `DESIGN.md`, 구조는 그 §7). `index.css`에 HEX를 직접 쓰지 않는다
+- 버튼: `.btn`(Outline 기본) · `.btn--ghost` · `.btn--brand`(대표 행동 하나) · `.btn--selected`(켜진 토글) · `.btn--danger` — 파란 채움 버튼 없음
+- 뷰어 페이지 최대 폭: `tokens.css`의 `--sheet-max-width`
 
 단축키 (뷰어): `←/→` 페이지 이동 · `P` 핀 추가 모드 · `Esc` 모드 종료/창 닫기 · `Ctrl+V` 페이지 추가 · 입력창에서 `Ctrl+Enter` 저장
 

@@ -191,7 +191,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
         />
         <button
           type="submit"
-          className="btn btn--primary"
+          className="btn btn--brand"
           disabled={uploading || files.length === 0}
         >
           {uploading

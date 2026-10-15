@@ -30,7 +30,7 @@ export function RootLayout() {
               {me.role === 'ADMIN' && <small className="badge">관리자</small>}
             </span>
           )}
-          <button type="button" className="btn btn--small" onClick={logout}>
+          <button type="button" className="btn btn--ghost btn--small" onClick={logout}>
             로그아웃
           </button>
         </span>

@@ -43,7 +43,7 @@ export function onHostMessage(handler: (message: HostMessage) => void): () => vo
   return () => window.removeEventListener('message', listener);
 }
 
-/** html[data-theme]로 다크 테마 전환 (index.css의 변수 덮어쓰기) */
+/** html[data-theme]로 다크 테마 전환 (tokens.css의 의미 토큰 덮어쓰기) */
 export function applyTheme(theme: string | null) {
   document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 }
