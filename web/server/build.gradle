@@ -32,6 +32,8 @@ dependencies {
 
     // 문서 업로드: PDF → 이미지 (C-20), WebP 크기 읽기용 ImageIO 플러그인
     implementation 'org.apache.pdfbox:pdfbox:3.0.7'
+    // PPTX → 이미지 (T1-12, 순수 Java — LibreOffice 설치 불필요)
+    implementation 'org.apache.poi:poi-ooxml:5.5.1'
     runtimeOnly 'com.twelvemonkeys.imageio:imageio-webp:3.15.3'
 
     compileOnly 'org.projectlombok:lombok'

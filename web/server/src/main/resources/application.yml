@@ -48,6 +48,7 @@ devpbara:
   upload:
     max-pdf-pages: 200
     pdf-render-dpi: 150
+    slide-render-width: 1920     # PPTX 슬라이드 → 가로 1920px
     max-image-pixels: 40000000   # 가로*세로 상한 (약 4천만 화소)
   seed:
     # true면 문서가 하나도 없을 때 샘플 문서/핀을 만든다 (local 프로필에서 켬)
