@@ -32,14 +32,20 @@
 - **T1-05~T1-10 ✅** FE MVP: 문서 목록/업로드(Ctrl+V, 순서 조정, 진행률), 캐러셀 뷰어, 핀 추가 모드(P)·드래그 생성, 핀 목록/수정/삭제, ID·링크·주석 복사, `/view/SPEC-n` 딥링크 하이라이트
 - JUDGMENTS에 T1-14/T1-03/T1-04/FE 판단 추가 (J-14, J-03, J-04, J-05~J-10)
 
+- 결정 확정: D-06 → C-23(주석 포맷 잠정안 그대로) · D-08 → C-24(당분간 Windows PC 로컬, 배포 구성은 에이전트 판단). 사용자: DB 생성·배포·테스트는 마지막에, 테스트 신경 쓰지 말고 진행
+- **T1-07 P1 ✅** 선택한 핀 이동/리사이즈 → PATCH position
+- **T1-11 ✅** embed 모드 (`/embed/view/SPEC-n`, 읽기 전용, postMessage, 다크 테마, CSP frame-ancestors, `dev/embed-test.html`)
+- **T1-12 🟡** PPTX 업로드(Apache POI). Figma는 D-12로 보류
+- **T1-13 🟡** 단일 jar 배포 구성(`-PwithClient`, SPA fallback, `prod` 프로필) + `web/scripts/build.ps1`·`run.ps1`·`run.sh`, `web/.env.example`. build.ps1로 jar 생성까지 확인
+- JUDGMENTS에 J-07-03~04, J-11, J-12, J-13 추가
+
 **다음 할 일**
-- (사용자) MariaDB DB 생성 → `local` 프로필로 BE 기동 → FE에서 가입·업로드·핀·딥링크 전체 흐름 확인 (`web/README.md` 순서)
-- (사용자) D-06 주석 템플릿 포맷 결정 → `entities/spec/links.ts` 반영 (현재 잠정 `// @spec: <url> (<name>)`)
-- (사용자) JUDGMENTS 검토 — 특히 J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석)
-- 이후: T1-07 P1(박스 이동/리사이즈), T1-13 배포(D-08), T1-11 embed, T1-12 PPT/Figma
+- (사용자, 마지막에) MariaDB DB 생성 → `web/.env` 작성 → `scripts/build.ps1` → `scripts/run.ps1` → 전체 흐름 확인 (`web/README.md` "배포 실행")
+- (사용자) JUDGMENTS 검토 — 특히 J-03-01(서명 URL), J-05-01(토큰 localStorage), J-14-03("조용히 회원가입" 해석), J-13-01(단일 jar)
+- Step 1 남은 것: Figma(D-12), 팀 검증(T1-13). 이후 Step 2(VS Code 익스텐션) 세부 기획 합의 필요
 
 **블로커**
-- T1-09 주석 포맷: D-06 · T1-13 배포: D-08 · 실제 동작 확인: DB 미생성
+- Figma: D-12 · 실제 동작 확인·팀 검증: DB 미생성(사용자 일정)
 
 ---
 

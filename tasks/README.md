@@ -12,7 +12,7 @@
 
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
-| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 MVP 기능 구현 완료 — 사용자 동작 확인 · D-06 · 배포(T1-13) 남음 | [step1/](step1/00-overview.md) |
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 구현 완료 (Figma import 제외) — 사용자 DB 생성·배포·팀 검증 남음 | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
 | 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
@@ -27,13 +27,13 @@
 | [T1-04](step1/T1-04-pin-api.md) | 핀(Spec) CRUD + ID 발급 API | P0 | ✅ (CORS는 Step 2) |
 | [T1-05](step1/T1-05-document-list-ui.md) | 문서 목록 / 업로드 UI | P0 | ✅ |
 | [T1-06](step1/T1-06-carousel-viewer.md) | 캐러셀 뷰어 | P0 | ✅ |
-| [T1-07](step1/T1-07-box-drag-pin.md) | 영역 드래그 & 핀 생성 | P0 | ✅ (박스 이동/리사이즈 P1 남음) |
+| [T1-07](step1/T1-07-box-drag-pin.md) | 영역 드래그 & 핀 생성 | P0 | ✅ |
 | [T1-08](step1/T1-08-pin-list-edit.md) | 핀 목록 / 수정 / 삭제 UI | P1 | ✅ |
-| [T1-09](step1/T1-09-copy-id-template.md) | ID 복사 / 주석 템플릿 복사 | P0 | 🟡 주석 포맷 D-06 대기 |
+| [T1-09](step1/T1-09-copy-id-template.md) | ID 복사 / 주석 템플릿 복사 | P0 | ✅ |
 | [T1-10](step1/T1-10-deeplink-highlight.md) | 딥링크 & 하이라이트 뷰 | P0 | ✅ |
-| [T1-11](step1/T1-11-embed-mode.md) | Embed(iframe) 모드 — Step 2 대비 | P2 | ⚪ |
-| [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | ⚪ |
-| [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | ⚪ |
+| [T1-11](step1/T1-11-embed-mode.md) | Embed(iframe) 모드 — Step 2 대비 | P2 | ✅ |
+| [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | 🟡 PPTX ✅ / Figma 보류(D-12) |
+| [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
 | [T1-14](step1/T1-14-jwt-auth.md) | 인증 (JWT access token) | P0 | ✅ |
 
 상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
