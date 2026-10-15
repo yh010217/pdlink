@@ -1,0 +1,33 @@
+import { api } from './api';
+
+// function fake() {}
+export const MAX = 3;
+const label = `class Fake { ${MAX} }`;
+
+export function applyCoupon(order: Order): Order {
+  function inner() {}
+  return order;
+}
+
+export const useCoupon = async (id: string) => {
+  return api.get(id);
+};
+
+export default class OrderService {
+  private limit = compute(3);
+  constructor(private readonly repo: Repo) {}
+  static create(): OrderService { return new OrderService(repo); }
+  async apply(order: Order) {
+    if (order) { this.apply(order); }
+    return order;
+  }
+  handle = () => {};
+  get size() { return 1; }
+  set size(v: number) {}
+}
+
+export interface Coupon { id: string }
+export type Id = string;
+function overload(a: string): void;
+function overload(a: number): void;
+function overload(a: unknown) {}

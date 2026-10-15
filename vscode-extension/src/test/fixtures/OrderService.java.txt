@@ -1,0 +1,42 @@
+package com.shop.order;
+
+import java.util.List;
+
+/** 주문 서비스 { */
+public class OrderService {
+    private static final String MSG = "void fake() {";
+    private final int limit = compute(3);
+
+    public OrderService(int limit) {
+        this.limit = limit;
+    }
+
+    @Transactional(readOnly = true)
+    public Order applyCoupon(Order order, final Coupon coupon) {
+        if (order == null) { return null; }
+        return order;
+    }
+
+    public Order applyCoupon(Order order, @NonNull List<Coupon> coupons) throws IOException {
+        return order;
+    }
+
+    private static <T> Map<String, List<T>> group(java.util.List<T> items, int... sizes) {
+        return null;
+    }
+
+    interface Policy {
+        boolean allows(Order order);
+    }
+
+    enum Kind {
+        A(1) { int size() { return 1; } },
+        B(2);
+        Kind(int v) {}
+    }
+
+    void run() {
+        Runnable r = new Runnable() { public void run() {} };
+        class Local {}
+    }
+}

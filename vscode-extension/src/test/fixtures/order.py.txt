@@ -1,0 +1,38 @@
+import os
+from typing import TYPE_CHECKING
+
+# def fake(): pass
+DOC = """
+def fake2():
+"""
+MAX_COUPON_COUNT: int = 3
+a, b = 1, 2
+
+def apply_coupon(order):
+    def inner():
+        pass
+    total = 0
+    return order
+
+if TYPE_CHECKING:
+    Alias = dict
+
+async def fetch(id):
+    return id
+
+class OrderService:
+    limit = 3
+
+    def __init__(self):
+        self.count = 0
+
+    @staticmethod
+    def create():
+        return OrderService()
+
+    class Policy:
+        def allows(self, order):
+            return True
+
+def apply_coupon(order, coupon):
+    return order
