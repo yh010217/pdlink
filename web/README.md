@@ -18,7 +18,7 @@ Step 2~4(IDE 플러그인, GitLab 스캐너)가 모두 이 서버의 API를 사�
 3. [ID 복사] / [주석 템플릿 복사]
 4. `/view/SPEC-n` → 해당 페이지 이동 + 박스 하이라이트
 
-## 로컬 실행
+## 개발 실행 (FE·BE 따로)
 
 ```powershell
 # 0. MariaDB에 DB·계정 생성 (server/README.md "DB 준비")
@@ -39,3 +39,25 @@ npm run dev
 4. 복사한 링크(`/view/SPEC-n`)로 접속 → 해당 페이지 + 박스 하이라이트
 
 DB 없이(`nodb`, 기본 프로필) 띄우면 기동은 되지만 로그인 등 DB를 쓰는 기능은 실패한다. 환경변수는 각 폴더 README 참고.
+
+## 배포 실행 (Windows PC, 단일 jar — T1-13)
+
+화면과 API를 8085 포트 하나로 띄운다. 팀원은 `http://<이 PC IP>:8085` 로 접속.
+
+```powershell
+cd web
+# 1회: 설정 파일 만들기 → 값 채우기 (DB, 시크릿 2개, 접속 주소, 파일 저장 위치)
+copy .env.example .env
+notepad .env
+
+# 빌드 (FE 빌드 → BE jar에 포함): server/build/libs/devpbara-server.jar
+powershell -ExecutionPolicy Bypass -File scripts/build.ps1
+
+# 실행 (prod 프로필, .env 자동 적용)
+powershell -ExecutionPolicy Bypass -File scripts/run.ps1
+```
+
+- 첫 실행 시 Flyway가 테이블을 만든다. 첫 가입자가 관리자
+- 팀원 접속: Windows 방화벽에서 8085 인바운드 허용, `.env`의 `PUBLIC_BASE_URL`을 `http://<PC IP>:8085`로
+- 업로드 파일은 `STORAGE_ROOT`(기본 예시 `C:/devpbara/storage`) — 백업 대상
+- Linux로 옮길 때: 같은 jar + `web/.env` + `sh scripts/run.sh`
