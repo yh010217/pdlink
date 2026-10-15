@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { fetchSpec, type SpecDetail } from '@/entities/spec';
 import { ApiError, errorMessage } from '@/shared/api';
 
@@ -10,9 +10,11 @@ type State =
  * 딥링크 `/view/SPEC-n` (T1-10). 핀을 조회해 `/docs/DOC-n?page=p&highlight=SPEC-n`으로 이동한다.
  * 로그인 필요(C-22) — 비로그인 시 RequireAuth가 로그인 후 이 주소로 다시 보낸다.
  */
-export function SpecRedirectPage() {
+export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
   const { specId = '' } = useParams();
+  const [searchParams] = useSearchParams();
   const [state, setState] = useState<State>({ kind: 'loading' });
+  const theme = searchParams.get('theme');
 
   useEffect(() => {
     let cancelled = false;
@@ -48,7 +50,14 @@ export function SpecRedirectPage() {
   const { spec } = state;
   if (!spec.deleted) {
     const { docId, pageNumber } = spec.document;
-    return <Navigate to={`/docs/${docId}?page=${pageNumber}&highlight=${spec.specId}`} replace />;
+    const base = embed ? '/embed/docs' : '/docs';
+    const themeParam = embed && theme ? `&theme=${encodeURIComponent(theme)}` : '';
+    return (
+      <Navigate
+        to={`${base}/${docId}?page=${pageNumber}&highlight=${spec.specId}${themeParam}`}
+        replace
+      />
+    );
   }
 
   // 삭제된 스펙: 정보는 보여준다 (C-11)

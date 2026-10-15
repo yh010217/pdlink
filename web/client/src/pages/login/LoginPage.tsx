@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useIsLoggedIn } from '@/entities/user';
 import { LoginForm, SignUpForm } from '@/features/auth';
+import { postToParent } from '@/shared/lib';
 import { toast } from '@/shared/ui';
 
 /** 로그인 / 회원가입 (T1-14). 로그인 후 ?redirect= 경로로 돌아간다 (딥링크 유지, C-22). */
@@ -13,6 +14,11 @@ export function LoginPage() {
   const [lastLoginId, setLastLoginId] = useState('');
 
   const redirect = safeRedirect(searchParams.get('redirect'));
+
+  // iframe(embed)에서 로그인이 필요하면 부모(IDE 익스텐션)에게 알린다 → 부모가 setToken으로 토큰을 줄 수 있음
+  useEffect(() => {
+    if (!isLoggedIn) postToParent({ type: 'loginRequired' });
+  }, [isLoggedIn]);
 
   if (isLoggedIn) {
     return <Navigate to={redirect} replace />;

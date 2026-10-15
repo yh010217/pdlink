@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  Embed(iframe) 모드 수동 확인용 (T1-11). 개발 서버에서만 열린다 (빌드에 포함되지 않음).
+  http://localhost:5173/dev/embed-test.html
+  - iframe 안에서 로그인하거나, 아래 토큰 칸에 accessToken을 넣고 [토큰 전달]
+  - SPEC ID 입력 후 [goto] → 해당 페이지로 이동 + 하이라이트
+-->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DEV-P-BARA embed 테스트</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; }
+      .bar { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+      iframe { width: 100%; height: 640px; border: 1px solid #ccc; }
+      pre { background: #f4f4f5; padding: 8px; height: 120px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <input id="spec" placeholder="SPEC-1" value="SPEC-1" />
+      <button id="goto">goto</button>
+      <select id="theme"><option>light</option><option>dark</option></select>
+      <button id="setTheme">setTheme</button>
+      <input id="token" placeholder="accessToken (선택)" size="40" />
+      <button id="setToken">토큰 전달</button>
+    </div>
+    <iframe id="viewer" src="/embed/view/SPEC-1"></iframe>
+    <pre id="log"></pre>
+    <script>
+      const frame = document.getElementById('viewer');
+      const log = (text) => (document.getElementById('log').textContent = text + '\n' + document.getElementById('log').textContent);
+      const send = (message) => frame.contentWindow.postMessage({ source: 'devpbara-host', ...message }, '*');
+      window.addEventListener('message', (e) => {
+        if (e.data && e.data.source === 'devpbara') log('← ' + JSON.stringify(e.data));
+      });
+      document.getElementById('goto').onclick = () => send({ type: 'goto', specId: document.getElementById('spec').value });
+      document.getElementById('setTheme').onclick = () => send({ type: 'setTheme', theme: document.getElementById('theme').value });
+      document.getElementById('setToken').onclick = () =>
+        send({ type: 'setToken', accessToken: document.getElementById('token').value, expiresIn: 43200 });
+    </script>
+  </body>
+</html>
