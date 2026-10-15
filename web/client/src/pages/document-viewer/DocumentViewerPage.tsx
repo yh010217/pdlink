@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { fetchDocument, type DocumentDetail } from '@/entities/document';
-import { fetchSpecs, type Spec, type SpecDetail, type SpecPosition } from '@/entities/spec';
+import {
+  fetchSpecs,
+  updateSpec,
+  type Spec,
+  type SpecDetail,
+  type SpecPosition,
+} from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
 import { CreateSpecDialog } from '@/features/create-spec';
 import { EditSpecDialog } from '@/features/edit-spec';
@@ -131,6 +137,17 @@ export function DocumentViewerPage() {
     [specs, pageNumber],
   );
 
+  /** 박스 이동/리사이즈 저장 (T1-07 P1). 화면은 먼저 바꾸고, 실패하면 다시 불러온다. */
+  const handleMoveSpec = (specId: string, position: SpecPosition) => {
+    setSpecs((prev) => prev.map((s) => (s.specId === specId ? { ...s, position } : s)));
+    updateSpec(specId, { position })
+      .then(() => toast(`${specId} 위치를 저장했습니다.`))
+      .catch((err) => {
+        toast(errorMessage(err), 'error');
+        void loadSpecs();
+      });
+  };
+
   // ---- 렌더 ----
   if (loadError) {
     return (
@@ -180,6 +197,7 @@ export function DocumentViewerPage() {
           }}
           drawMode={drawMode && !dialogOpen}
           onDrawn={setDraft}
+          onMoveSpec={handleMoveSpec}
           keyboardEnabled={!dialogOpen}
           onImageError={handleImageError}
         />

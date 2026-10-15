@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { DocumentDetail } from '@/entities/document';
 import type { Spec, SpecPosition } from '@/entities/spec';
 import { BoxDrawLayer } from '@/features/create-spec';
+import { SpecBoxEditor } from '@/features/edit-spec';
 import { isTypingTarget } from '@/shared/lib';
 
 interface PageViewerProps {
@@ -15,12 +16,17 @@ interface PageViewerProps {
   /** 반짝임 대상 (딥링크 highlight, T1-10). 값이 바뀌면 애니메이션 재시작 */
   highlight: { specId: string; nonce: number } | null;
   onSelectSpec: (specId: string) => void;
-  drawMode: boolean;
-  onDrawn: (position: SpecPosition) => void;
+  /** 핀 추가 모드 (없으면 읽기 전용) */
+  drawMode?: boolean;
+  onDrawn?: (position: SpecPosition) => void;
+  /** 선택된 핀 이동/리사이즈 저장 (없으면 이동 불가 — embed 등 읽기 전용) */
+  onMoveSpec?: (specId: string, position: SpecPosition) => void;
   /** 키보드 ←/→ 페이지 이동 (다이얼로그 열려 있을 땐 끈다) */
   keyboardEnabled: boolean;
   /** 서명된 이미지 URL 만료 등으로 이미지 로딩 실패 시 */
   onImageError: () => void;
+  /** 하단 썸네일 스트립 표시 (기본 true) */
+  showThumbnails?: boolean;
 }
 
 /**
@@ -36,14 +42,16 @@ export function PageViewer({
   hoveredSpecId,
   highlight,
   onSelectSpec,
-  drawMode,
+  drawMode = false,
   onDrawn,
+  onMoveSpec,
   keyboardEnabled,
   onImageError,
+  showThumbnails = true,
 }: PageViewerProps) {
   const total = document.totalPages;
   const page = document.pages[pageNumber - 1];
-  const highlightRef = useRef<HTMLButtonElement>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const activeThumbRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -67,12 +75,12 @@ export function PageViewer({
 
   // 하이라이트 대상 박스가 화면 밖이면 보이게
   useEffect(() => {
-    highlightRef.current?.scrollIntoView({
+    canvasRef.current?.querySelector('.pin--highlight')?.scrollIntoView({
       block: 'nearest',
       inline: 'nearest',
       behavior: 'smooth',
     });
-  }, [highlight, pageNumber]);
+  }, [highlight, pageNumber, specs]);
 
   useEffect(() => {
     activeThumbRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -107,7 +115,7 @@ export function PageViewer({
       </div>
 
       <div className="viewer-stage">
-        <div className={`viewer-canvas${drawMode ? ' viewer-canvas--draw' : ''}`}>
+        <div ref={canvasRef} className={`viewer-canvas${drawMode ? ' viewer-canvas--draw' : ''}`}>
           <img
             key={page.imageUrl}
             src={page.imageUrl}
@@ -116,9 +124,22 @@ export function PageViewer({
             draggable={false}
             onError={onImageError}
           />
-          <BoxDrawLayer active={drawMode} onDrawn={onDrawn} />
+          {onDrawn && <BoxDrawLayer active={drawMode} onDrawn={onDrawn} />}
           {specs.map((spec) => {
             const isHighlight = highlight?.specId === spec.specId;
+            const pinKey = isHighlight ? `${spec.specId}-${highlight.nonce}` : spec.specId;
+            if (onMoveSpec && !drawMode && spec.specId === selectedSpecId) {
+              return (
+                <SpecBoxEditor
+                  key={pinKey}
+                  specId={spec.specId}
+                  name={spec.name}
+                  position={spec.position}
+                  className={isHighlight ? 'pin--highlight' : ''}
+                  onCommit={(position) => onMoveSpec(spec.specId, position)}
+                />
+              );
+            }
             const classNames = [
               'pin',
               spec.specId === selectedSpecId && 'pin--selected',
@@ -132,8 +153,7 @@ export function PageViewer({
             return (
               <button
                 type="button"
-                key={isHighlight ? `${spec.specId}-${highlight.nonce}` : spec.specId}
-                ref={isHighlight ? highlightRef : undefined}
+                key={pinKey}
                 className={classNames}
                 style={{
                   left: `${x1 * 100}%`,
@@ -151,21 +171,23 @@ export function PageViewer({
         </div>
       </div>
 
-      <div className="viewer-thumbs">
-        {document.pages.map((p) => (
-          <button
-            type="button"
-            key={p.pageNumber}
-            ref={p.pageNumber === pageNumber ? activeThumbRef : undefined}
-            className={`viewer-thumb${p.pageNumber === pageNumber ? ' viewer-thumb--active' : ''}`}
-            onClick={() => onPageChange(p.pageNumber)}
-            title={`${p.pageNumber}페이지`}
-          >
-            <img src={p.imageUrl} alt="" loading="lazy" draggable={false} />
-            <span>{p.pageNumber}</span>
-          </button>
-        ))}
-      </div>
+      {showThumbnails && (
+        <div className="viewer-thumbs">
+          {document.pages.map((p) => (
+            <button
+              type="button"
+              key={p.pageNumber}
+              ref={p.pageNumber === pageNumber ? activeThumbRef : undefined}
+              className={`viewer-thumb${p.pageNumber === pageNumber ? ' viewer-thumb--active' : ''}`}
+              onClick={() => onPageChange(p.pageNumber)}
+              title={`${p.pageNumber}페이지`}
+            >
+              <img src={p.imageUrl} alt="" loading="lazy" draggable={false} />
+              <span>{p.pageNumber}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
