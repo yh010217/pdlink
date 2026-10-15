@@ -12,7 +12,7 @@
 
 | Step | 내용 | 상태 | 문서 |
 |---|---|---|---|
-| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 계획 완료 / 스택 확정 (React · Spring · MariaDB) | [step1/](step1/00-overview.md) |
+| 1 | 코어 서버 + 기획자용 웹 뷰어 (문서 업로드, 캐러셀, 영역 핀, ID 발급, 딥링크) | 🟡 진행 중 (T1-01 셋업 완료) | [step1/](step1/00-overview.md) |
 | 2 | VS Code Extension (`@spec-id` 주석 → CodeLens/호버/사이드패널) | ⚪ 대기 (세부 기획 없음) | [step2-vscode-extension.md](step2-vscode-extension.md) |
 | 3 | GitLab Webhook 역방향 추적 (기획서 핀 → 연결된 코드 위치) | ⚪ 대기 (세부 기획 없음) | [step3-gitlab-webhook.md](step3-gitlab-webhook.md) |
 | 4 | IntelliJ (JetBrains) Plugin — Step 2 기능 이식, Step 3 이후 | ⚪ 대기 (세부 기획 없음) | [step4-intellij-plugin.md](step4-intellij-plugin.md) |
@@ -21,7 +21,7 @@
 
 | ID | 작업 | 우선순위 | 상태 |
 |---|---|---|---|
-| [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ⚪ |
+| [T1-01](step1/T1-01-project-setup.md) | 프로젝트 셋업 | P0 | ✅ |
 | [T1-02](step1/T1-02-data-model.md) | 데이터 모델 & 저장소 | P0 | ⚪ |
 | [T1-03](step1/T1-03-document-upload-api.md) | 문서 업로드 & 페이지 이미지화 API | P0 | ⚪ |
 | [T1-04](step1/T1-04-pin-api.md) | 핀(Spec) CRUD + ID 발급 API | P0 | ⚪ |

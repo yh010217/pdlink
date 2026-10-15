@@ -16,11 +16,17 @@
 
 - C-18: 서비스명 뎁피바라 / DEV-P-BARA (저장소명 `pdlink` 유지) · D-11 → C-19: 패키지 `com.devpbara`
 
+- 진행 권한 위임 받음 (저장소 폴더 밖 작업 시에만 멈춤) → CLAUDE.md 반영
+- **T1-01 ✅**: `web/server` (Boot 4.1.1, `/api/health`, `LocalFileStorage`, DB 없이 기동하는 `nodb` 프로필) · `web/client` (Vite+React19+TS, FSD 골격, 라우팅, 헤더에 서버 상태 표시)
+- 루트 `.gitignore`에 `.cache/` (에이전트용 Gradle/npm 캐시를 저장소 안에 둠)
+- 사용자 요청: 테스트가 오래 걸리면 생략, **빌드 성공만 확인**하고 진행. API 호출 확인은 사용자가 직접
+
 **다음 할 일**
-- T1-01 착수
+- T1-02 데이터 모델 — MariaDB DB 생성 후 `nodb` → 실제 DB 프로필 전환 필요 (DB 접속 정보 사용자 확인)
+- T1-14 착수 전 D-09, T1-03 착수 전 D-05 결정
 
 **블로커**
-- T1-01: 없음 · T1-03: D-05 · T1-14: D-09
+- T1-02: MariaDB DB 미생성 (마이그레이션 작성은 가능, 적용 확인은 DB 필요) · T1-03: D-05 · T1-14: D-09
 
 ---
 

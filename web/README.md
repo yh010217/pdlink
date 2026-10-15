@@ -5,7 +5,12 @@ Step 2~4(IDE 플러그인, GitLab 스캐너)가 모두 이 서버의 API를 사�
 
 - 계획: [`tasks/step1/00-overview.md`](../tasks/step1/00-overview.md)
 - Task: [`tasks/README.md`](../tasks/README.md) 의 T1-xx
-- 기술 스택: 미정 (`tasks/DECISIONS.md` D-01)
+- 기술 스택 (C-07, C-14, C-15)
+
+| 폴더 | 영역 | 스택 |
+|---|---|---|
+| [`server/`](server/) | BE | Spring Boot 4.1 · Java 21 · Gradle · MariaDB · Flyway |
+| [`client/`](client/) | FE | Vite · React 19 · TypeScript · React Router (FSD) |
 
 ## 핵심 기능 (MVP)
 1. 다중 이미지 / PDF / 클립보드 붙여넣기 → 캐러셀 뷰어
@@ -13,5 +18,17 @@ Step 2~4(IDE 플러그인, GitLab 스캐너)가 모두 이 서버의 API를 사�
 3. [ID 복사] / [주석 템플릿 복사]
 4. `/view/SPEC-n` → 해당 페이지 이동 + 박스 하이라이트
 
-## 실행 방법
-(스택 확정 후 작성)
+## 로컬 실행
+
+```powershell
+# 터미널 1 — BE (http://localhost:8080)
+cd web/server
+./gradlew.bat bootRun
+
+# 터미널 2 — FE (http://localhost:5173, /api는 BE로 프록시)
+cd web/client
+npm install
+npm run dev
+```
+
+FE 헤더에 "서버 연결됨"이 보이면 연동 OK. 현재 DB 없이 동작(`nodb` 프로필). 환경변수는 각 폴더 README 참고.
