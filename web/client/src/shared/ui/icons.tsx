@@ -49,6 +49,37 @@ export function IconGitBranch(props: IconProps) {
   );
 }
 
+/* 패널 접기/펼치기 (lucide `panel-left-close` 등 모양). 왼쪽 패널은 Left, 오른쪽 패널은 Right */
+export function IconPanelLeftClose(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m16 15-3-3 3-3" />
+    </Svg>
+  );
+}
+
+export function IconPanelLeftOpen(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m14 9 3 3-3 3" />
+    </Svg>
+  );
+}
+
+export function IconPanelRightClose(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M15 3v18" />
+      <path d="m8 9 3 3-3 3" />
+    </Svg>
+  );
+}
+
 /** 여러 페이지 (lucide `files` 모양) — 문서 뷰어 목차 */
 export function IconFiles(props: IconProps) {
   return (

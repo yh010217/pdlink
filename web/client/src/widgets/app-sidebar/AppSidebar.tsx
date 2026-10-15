@@ -2,11 +2,11 @@ import type { ComponentType } from 'react';
 import { Link, useLocation } from 'react-router';
 import { logout, type User } from '@/entities/user';
 import {
-  IconChevronLeft,
-  IconChevronRight,
   IconDocument,
   IconGitBranch,
   IconLogout,
+  IconPanelLeftClose,
+  IconPanelLeftOpen,
 } from '@/shared/ui';
 
 interface AppSidebarProps {
@@ -50,28 +50,30 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
 
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
+      {/* 펼침: 로고 + 접기 버튼 한 줄 / 접힘: 로고 없이 펼치기 버튼만 */}
       <div className="sidebar-brand">
-        <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈">
-          <span className="sidebar-mark" aria-hidden="true">
-            뎁
-          </span>
-          <span className="sidebar-brand-text">
-            <strong>뎁피바라</strong>
-            <small>DEV-P-BARA</small>
-          </span>
-        </Link>
+        {!collapsed && (
+          <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈">
+            <span className="sidebar-mark" aria-hidden="true">
+              뎁
+            </span>
+            <span className="sidebar-brand-text">
+              <strong>뎁피바라</strong>
+              <small>DEV-P-BARA</small>
+            </span>
+          </Link>
+        )}
+        <button
+          type="button"
+          className="icon-btn icon-btn--lg sidebar-toggle"
+          onClick={onToggle}
+          aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
+          aria-expanded={!collapsed}
+          title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
+        >
+          {collapsed ? <IconPanelLeftOpen size={20} /> : <IconPanelLeftClose size={20} />}
+        </button>
       </div>
-
-      <button
-        type="button"
-        className="sidebar-toggle"
-        onClick={onToggle}
-        aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
-        aria-expanded={!collapsed}
-        title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
-      >
-        {collapsed ? <IconChevronRight size={16} /> : <IconChevronLeft size={16} />}
-      </button>
 
       <nav className="sidebar-nav" aria-label="주 메뉴">
         {items.map(({ to, label, icon: Icon, match }) => {

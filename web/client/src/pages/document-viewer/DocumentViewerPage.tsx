@@ -14,7 +14,7 @@ import { EditSpecDialog } from '@/features/edit-spec';
 import { AddPagesButton } from '@/features/upload-document';
 import { ApiError, errorMessage } from '@/shared/api';
 import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
-import { IconFiles, Modal, toast } from '@/shared/ui';
+import { IconFiles, IconPanelRightClose, IconPin, Modal, toast } from '@/shared/ui';
 import { PageToc } from '@/widgets/page-toc';
 import { PageViewer } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
@@ -210,17 +210,32 @@ export function DocumentViewerPage() {
         </div>
 
         <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
-          {/* 목차를 접으면 세로 띠 대신 페이지 영역 왼쪽 위에 떠 있는 아이콘 버튼만 (핀 목록 버튼과 대칭) */}
+          {/*
+            접힌 패널은 세로 띠 없이 페이지 영역 위 떠 있는 버튼 하나로 (목차 = 왼쪽 위 files, 핀 목록 = 오른쪽 위 pin).
+            펼친 패널의 접기 버튼은 각 패널 머리글 안에 있다.
+          */}
           {!tocOpen && (
             <button
               type="button"
-              className="icon-btn viewer-float-btn viewer-toc-open"
+              className="icon-btn icon-btn--lg viewer-float-btn viewer-toc-open"
               onClick={() => setTocOpen(true)}
               title={`목차 펼치기 (${pageNumber} / ${document.totalPages})`}
               aria-label="목차 펼치기"
               aria-expanded={false}
             >
-              <IconFiles size={16} />
+              <IconFiles size={20} />
+            </button>
+          )}
+          {!panelOpen && (
+            <button
+              type="button"
+              className="icon-btn icon-btn--lg viewer-float-btn viewer-panel-open"
+              onClick={() => setPanelOpen(true)}
+              title={`핀 목록 펼치기 (전체 ${specs.length})`}
+              aria-label="핀 목록 펼치기"
+              aria-expanded={false}
+            >
+              <IconPin size={20} />
             </button>
           )}
           <PageViewer
@@ -240,28 +255,35 @@ export function DocumentViewerPage() {
             onImageError={handleImageError}
           />
           <div className="viewer-side">
-            <button
-              type="button"
-              className="icon-btn viewer-float-btn viewer-side-toggle"
-              onClick={() => {
-                setPanelOpen((v) => !v);
-                setHoveredSpecId(null);
-              }}
-              title={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
-              aria-label={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
-              aria-expanded={panelOpen}
-            >
-              {panelOpen ? '»' : '«'}
-            </button>
             {panelOpen && (
-              <SpecSidePanel
-                specs={specs}
-                currentPage={pageNumber}
-                selectedSpecId={selectedSpecId}
-                onSelect={handleSelectSpec}
-                onHover={setHoveredSpecId}
-                onEdit={setEditing}
-              />
+              <>
+                <div className="pane-head">
+                  <strong className="pane-title">
+                    <IconPin size={16} />핀 목록
+                  </strong>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--lg"
+                    onClick={() => {
+                      setPanelOpen(false);
+                      setHoveredSpecId(null);
+                    }}
+                    title="핀 목록 접기"
+                    aria-label="핀 목록 접기"
+                    aria-expanded
+                  >
+                    <IconPanelRightClose size={20} />
+                  </button>
+                </div>
+                <SpecSidePanel
+                  specs={specs}
+                  currentPage={pageNumber}
+                  selectedSpecId={selectedSpecId}
+                  onSelect={handleSelectSpec}
+                  onHover={setHoveredSpecId}
+                  onEdit={setEditing}
+                />
+              </>
             )}
           </div>
         </div>
