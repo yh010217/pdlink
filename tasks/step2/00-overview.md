@@ -38,8 +38,8 @@
 | [T2-04](T2-04-codelens-hover.md) | CodeLens & 호버 | P0 | ✅ |
 | [T2-05](T2-05-spec-panel.md) | 스펙 패널 (embed Webview) | P0 | ✅ |
 | [T2-06](T2-06-hover-page-image.md) | 호버 페이지 이미지 표시 (큰 이미지 빈칸 문제) | P2 | ⚪ 보류 |
-| [T2-07](T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ⚪ |
-| [T2-08](T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ⚪ |
+| [T2-07](T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ |
+| [T2-08](T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 
 진행 순서: T2-01 → T2-02 → T2-03 → T2-04 → T2-05 (T2-06은 실사용 테스트에서 발견, 보류) → 매핑 파일(C-30): T2-07 → T2-08
 

@@ -148,7 +148,8 @@ export class MappingIndex implements vscode.Disposable {
       return;
     }
     try {
-      const text = new TextDecoder('utf-8').decode(await vscode.workspace.fs.readFile(uri));
+      const open = vscode.workspace.textDocuments.find((d) => d.uri.toString() === key);
+      const text = open ? open.getText() : new TextDecoder('utf-8').decode(await vscode.workspace.fs.readFile(uri));
       this.entries.set(key, { uri, folder, fileName, parsed: parseMappingFile(language, text), text });
     } catch {
       this.entries.delete(key);

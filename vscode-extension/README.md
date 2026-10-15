@@ -35,6 +35,30 @@
 | `devpbara.codeLens.enabled` | `true` | CodeLens 표시 |
 | `devpbara.hover.showImage` | `true` | 호버에 페이지 이미지 |
 
+## 코드 수정 없이 연결하기 (매핑 파일)
+
+1. 연결할 Java / JS / TS / Python 파일에서 우클릭 → **DEV-P-BARA: 이 위치를 SPEC에 연결**.
+2. 선언 목록에서 클래스·메서드·함수·필드(또는 파일 전체)를 고르고 SPEC ID를 입력합니다.
+3. 스펙 이름을 확인하고 메모(선택)를 입력하면 워크스페이스 루트의 `.devpbara/{언어}.json`에 저장됩니다.
+   같은 언어 파일이 여러 개면 저장할 파일을 고릅니다 (`java.payment.json` 등).
+4. 선언 위 CodeLens를 클릭하면 연결 목록이 나옵니다. **패널에서 보기 / 연결 삭제**를 고를 수 있습니다.
+5. 탐색기의 **DEV-P-BARA 연결** 트리에서 SPEC별 연결을 봅니다. 위치 클릭 → 코드로 이동, 휴지통 → 연결 삭제.
+
+```json
+{
+  "version": 1,
+  "links": [
+    { "spec": "SPEC-104", "file": "src/order.py", "symbol": "OrderService.create" }
+  ]
+}
+```
+
+- 언어 선택: `.devpbara/java.json`, `js.json`, `ts.json`, `python.json` 중 필요한 파일만 둡니다.
+- 매핑 파일은 Git에 커밋해 공유합니다. 기존 `@spec` 주석과 병행됩니다.
+- 파일·심볼 이름 변경으로 연결이 끊어지면 트리에 경고가 나오고, Problems 패널에서 매핑 파일의 문제를 확인할 수 있습니다. 깨진 연결 클릭 → 매핑 파일.
+- 편집 중인 코드와 매핑 파일도 반영하며, 파일 이동·시그니처 변경의 자동 수정은 하지 않습니다.
+- Java 메서드는 오버로드가 없으면 `OrderService#cancel`처럼 괄호 없이 저장합니다. 전체 규칙: `tasks/spec-link-file-format.md`.
+
 ## 개발
 
 ```powershell

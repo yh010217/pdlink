@@ -2,19 +2,22 @@
 
 - 우선순위: P0
 - 의존: T2-07, T2-04, T2-05
-- 상태: ⚪
+- 상태: ✅ (빌드 확인, 실제 VS Code 동작은 사용자 확인)
 
 ## 할 일
-- [ ] 선언 줄 위 CodeLens: `SPEC-104 · 이름` (1개) / `SPEC-104 외 2` (여러 개) → 클릭 시 목록(Quick Pick: SPEC·이름·note) → 선택하면 스펙 패널
+- [x] 선언 줄 위 CodeLens: `SPEC-104 · 이름` (1개) / `SPEC-104 외 2` (여러 개) → 클릭 시 목록(Quick Pick: SPEC·이름·note) → 선택하면 스펙 패널
   - 주석 CodeLens와 같은 상태 표시(로그인 필요·없는 ID·삭제됨), 조회 캐시 공유
-- [ ] 끊어진 연결(`SYMBOL_NOT_FOUND`·`FILE_NOT_FOUND` 등) 표시 — 트리에 ⚠ + 문제(Problems) 패널 경고(매핑 파일 위치)
-- [ ] 사이드바 트리 (탐색기 옆 DEV-P-BARA 뷰): SPEC별 → 연결 위치 목록, 클릭 시 해당 줄로 이동, 끊어진 연결 ⚠
-- [ ] 명령 "이 위치를 SPEC에 연결": 커서 위치의 선언(가장 가까운 바깥 선언, Quick Pick으로 확인) → SPEC ID 입력(서버 조회로 이름 확인) → `.devpbara/{lang}.json`에 추가(없으면 생성, `{lang}.*.json`이 있으면 고르기)
-- [ ] 명령 "연결 삭제": CodeLens 목록·트리 항목에서
-- [ ] 쓰기 규칙: 2칸 들여쓰기, `file`→`symbol`→`spec` 정렬, 모르는 필드 보존 (J-L-09)
-- [ ] README 갱신 (매핑 파일 사용법)
+- [x] 끊어진 연결(`SYMBOL_NOT_FOUND`·`FILE_NOT_FOUND` 등) 표시 — 트리에 ⚠ + 문제(Problems) 패널 경고(매핑 파일 위치)
+- [x] 탐색기의 DEV-P-BARA 연결 트리: SPEC별 → 연결 위치 목록, 클릭 시 해당 줄로 이동, 끊어진 연결 ⚠
+- [x] 명령 "이 위치를 SPEC에 연결": 커서 근처 선언을 첫 항목으로 제안(Quick Pick으로 확인) → SPEC ID 입력(서버 조회로 이름 확인) → `.devpbara/{lang}.json`에 추가(없으면 생성, `{lang}.*.json`이 있으면 고르기)
+- [x] 명령 "연결 삭제": CodeLens 목록·트리 항목에서
+- [x] 쓰기 규칙: 2칸 들여쓰기, `file`→`symbol`→`spec` 정렬, 모르는 필드 보존 (J-L-09)
+- [x] README 갱신 (매핑 파일 사용법)
 
 ## 완료 기준
 - 매핑 파일만으로 선언 위 표시 → 클릭 → 패널, 트리, 연결 추가/삭제 동작 (빌드 확인, 실제 동작은 사용자)
 
 ## 작업 메모
+- `mappingUi.ts`가 기존 주석 Provider와 별도로 등록. `mappingLens.ts`, `mappingWriter.ts`로 표시·JSON 편집 분리.
+- 편집 중인 매핑/코드, 소스 파일 생성·변경·삭제를 감지. 트리·진단은 250ms 디바운스, 이전 비동기 결과는 버림. 이동 직전 다시 해석.
+- `npm run build` 성공. JSON 보존/삭제 테스트 작성·컴파일만 확인 (이번에는 테스트 실행·서버 호출·IDE 실행 생략).

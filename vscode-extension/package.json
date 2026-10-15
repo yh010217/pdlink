@@ -22,7 +22,24 @@
     "onStartupFinished"
   ],
   "contributes": {
+    "views": {
+      "explorer": [{ "id": "devpbara.mappings", "name": "DEV-P-BARA 연결" }]
+    },
+    "viewsWelcome": [{
+      "view": "devpbara.mappings",
+      "contents": "코드와 기획서를 연결하세요.\n[이 위치를 SPEC에 연결](command:devpbara.addMapping)\n`.devpbara/java.json`, `js.json`, `ts.json`, `python.json`을 읽습니다."
+    }],
+    "menus": {
+      "editor/context": [{ "command": "devpbara.addMapping", "when": "resourceScheme == file", "group": "devpbara" }],
+      "view/title": [
+        { "command": "devpbara.addMapping", "when": "view == devpbara.mappings", "group": "navigation" },
+        { "command": "devpbara.refresh", "when": "view == devpbara.mappings", "group": "navigation" }
+      ],
+      "view/item/context": [{ "command": "devpbara.removeMapping", "when": "view == devpbara.mappings && viewItem == devpbaraMapping", "group": "inline" }]
+    },
     "commands": [
+      { "command": "devpbara.addMapping", "title": "이 위치를 SPEC에 연결", "category": "DEV-P-BARA", "icon": "$(add)" },
+      { "command": "devpbara.removeMapping", "title": "연결 삭제", "category": "DEV-P-BARA", "icon": "$(trash)" },
       {
         "command": "devpbara.login",
         "title": "로그인",
@@ -35,6 +52,7 @@
       },
       {
         "command": "devpbara.refresh",
+        "icon": "$(refresh)",
         "title": "스펙 정보 새로고침",
         "category": "DEV-P-BARA"
       },

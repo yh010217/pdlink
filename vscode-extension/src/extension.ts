@@ -7,6 +7,7 @@ import { SpecHoverProvider } from './hover';
 import { PageImageCache } from './imageCache';
 import { SpecCache } from './specCache';
 import { SpecPanel } from './specPanel';
+import { MappingUi } from './mapping/mappingUi';
 
 /** DEV-P-BARA VS Code 확장 진입점 (Step 2). */
 export function activate(context: vscode.ExtensionContext) {
@@ -16,12 +17,14 @@ export function activate(context: vscode.ExtensionContext) {
   const images = new PageImageCache(context.globalStorageUri);
   const codeLens = new SpecCodeLensProvider(cache);
   const panel = new SpecPanel(auth);
+  const mappings = new MappingUi(cache, api, panel);
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
 
   const refreshAll = () => {
     cache.clear();
     images.clear();
     codeLens.refresh();
+    mappings.refresh();
     void updateStatus(status, auth);
   };
 
@@ -31,6 +34,7 @@ export function activate(context: vscode.ExtensionContext) {
     auth,
     codeLens,
     panel,
+    mappings,
     status,
     vscode.languages.registerCodeLensProvider(selector, codeLens),
     vscode.languages.registerHoverProvider(selector, new SpecHoverProvider(cache, images)),
@@ -58,6 +62,7 @@ export function activate(context: vscode.ExtensionContext) {
         refreshAll();
       } else if (affectsDisplay(e)) {
         codeLens.refresh();
+        mappings.refresh();
       }
     }),
   );

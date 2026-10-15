@@ -103,6 +103,10 @@ function validate(item: unknown): string | undefined {
   const entry = item as Record<string, unknown>;
   if (typeof entry.spec !== 'string' || !SPEC_ID.test(entry.spec)) return '"spec"은 SPEC-숫자 형식이어야 합니다';
   if (typeof entry.file !== 'string' || entry.file.trim() === '') return '"file"이 없습니다';
+  const path = entry.file.trim().replace(/\\/g, '/');
+  if (path.startsWith('/') || /^[A-Za-z]:/.test(path) || path.split('/').includes('..')) {
+    return '"file"은 저장소 안의 상대 경로여야 합니다';
+  }
   if (entry.symbol !== undefined && typeof entry.symbol !== 'string') return '"symbol"은 문자열이어야 합니다';
   if (entry.note !== undefined && typeof entry.note !== 'string') return '"note"는 문자열이어야 합니다';
   return undefined;
