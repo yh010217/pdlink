@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { addPages, type DocumentDetail } from '@/entities/document';
+import { errorMessage } from '@/shared/api';
+import { usePasteFiles } from '@/shared/lib';
+import { toast } from '@/shared/ui';
+
+interface AddPagesButtonProps {
+  docId: string;
+  onAdded: (document: DocumentDetail) => void;
+  /** 뷰어에서 Ctrl+V 붙여넣기로도 추가 (다이얼로그가 열려 있을 땐 끈다) */
+  pasteEnabled?: boolean;
+}
+
+/** 문서 맨 뒤에 페이지 추가 (C-10: 추가만 가능). 버튼 또는 Ctrl+V. */
+export function AddPagesButton({ docId, onAdded, pasteEnabled = true }: AddPagesButtonProps) {
+  const [progress, setProgress] = useState<number | null>(null);
+
+  const upload = async (files: File[]) => {
+    const accepted = files.filter(
+      (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
+    );
+    if (accepted.length === 0 || progress !== null) return;
+    if (!window.confirm(`${accepted.length}개 파일을 문서 맨 뒤에 페이지로 추가할까요?`)) return;
+    setProgress(0);
+    try {
+      const updated = await addPages(docId, accepted, setProgress);
+      toast('페이지를 추가했습니다.');
+      onAdded(updated);
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  usePasteFiles(upload, pasteEnabled);
+
+  return (
+    <label
+      className={`btn${progress !== null ? ' btn--disabled' : ''}`}
+      title="이미지/PDF 선택 또는 Ctrl+V"
+    >
+      {progress === null ? '+ 페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
+        multiple
+        hidden
+        disabled={progress !== null}
+        onChange={(e) => {
+          void upload(Array.from(e.target.files ?? []));
+          e.target.value = '';
+        }}
+      />
+    </label>
+  );
+}

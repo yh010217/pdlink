@@ -1,9 +1,68 @@
-// T1-14: 로그인 (JWT access token)
+import { useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { useIsLoggedIn } from '@/entities/user';
+import { LoginForm, SignUpForm } from '@/features/auth';
+import { toast } from '@/shared/ui';
+
+/** 로그인 / 회원가입 (T1-14). 로그인 후 ?redirect= 경로로 돌아간다 (딥링크 유지, C-22). */
 export function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isLoggedIn = useIsLoggedIn();
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [lastLoginId, setLastLoginId] = useState('');
+
+  const redirect = safeRedirect(searchParams.get('redirect'));
+
+  if (isLoggedIn) {
+    return <Navigate to={redirect} replace />;
+  }
+
   return (
-    <section>
-      <h1>로그인</h1>
-      <p>로그인 화면은 T1-14에서 구현합니다.</p>
+    <section className="auth-page">
+      <h1 className="auth-brand">
+        뎁피바라 <small>DEV-P-BARA</small>
+      </h1>
+      <div className="auth-card">
+        <div className="segmented segmented--full">
+          <button
+            type="button"
+            className={mode === 'login' ? 'active' : ''}
+            onClick={() => setMode('login')}
+          >
+            로그인
+          </button>
+          <button
+            type="button"
+            className={mode === 'signup' ? 'active' : ''}
+            onClick={() => setMode('signup')}
+          >
+            회원가입
+          </button>
+        </div>
+        {mode === 'login' ? (
+          <LoginForm
+            key={lastLoginId}
+            initialLoginId={lastLoginId}
+            onSuccess={() => navigate(redirect, { replace: true })}
+          />
+        ) : (
+          <SignUpForm
+            onSuccess={(loginId) => {
+              toast('가입했습니다. 로그인하세요.');
+              setLastLoginId(loginId);
+              setMode('login');
+            }}
+          />
+        )}
+      </div>
     </section>
   );
+}
+
+/** 외부 URL로 튕기지 않게 앱 내부 경로만 허용 */
+function safeRedirect(value: string | null): string {
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/login'))
+    return '/';
+  return value;
 }

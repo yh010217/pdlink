@@ -1,19 +1,255 @@
-import { useParams, useSearchParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { fetchDocument, type DocumentDetail } from '@/entities/document';
+import { fetchSpecs, type Spec, type SpecDetail, type SpecPosition } from '@/entities/spec';
+import { CopySpecButtons } from '@/features/copy-spec';
+import { CreateSpecDialog } from '@/features/create-spec';
+import { EditSpecDialog } from '@/features/edit-spec';
+import { AddPagesButton } from '@/features/upload-document';
+import { ApiError, errorMessage } from '@/shared/api';
+import { isTypingTarget } from '@/shared/lib';
+import { Modal, toast } from '@/shared/ui';
+import { PageViewer } from '@/widgets/page-viewer';
+import { SpecSidePanel } from '@/widgets/spec-side-panel';
 
-// T1-06: 캐러셀 뷰어 + 핀 오버레이. URL: /docs/:docId?page=N&highlight=SPEC-x
+/**
+ * 문서 뷰어 (T1-06 ~ T1-10).
+ * URL: `/docs/:docId?page=N&highlight=SPEC-x` — page는 히스토리에 남겨 뒤로가기로 이전 페이지로 돌아간다.
+ */
 export function DocumentViewerPage() {
-  const { docId } = useParams();
-  const [searchParams] = useSearchParams();
-  const page = Number(searchParams.get('page') ?? '1');
-  const highlight = searchParams.get('highlight');
+  const { docId = '' } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [document, setDocument] = useState<DocumentDetail | null>(null);
+  const [specs, setSpecs] = useState<Spec[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
+  const [hoveredSpecId, setHoveredSpecId] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<{ specId: string; nonce: number } | null>(null);
+  const [drawMode, setDrawMode] = useState(false);
+  const [draft, setDraft] = useState<SpecPosition | null>(null);
+  const [issued, setIssued] = useState<SpecDetail | null>(null);
+  const [editing, setEditing] = useState<Spec | null>(null);
+
+  const total = document?.totalPages ?? 0;
+  const requestedPage = Number(searchParams.get('page') ?? '1');
+  const pageNumber =
+    total === 0 ? 1 : clamp(Number.isFinite(requestedPage) ? requestedPage : 1, 1, total);
+  const highlightParam = searchParams.get('highlight');
+  const dialogOpen = draft !== null || issued !== null || editing !== null;
+
+  // ---- 데이터 로딩 ----
+  const loadDocument = useCallback(() => {
+    return fetchDocument(docId)
+      .then((doc) => {
+        setDocument(doc);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        const notFound = err instanceof ApiError && (err.status === 404 || err.status === 400);
+        setLoadError(notFound ? `${docId} 문서가 없거나 삭제됐습니다.` : errorMessage(err));
+      });
+  }, [docId]);
+
+  // ---- 딥링크 highlight (T1-10): 핀 목록을 받은 뒤 URL의 highlight 대상을 선택·반짝임 ----
+  const highlightParamRef = useRef(highlightParam);
+  useEffect(() => {
+    highlightParamRef.current = highlightParam;
+  });
+  const handledHighlight = useRef<string | null>(null);
+
+  const applyHighlight = useCallback((list: Spec[]) => {
+    const specId = highlightParamRef.current;
+    if (!specId || handledHighlight.current === specId) return;
+    handledHighlight.current = specId;
+    const target = list.find((s) => s.specId === specId);
+    if (!target) {
+      toast(`${specId}는 이 문서에 없거나 삭제된 스펙입니다.`, 'error');
+      return;
+    }
+    setSelectedSpecId(target.specId);
+    setHighlight({ specId: target.specId, nonce: Date.now() });
+  }, []);
+
+  const loadSpecs = useCallback(() => {
+    return fetchSpecs(docId)
+      .then((list) => {
+        setSpecs(list);
+        applyHighlight(list);
+      })
+      .catch(() => setSpecs([]));
+  }, [docId, applyHighlight]);
+
+  useEffect(() => {
+    void loadDocument();
+    void loadSpecs();
+  }, [loadDocument, loadSpecs]);
+
+  // 서명된 이미지 URL이 만료되면 문서를 다시 받아 새 URL로 교체 (연속 실패 방지: 30초에 한 번)
+  const lastReload = useRef(0);
+  const handleImageError = useCallback(() => {
+    if (Date.now() - lastReload.current < 30_000) return;
+    lastReload.current = Date.now();
+    void loadDocument();
+  }, [loadDocument]);
+
+  // ---- 페이지 이동 ----
+  const goToPage = useCallback(
+    (n: number, highlightSpecId?: string) => {
+      const next = new URLSearchParams();
+      next.set('page', String(n));
+      if (highlightSpecId) next.set('highlight', highlightSpecId);
+      setSearchParams(next);
+    },
+    [setSearchParams],
+  );
+
+  const handleSelectSpec = (spec: Spec) => {
+    setSelectedSpecId(spec.specId);
+    setHighlight({ specId: spec.specId, nonce: Date.now() });
+    if (spec.pageNumber !== pageNumber) {
+      handledHighlight.current = spec.specId;
+      goToPage(spec.pageNumber, spec.specId);
+    }
+  };
+
+  // ---- 핀 추가 모드: P 키 토글 ----
+  useEffect(() => {
+    if (dialogOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'p' || e.key === 'P') setDrawMode((v) => !v);
+      if (e.key === 'Escape') setDrawMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dialogOpen]);
+
+  const pageSpecs = useMemo(
+    () => specs.filter((s) => s.pageNumber === pageNumber),
+    [specs, pageNumber],
+  );
+
+  // ---- 렌더 ----
+  if (loadError) {
+    return (
+      <section className="notice">
+        <h1>문서를 열 수 없습니다</h1>
+        <p>{loadError}</p>
+        <Link to="/">문서 목록으로</Link>
+      </section>
+    );
+  }
+  if (!document) {
+    return <p className="muted">불러오는 중…</p>;
+  }
 
   return (
-    <section>
-      <h1>{docId}</h1>
-      <p>
-        페이지 {page}
-        {highlight && ` · 하이라이트 ${highlight}`}
-      </p>
+    <section className="viewer-page">
+      <div className="viewer-header">
+        <Link to="/" className="muted">
+          ← 문서
+        </Link>
+        <h1 className="viewer-title" title={document.title}>
+          {document.title} <small className="muted">{document.docId}</small>
+        </h1>
+        <button
+          type="button"
+          className={`btn${drawMode ? ' btn--primary' : ''}`}
+          onClick={() => setDrawMode((v) => !v)}
+          title="핀 추가 모드 (P)"
+        >
+          {drawMode ? '핀 추가 중 · 영역을 드래그 (Esc 종료)' : '+ 핀 추가 (P)'}
+        </button>
+        <AddPagesButton docId={docId} onAdded={setDocument} pasteEnabled={!dialogOpen} />
+      </div>
+
+      <div className="viewer-body">
+        <PageViewer
+          document={document}
+          pageNumber={pageNumber}
+          onPageChange={(n) => goToPage(n)}
+          specs={pageSpecs}
+          selectedSpecId={selectedSpecId}
+          hoveredSpecId={hoveredSpecId}
+          highlight={highlight}
+          onSelectSpec={(id) => {
+            const spec = specs.find((s) => s.specId === id);
+            if (spec) handleSelectSpec(spec);
+          }}
+          drawMode={drawMode && !dialogOpen}
+          onDrawn={setDraft}
+          keyboardEnabled={!dialogOpen}
+          onImageError={handleImageError}
+        />
+        <SpecSidePanel
+          specs={specs}
+          currentPage={pageNumber}
+          selectedSpecId={selectedSpecId}
+          onSelect={handleSelectSpec}
+          onHover={setHoveredSpecId}
+          onEdit={setEditing}
+        />
+      </div>
+
+      {draft && (
+        <CreateSpecDialog
+          docId={docId}
+          pageNumber={pageNumber}
+          position={draft}
+          onCancel={() => setDraft(null)}
+          onCreated={(created) => {
+            setDraft(null);
+            setIssued(created);
+            setSelectedSpecId(created.specId);
+            void loadSpecs();
+          }}
+        />
+      )}
+
+      {issued && (
+        <Modal title={`${issued.specId} 발급됨`} onClose={() => setIssued(null)}>
+          <p>
+            <strong>{issued.name}</strong>
+          </p>
+          <p className="muted">코드 주석에 붙여 넣어 기획서와 연결하세요.</p>
+          <div className="form-actions">
+            <CopySpecButtons specId={issued.specId} name={issued.name} />
+            <span className="spacer" />
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => setIssued(null)}
+              autoFocus
+            >
+              닫기
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {editing && (
+        <EditSpecDialog
+          spec={editing}
+          onCancel={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            toast('저장했습니다.');
+            void loadSpecs();
+          }}
+          onDeleted={(specId) => {
+            setEditing(null);
+            if (selectedSpecId === specId) setSelectedSpecId(null);
+            toast(`${specId}를 삭제했습니다.`);
+            void loadSpecs();
+          }}
+        />
+      )}
     </section>
   );
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.trunc(value)));
 }

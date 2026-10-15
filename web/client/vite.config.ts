@@ -13,7 +13,7 @@ export default defineConfig({
     port: 5173,
     // 개발 중에는 BE(web/server)로 프록시 → CORS 설정 없이 같은 origin처럼 호출
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': 'http://localhost:8085',
     },
   },
 });

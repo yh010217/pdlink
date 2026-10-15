@@ -1,22 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet } from 'react-router';
-import { fetchHealth } from '@/shared/api';
+import { fetchMe, logout, type User } from '@/entities/user';
 
-type ServerStatus = 'checking' | 'up' | 'down';
-
-const STATUS_LABEL: Record<ServerStatus, string> = {
-  checking: '서버 확인 중',
-  up: '서버 연결됨',
-  down: '서버 연결 안 됨',
-};
-
+/** 로그인 후 화면 공통 레이아웃: 상단 바(서비스명, 사용자, 로그아웃). */
 export function RootLayout() {
-  const [status, setStatus] = useState<ServerStatus>('checking');
+  const [me, setMe] = useState<User | null>(null);
 
   useEffect(() => {
-    fetchHealth()
-      .then((res) => setStatus(res.status === 'UP' ? 'up' : 'down'))
-      .catch(() => setStatus('down'));
+    fetchMe()
+      .then(setMe)
+      .catch(() => setMe(null));
   }, []);
 
   return (
@@ -25,7 +18,17 @@ export function RootLayout() {
         <Link to="/" className="layout-brand">
           뎁피바라 <small>DEV-P-BARA</small>
         </Link>
-        <span className={`server-status server-status--${status}`}>{STATUS_LABEL[status]}</span>
+        <span className="layout-user">
+          {me && (
+            <span title={me.loginId}>
+              {me.displayName}
+              {me.role === 'ADMIN' && <small className="badge">관리자</small>}
+            </span>
+          )}
+          <button type="button" className="btn btn--small" onClick={logout}>
+            로그아웃
+          </button>
+        </span>
       </header>
       <main className="layout-main">
         <Outlet />

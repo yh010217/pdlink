@@ -6,25 +6,35 @@ Vite + React 19 + TypeScript + React Router. 아키텍처는 **FSD 경량 적용
 
 ```powershell
 npm install
-npm run dev      # http://localhost:5173  (/api → http://localhost:8080 프록시)
+npm run dev      # http://localhost:5173  (/api → http://localhost:8085 프록시)
 npm run build    # 타입체크 + 빌드
 npm run lint
 npm run format   # prettier
 ```
 
-BE(`web/server`)를 같이 띄우면 상단 헤더에 "서버 연결됨"이 표시된다.
+BE(`web/server`)를 같이 띄운 뒤 `/login`에서 회원가입 → 로그인. **첫 가입자는 관리자**가 된다.
+모든 화면은 로그인 필요 (C-22).
 
 ## 구조 (FSD)
 
 ```
 src/
-├── app/       진입점(main.tsx), 라우터, 레이아웃, 전역 스타일
-├── pages/     라우트 단위 화면 — document-list, document-viewer, spec-redirect, login, not-found
-├── widgets/   (필요 시) 여러 feature를 조합한 큰 UI 블록 — 예: carousel-viewer, spec-side-panel
-├── features/  (필요 시) 사용자 행동 단위 — 예: upload-document, create-spec, copy-spec
-├── entities/  (필요 시) 도메인 데이터 — document, page, spec, user (타입·API·작은 UI)
-└── shared/    도메인 무관 공용 — api(client, health), ui, lib, config
+├── app/       진입점(main.tsx), 라우터, RequireAuth(로그인 가드), RootLayout, 전역 스타일(index.css)
+├── pages/     라우트 단위 화면
+│              login · document-list · document-viewer · spec-redirect(/view/:specId) · not-found
+├── widgets/   page-viewer(캐러셀 + 핀 오버레이 + 썸네일) · spec-side-panel(핀 목록)
+├── features/  auth(로그인·가입) · upload-document(새 문서·페이지 추가) · create-spec(박스 그리기·입력)
+│              edit-spec(수정·삭제) · copy-spec(ID/링크/주석 복사)
+├── entities/  user(API·로그인 상태) · document(API·타입) · spec(API·타입·링크/주석 문자열)
+└── shared/    api(fetch/업로드 래퍼, 토큰 보관) · lib(복사, 붙여넣기, 포맷) · ui(Modal, toast)
 ```
+
+자주 바꿀 곳
+- 주석 템플릿 포맷(D-06): `entities/spec/links.ts`
+- 색상·크기: `app/index.css` 상단 `:root` 변수
+- 이미지 표시 높이(fit): `.viewer-image`의 `max-height`
+
+단축키 (뷰어): `←/→` 페이지 이동 · `P` 핀 추가 모드 · `Esc` 모드 종료/창 닫기 · `Ctrl+V` 페이지 추가 · 입력창에서 `Ctrl+Enter` 저장
 
 규칙
 - import는 위 → 아래 레이어 방향으로만 (`app → pages → widgets → features → entities → shared`). 같은 레이어 slice끼리 import 금지
