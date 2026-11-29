@@ -44,7 +44,7 @@
 ### FE 참고
 - React Router 8: `createBrowserRouter`는 `react-router`, `RouterProvider`는 `react-router/dom`에서 import
 - TS 6: `baseUrl` 없이 `paths`만 사용 (`@/*` → `src/*`), Vite alias와 맞춤
-- 개발 시 `/api`는 Vite 프록시로 BE(8085, 사용자 요청으로 8080→8085) 연결 → CORS 불필요
+- 개발 서버는 IPv4 루프백(`127.0.0.1:5173`)에 바인딩하고 `/api`를 `http://127.0.0.1:8085`로 프록시한다. Windows에서 Vite가 IPv6 루프백에만 바인딩되어 IntelliJ JVM이 연결하지 못하는 문제를 피한다.
 
 ### 도구 캐시 (저장소 밖에 쓰지 않기 위해)
 - 에이전트는 `GRADLE_USER_HOME=<repo>/.cache/gradle`, `npm_config_cache=<repo>/.cache/npm`로 실행함. `.cache/`는 gitignore

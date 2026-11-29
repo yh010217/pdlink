@@ -6,7 +6,7 @@ Vite + React 19 + TypeScript + React Router. 아키텍처는 **FSD 경량 적용
 
 ```powershell
 npm install
-npm run dev      # http://localhost:5173  (/api → http://localhost:8085 프록시)
+npm run dev      # http://localhost:5173  (/api → http://127.0.0.1:8085 프록시)
 npm run build    # 타입체크 + 빌드
 npm run lint
 npm run format   # prettier
@@ -14,6 +14,7 @@ npm run format   # prettier
 
 BE(`web/server`)를 같이 띄운 뒤 `/login`에서 회원가입 → 로그인. **첫 가입자는 관리자**가 된다.
 모든 화면은 로그인 필요 (C-22).
+개발 서버는 IPv4 루프백(`127.0.0.1`)에서 수신한다. 같은 PC의 브라우저와 IntelliJ 플러그인에서 `http://localhost:5173`으로 접속한다.
 
 ## 구조 (FSD)
 
