@@ -72,6 +72,9 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 인증: `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/me`, `GET|POST /api/admin/users…` (T1-14)
 파일: `GET /api/files/{key}?exp&sig` (서명 검사, 로그인 불필요)
 
+후속 인증 계획: [T1-20 클라우독 SSO](T1-20-cloudoc-sso.md), [아키텍처·도입 계획](../sso-integration-plan.md).
+현재 API는 로컬 로그인 기반이며 SSO 시작·콜백·완료 경로는 아직 없다. 실제 규격과 운영 정책 확인 후 확장한다.
+
 
 | Method | Path | 설명 | Task |
 |---|---|---|---|

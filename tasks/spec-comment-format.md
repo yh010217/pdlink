@@ -40,3 +40,8 @@ C-23 확정. **모든 프로젝트의 파서는 아래 정규식과 예시표를
 
 ## 바꿀 때
 포맷·정규식을 바꾸면 Step 1(`web/client/src/entities/spec/links.ts`), Step 2 파서, Step 3 스캐너, Step 4 플러그인을 **함께** 바꾸고 이 문서를 먼저 갱신한다.
+
+## 후속 파일 인덱스
+
+[주석 파일 인덱스 계약](spec-comment-index-format.md)(C-39/40)은 위 정규식을 그대로 사용한다.
+IDE는 주석이 있는 파일 경로만 JSON에 기록하고, 서버는 소스에서 실제 SPEC ID·줄 번호를 계산한다. VS Code 구현은 완료했고, IntelliJ와 서버 구현은 대기 중이다.

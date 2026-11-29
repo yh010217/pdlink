@@ -8,6 +8,8 @@
 >
 > 이 폴더는 작업 기록용. Claude Code에서는 `/task-flow` 스킬로 진행/기록한다. 새 세션 시작 시 **README → PROGRESS.md → DECISIONS.md → 진행 중 task** 순서로 읽고 이어서 작업한다.
 
+구조 이해: [DB 관계·주요 시퀀스 다이어그램](diagrams/README.md) — 현재 구현과 후속 설계 구분.
+
 ## 전체 로드맵
 
 | Step | 내용 | 상태 | 문서 |
@@ -38,8 +40,9 @@
 | [T1-15](step1/T1-15-scroll-viewer-layout.md) | 뷰어 레이아웃 개편 (좌측 목차 + 세로 스크롤, C-35) | P1 | ✅ |
 | [T1-16](step1/T1-16-design-tokens.md) | 디자인 시스템 적용 (DESIGN.md 컬러·CSS 토큰, C-36) | P1 | ✅ |
 | [T1-17](step1/T1-17-sidebar-doc-list.md) | 앱 사이드바 + 문서 목록 개편 (전폭 코드 확인·공개 범위 아이콘·더보기 메뉴, C-37) | P1 | ✅ |
-| [T1-18](step1/T1-18-document-access.md) | 문서 접근 권한 | P2 | ⚪ 대기 (D-13) |
+| [T1-18](step1/T1-18-document-access.md) | 접근 권한 (사용자·그룹 / 자원 계층 / 허용·거부) | P2 | ⚪ 보류 — 최종 마무리 단계 (C-41, D-13) |
 | [T1-19](step1/T1-19-document-code-links-api.md) | 문서 단위 연결 코드 API | P2 | ⚪ 대기 |
+| [T1-20](step1/T1-20-cloudoc-sso.md) | 클라우독 SSO 연동 검토·도입 준비 | P2 | ⚪ 보류 — 계획 작성, 회사 규격·정책 확인 대기 (D-14/15) |
 
 ## Step 2 Task 목록
 
@@ -53,6 +56,7 @@
 | [T2-06](step2/T2-06-hover-page-image.md) | 호버 페이지 이미지 표시 (큰 이미지 빈칸 문제) | P2 | ⚪ 보류 |
 | [T2-07](step2/T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ |
 | [T2-08](step2/T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
+| [T2-09](step2/T2-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ✅ (실제 IDE 확인 남음) |
 
 ## Step 3 Task 목록
 
@@ -65,6 +69,7 @@
 | [T3-05](step3/T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
 | [T3-06](step3/T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) — worktree | P0 | ⚪ |
 | [T3-07](step3/T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) — worktree | P0 | ⚪ |
+| [T3-08](step3/T3-08-comment-index-recovery.md) | 주석 인덱스 스캔 & 정합성 복구 (BE) | P1 | ⚪ 대기 (T3-06 BE 통합 후) |
 
 ## Step 4 Task 목록
 
@@ -78,6 +83,7 @@
 | [T4-06](step4/T4-06-release-check.md) | 배포 전 확인 (2025.2 빌드 & 실제 IDE 동작) | P1 | ⚪ 보류 (사용자) |
 | [T4-07](step4/T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ (빌드 확인) |
 | [T4-08](step4/T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
+| [T4-09](step4/T4-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ⚪ 대기 |
 
 공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
 
@@ -93,12 +99,32 @@
 
 상태 표기: ⚪ 대기 · 🟡 진행 중 · ✅ 완료 · ⛔ 블록
 
+## 주석 파일 인덱스와 정합성 복구 (C-39/40) — 후속 구현
+
+공통 계약: [spec-comment-index-format.md](spec-comment-index-format.md).
+IDE는 `.devpbara/comment-index.json`에 파일 경로만 관리하고, 서버는 줄 번호·커밋 SHA를 DB에 저장한다.
+JSON 미등록 변경 파일도 분석하며 최초 발견·재시작 catch-up으로 누락을 보완한다.
+
+| 영역 | Task | 진행 조건 |
+|---|---|---|
+| VS Code | T2-09 | 구현·빌드 완료, 실제 IDE 확인 남음 |
+| IntelliJ | T4-09 | 공통 계약 기준으로 독립 진행 가능 |
+| 웹 BE | T3-08 | T3-06 BE 통합 후. T3-07 FE·IDE 인덱스 완료는 필수 의존이 아님 |
+
+기존 심볼 매핑의 형식과 다중 SPEC 연결은 유지한다. 서버는 GitLab JSON을 수정하거나 추가 커밋하지 않는다.
+
 ## 권장 진행 순서 (Step 1)
 
 ```
 T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 → T1-09 → T1-10 → T1-08 → T1-13
-                                                                            └ 이후: T1-11, T1-12, T1-15, T1-16, T1-17 (대기: T1-18, T1-19)
+                                                                            └ 이후: T1-11, T1-12, T1-15, T1-16, T1-17 (대기: T1-19)
 ```
+
+**최종 단계로 보류:** T1-18 접근 권한은 다른 기능 구현·기본 동작 확인 뒤 진행한다(C-41).
+사용자·그룹과 자원 계층별 허용/거부 방향은 [설계안](access-control-design.md)에 기록했으며, 일반적인 다음 작업 선정에서 제외한다.
+
+**회사 확인 후 재개:** T1-20 클라우독 SSO는 [확장·도입 계획](sso-integration-plan.md)만 작성했다(C-42).
+실제 연동 규격·계정 정책(D-14/15) 확인 후 구현 task를 영역별로 구체화하며, 현재 로컬 로그인은 유지한다.
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
 

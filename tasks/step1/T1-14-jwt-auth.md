@@ -27,3 +27,4 @@
 - 토큰 클레임: `sub`=회원 id, `loginId`, `role`. 컨트롤러에서 `@AuthenticationPrincipal Jwt` → `LoginUser.from(jwt)`
 - 승인 강제를 켜도 이미 발급된 토큰은 만료 전까지 유효 (12h)
 - 판단 근거: `tasks/JUDGMENTS.md` T1-14
+- 후속 SSO 검토는 [T1-20](T1-20-cloudoc-sso.md)과 [도입 계획](../sso-integration-plan.md) 참고. `TokenIssuer`와 내부 사용자 ID를 재사용하는 방향이며 아직 미구현이다.

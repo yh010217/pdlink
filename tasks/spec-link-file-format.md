@@ -15,6 +15,9 @@ C-30~C-33. **VS Code 확장(T2-07/08), 서버 스캐너(T3-06/07), IntelliJ 플�
 
 IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름은 기존 `GET /api/specs/{id}`).
 
+후속 [주석 파일 인덱스](spec-comment-index-format.md)의 `comment-index.json`은 이 심볼 매핑과 별개다.
+여기의 언어별 `links[]` 형식과 동일 심볼에 여러 SPEC을 연결하는 규칙은 유지한다.
+
 ## 파일 위치·이름 (= 언어 선택)
 
 - 저장소(워크스페이스) **루트의 `.devpbara/` 바로 아래** — 하위 폴더는 보지 않는다
@@ -65,6 +68,23 @@ IDE는 서버 변경 없이 로컬 파일만으로 동작한다 (스펙 이름�
 - 항목 하나가 잘못되면(필수 누락·형식 오류) 그 항목만 `INVALID`, JSON이 깨지면 파일 전체 오류
 - 인코딩 UTF-8
 - **도구가 파일을 쓸 때**: 2칸 들여쓰기, `links`를 `file` → `symbol` → `spec` 순 정렬, 끝 줄바꿈, 모르는 필드는 보존 (diff·머지 충돌 최소화)
+
+### 같은 메서드에 여러 SPEC 연결
+
+`links`에 같은 `file`·`symbol`과 서로 다른 `spec`을 등록한다. 우클릭 연결 추가를 같은 선언에서 다른 SPEC ID로 반복해도 된다.
+
+```json
+{
+  "version": 1,
+  "links": [
+    { "file": "src/OrderService.java", "symbol": "OrderService#checkout", "spec": "SPEC-104" },
+    { "file": "src/OrderService.java", "symbol": "OrderService#checkout", "spec": "SPEC-205" }
+  ]
+}
+```
+
+현재 두 IDE는 선언 위에 `SPEC-104 · 이름 외 1` 형태로 표시하고 클릭하면 연결 목록을 제공한다.
+**메서드명 호버에서 매핑된 SPEC 전체를 보여주는 기능은 아직 없다.** 현재 호버는 `@spec` 주석 위치를 대상으로 한다.
 
 ## 심볼 표기
 

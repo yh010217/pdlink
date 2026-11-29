@@ -13,7 +13,7 @@ GitLab 대상 브랜치에 Push되면 서버가 바뀐 파일을 GitLab에서 �
 ## 흐름
 
 ```
-GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ── 즉시 200
+GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ── 즉시 202
                                               │ (백그라운드 1개 스레드, 순서대로)
                                               ▼
                      등록된 프로젝트? (없으면 자동 등록) · 대상 브랜치?
@@ -53,8 +53,17 @@ GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ─�
 | [T3-05](T3-05-admin-guide.md) | 관리자 화면 & GitLab 설정 가이드 | P1 | ✅ |
 | [T3-06](T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) | P0 | ⚪ |
 | [T3-07](T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) | P0 | ⚪ |
+| [T3-08](T3-08-comment-index-recovery.md) | 주석 인덱스 스캔 & 정합성 복구 (BE) | P1 | ⚪ 대기 (T3-06 BE 통합 후) |
 
 > T3-06/07: 매핑 파일(C-30~C-32, [`../spec-link-file-format.md`](../spec-link-file-format.md))을 스캔해 역방향에 포함. **worktree `../pdlink-web-links`(브랜치 `feature/spec-link-web`)에서 별도 채팅으로 작업** (C-31, J-L-10)
+
+## 후속 주석 인덱스·복구 (C-39/40)
+
+위 흐름은 현재 main의 주석 스캔이다. [T3-08](T3-08-comment-index-recovery.md)에서
+[주석 파일 인덱스](../spec-comment-index-format.md)를 보조 정보로 읽고, 미등록 변경 파일 검사·초기 발견·재시작 catch-up을 추가한다.
+결과·추적 정보·성공 SHA를 일관되게 확정하며 GitLab JSON에 쓰거나 추가 커밋하지 않는다.
+T3-06 BE 통합 후 진행하되 T3-07 FE와 IDE 인덱스 기능은 필수 착수 조건이 아니다.
+현재 코드와 후속 설계는 [시퀀스 다이어그램](../diagrams/README.md)에서 구분해 볼 수 있다.
 
 ## 완료 기준 (DoD)
 - [ ] GitLab에 Webhook 등록 → develop에 `@spec` 주석 Push → 웹 뷰어 핀 선택 시 해당 파일·줄 링크 표시

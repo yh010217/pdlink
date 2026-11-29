@@ -16,6 +16,11 @@
 
 각 Step은 독립 프로젝트로 빌드/배포한다. 공통 계약은 `GET /api/specs/{specId}` 응답 JSON과 주석 포맷 (`tasks/step1/00-overview.md`, `tasks/DECISIONS.md`).
 
+## 구조와 주요 흐름
+
+[다이어그램 목차](tasks/diagrams/README.md)에서 DB 관계, 웹·IDE 시퀀스, GitLab 스캔과 주석 인덱스 복구 설계를 볼 수 있다.
+현재 구현과 후속 설계를 구분해 표시한다.
+
 ## 작업 방식
 
 `tasks/` 문서를 기준으로 진행한다. Claude Code에서는 `/task-flow` 스킬로 "다음 작업 이어서 하기 / 작업 마무리 기록"을 수행한다.
