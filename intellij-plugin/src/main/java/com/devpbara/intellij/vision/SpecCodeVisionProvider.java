@@ -5,6 +5,7 @@ import com.devpbara.intellij.DevpbaraIcons;
 import com.devpbara.intellij.api.SpecCache;
 import com.devpbara.intellij.api.SpecDetail;
 import com.devpbara.intellij.api.SpecLookup;
+import com.devpbara.intellij.auth.AuthStore;
 import com.devpbara.intellij.auth.LoginFlow;
 import com.devpbara.intellij.panel.SpecPanelService;
 import com.devpbara.intellij.parser.SpecCommentParser;
@@ -87,7 +88,15 @@ public final class SpecCodeVisionProvider implements DaemonBoundCodeVisionProvid
                 yield entry(text, tooltip, project -> SpecPanelService.getInstance(project).open(spec.specId));
             }
             case SpecLookup.Unauthorized ignored ->
-                    entry(specId + " — 로그인 필요", "DEV-P-BARA 로그인", LoginFlow::login);
+                    entry(specId + " — 로그인 필요", "DEV-P-BARA 로그인", project -> {
+                        // 하이라이팅이 꺼져 있으면 로그인 전의 항목이 남을 수 있다.
+                        if (AuthStore.getInstance().isLoggedInCached()) {
+                            SpecPanelService.getInstance(project).open(specId);
+                            Devpbara.refreshAll(false);
+                            return;
+                        }
+                        LoginFlow.login(project);
+                    });
             case SpecLookup.NotFound ignored -> entry(specId + " — 없는 스펙", null, project -> { });
             case SpecLookup.Failed failed ->
                     entry(specId + " — 조회 실패", failed.message() + " (클릭: 다시 시도)", project -> Devpbara.refreshAll(false));

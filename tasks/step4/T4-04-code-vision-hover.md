@@ -15,6 +15,7 @@
 
 ## 작업 메모
 - Code Vision: `DaemonBoundCodeVisionProvider`(데몬 백그라운드에서 계산) → 캐시만 보고(`peek`), 결과 도착 시 300ms 모아 `DaemonCodeAnalyzer.restart()`
+- `Highlight: None`에서 로그인 전 항목이 남을 수 있다. 클릭 시 메모리의 로그인 상태를 다시 확인하고, 로그인되어 있으면 기획서 패널을 열고 새로고침을 요청한다.
 - 문서: `platform.backend.documentation.targetProvider`(언어 무관, offset 기반) + `asyncDocumentation`(네트워크 대기)
 - 페이지 이미지는 문서 창이 원격 URL을 직접 읽게 두지 않고 플러그인이 받아 가로 420px로 축소해 `images()`로 전달
 - [패널에서 보기]는 `devpbara-open:SPEC-n` 링크 → `documentation.linkHandler`에서 Tool Window 열기
