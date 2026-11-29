@@ -40,6 +40,7 @@
     "commands": [
       { "command": "devpbara.addMapping", "title": "이 위치를 SPEC에 연결", "category": "DEV-P-BARA", "icon": "$(add)" },
       { "command": "devpbara.removeMapping", "title": "연결 삭제", "category": "DEV-P-BARA", "icon": "$(trash)" },
+      { "command": "devpbara.rebuildCommentIndex", "title": "주석 인덱스 다시 만들기", "category": "DEV-P-BARA" },
       {
         "command": "devpbara.login",
         "title": "로그인",

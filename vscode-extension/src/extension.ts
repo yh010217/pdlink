@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { DevpbaraApi, errorMessage } from './api';
 import { AuthStore } from './auth';
 import { SpecCodeLensProvider } from './codeLens';
+import { CommentIndex } from './commentIndex';
 import { affectsDisplay, affectsServerUrl, serverUrl } from './config';
 import { SpecHoverProvider } from './hover';
 import { PageImageCache } from './imageCache';
@@ -35,6 +36,7 @@ export function activate(context: vscode.ExtensionContext) {
     codeLens,
     panel,
     mappings,
+    new CommentIndex(),
     status,
     vscode.languages.registerCodeLensProvider(selector, codeLens),
     vscode.languages.registerHoverProvider(selector, new SpecHoverProvider(cache, images)),
