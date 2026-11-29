@@ -54,9 +54,13 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
       <div className="sidebar-brand">
         {!collapsed && (
           <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈">
-            <span className="sidebar-mark" aria-hidden="true">
-              뎁
-            </span>
+            <img
+              className="sidebar-mark"
+              src={`${import.meta.env.BASE_URL}devpbara-logo.svg`}
+              width={40}
+              height={40}
+              alt=""
+            />
             <span className="sidebar-brand-text">
               <strong>뎁피바라</strong>
               <small>DEV-P-BARA</small>

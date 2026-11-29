@@ -156,8 +156,6 @@
   --sidebar-item-hover-bg: var(--color-hover);
   --sidebar-item-active-bg: var(--color-selected-bg);
   --sidebar-item-active-text: var(--color-interactive);
-  --sidebar-mark-bg: var(--color-capy-brown); /* 로고 마크 — 브랜드 귀여움은 로고에 */
-  --sidebar-mark-text: var(--color-dark-brown);
 
   /* 툴팁 (접힌 사이드바 메뉴 이름 등) */
   --tooltip-bg: var(--color-inverse-bg);

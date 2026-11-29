@@ -27,7 +27,10 @@ export function LoginPage() {
   return (
     <section className="auth-page">
       <h1 className="auth-brand">
-        뎁피바라 <small>DEV-P-BARA</small>
+        <img src={`${import.meta.env.BASE_URL}devpbara-logo.svg`} width={48} height={48} alt="" />
+        <span>
+          뎁피바라 <small>DEV-P-BARA</small>
+        </span>
       </h1>
       <div className="auth-card">
         <div className="segmented segmented--full">

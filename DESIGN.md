@@ -209,7 +209,8 @@
 - 링크: 본문 링크는 `.link` (interactive + 호버 밑줄)
 - 핀(기획서 위 영역 박스): 기본 Capy Brown 테두리 + 14% 채움, 라벨 글자는 `#30383D`. 선택·호버·하이라이트는 interactive
 - 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 제목 옆 페이지 추가 · 오른쪽 핀 추가 + 핀 목록 토글. `← 문서` 링크는 앱 사이드바의 문서 메뉴로 대체
-- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`). 로고 마크만 Capy Brown
+- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`).
+- 웹 로고는 하늘색 원형 배경의 카피바라 SVG(`web/client/public/devpbara-logo.svg`). 사이드바, 로그인·회원가입 화면, 브라우저 탭에서 같은 파일을 사용한다.
 - 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 그림자 없음. DOC 배지 옆 공개 범위는 지구본 아이콘(설명은 툴팁·접근 가능한 이름), 수정일·이름 변경·삭제는 `⋯` 메뉴. 코드 확인은 카드 하단 안쪽 버튼(좌우·아래 16px 여백, `--radius-md`, 연한 Capy Brown 배경, `--doc-code-text` 글자만 16px·600으로 중앙 배치, 아이콘 없음)
 - 더보기 메뉴: `shared/ui/DropdownMenu` + `MenuInfo`(정보) / `MenuDivider`(구분선) / `MenuItem`(액션). 흰 바탕과 경계선, `--shadow-overlay`, `--z-menu`(20). 바깥 클릭·Esc·액션 선택 시 닫히고, 방향키·Home/End로 항목 이동. 메뉴가 잘리지 않도록 부모 카드에 `overflow: hidden`을 두지 않는다
 - 아이콘: `web/client/src/shared/ui/icons.tsx` 선 아이콘(24 그리드, 1.75 굵기, `currentColor`). 아이콘만 있는 버튼은 `aria-label`

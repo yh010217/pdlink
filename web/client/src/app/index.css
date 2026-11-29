@@ -431,13 +431,6 @@ label.btn:focus-within {
   padding: var(--page-padding-y) var(--page-padding-x);
 }
 
-.auth-brand small {
-  margin-left: 6px;
-  font-weight: var(--weight-regular);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-
 /* 사이드바 */
 .sidebar {
   position: sticky;
@@ -472,16 +465,6 @@ label.btn:focus-within {
 
 .sidebar-mark {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  background: var(--sidebar-mark-bg);
-  color: var(--sidebar-mark-text);
-  font-size: 18px;
-  font-weight: var(--weight-bold);
 }
 
 .sidebar-brand-text {
@@ -798,7 +781,21 @@ label.btn:focus-within {
 }
 
 .auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: var(--text-3xl);
+}
+
+.auth-brand img {
+  flex: 0 0 auto;
+}
+
+.auth-brand small {
+  margin-left: 6px;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .auth-card {

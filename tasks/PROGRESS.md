@@ -9,6 +9,7 @@
 **한 일**
 - **T4-03/04**: IntelliJ API 클라이언트에 HTTP/1.1을 지정했다. 로그인 전 Code Vision 항목이 남아도 로그인 후 클릭하면 기획서 패널이 열리도록 보완했다. IntelliJ IDEA 2025.3.3 기준 `buildPlugin` 통과.
 - **T1-01**: Vite 수신 주소와 `/api` 프록시 대상을 IPv4 루프백으로 지정했다. `npm run build` 통과.
+- **T1-17**: 사용자 제공 카피바라 SVG(C-43)를 사이드바·로그인/회원가입·브라우저 탭에 적용했다. `npm run build` 통과.
 
 **다음 할 일**
 - (사용자, T4-06) `http://localhost:5173` 로그인과 `Highlight: None`에서 남은 항목 클릭, JCEF 호스트 페이지 가로채기와 `setToken` 전달 후 별도 로그인 없이 기획서 패널이 열리는지 확인.
