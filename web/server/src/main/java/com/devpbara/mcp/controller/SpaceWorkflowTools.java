@@ -5,8 +5,10 @@ import com.devpbara.common.error.BusinessException;
 import com.devpbara.common.error.ErrorCode;
 import com.devpbara.gitlab.service.GitLabChanges;
 import com.devpbara.space.domain.Space;
+import com.devpbara.space.domain.SpaceBlock;
 import com.devpbara.space.dto.SpaceRequests;
 import com.devpbara.space.dto.SpaceResponses;
+import com.devpbara.space.mapper.SpaceMarkdown;
 import com.devpbara.space.service.SpaceService;
 import com.devpbara.spec.domain.SpecId;
 import io.modelcontextprotocol.common.McpTransportContext;
@@ -52,7 +54,7 @@ public class SpaceWorkflowTools {
         return new SpacePage(page.subList(0, PAGE_SIZE), start + PAGE_SIZE);
     }
 
-    @McpTool(name = "get_space", description = "Read a Space's saved Markdown, explicit SPEC roles, revision and shared URL.",
+    @McpTool(name = "get_space", description = "Read saved blocks with their IDs, exported Markdown, explicit SPEC roles, revision and shared URL.",
             annotations = @McpTool.McpAnnotations(readOnlyHint = true, openWorldHint = false))
     public SpaceResult getSpace(@McpToolParam(description = "Space ID, SPACE-<UUID>") String spaceId) {
         return result(spaces.find(spaceId));
@@ -66,25 +68,32 @@ public class SpaceWorkflowTools {
         return gitLabChanges.find(target);
     }
 
-    @McpTool(name = "create_space", description = "Save a new Space with its Markdown body and explicit SPEC roles.",
+    @McpTool(name = "create_space", description = "Save new Space blocks or import a Markdown body, with explicit SPEC roles.",
             annotations = @McpTool.McpAnnotations(destructiveHint = false, openWorldHint = false))
     public SpaceResult createSpace(
             McpTransportContext context,
-            @McpToolParam(description = "Title, Markdown body and roles [{specId, role: REFERENCE or IMPLEMENTATION}]. Use [[spec:SPEC-12|label]] for an inline reference.")
+            @McpToolParam(description = "Title, body (Markdown) or blocks, and roles [{specId, role: REFERENCE or IMPLEMENTATION}]. Use [[spec:SPEC-12|label]] for a link, ![[spec:SPEC-12]] on its own line for a card.")
             SpaceRequests.Input input) {
         validateWrite(context, input);
-        return result(spaces.create(input.title(), input.body(), input.specRoles()));
+        return result(spaces.create(input.forCreate(), input.specRoles()));
     }
 
     @McpTool(name = "update_space",
-            description = "Save the full edited title, Markdown body and role list using the revision previously read with get_space. A stale revision is rejected.",
+            description = "Save title, edited blocks and roles with the revision from get_space. Preserve existing block IDs to keep comments attached; give new blocks new IDs. Do not send an exported Markdown body.",
             annotations = @McpTool.McpAnnotations(destructiveHint = true, openWorldHint = false))
     public SpaceResult updateSpace(
             McpTransportContext context,
             @McpToolParam(description = "Space ID, SPACE-<UUID>") String spaceId,
-            @McpToolParam(description = "Full title, body, roles and expected revision") SpaceRequests.Input input) {
+            @McpToolParam(description = "Full title, blocks (with IDs), roles and expected revision") SpaceRequests.Input input) {
         validateWrite(context, input);
         return result(spaces.update(input.forUpdate(spaceId), input.specRoles()));
+    }
+
+    @McpTool(name = "parse_space_markdown", description = "Convert Markdown to new draft blocks with IDs. Use the result for new blocks only; preserve IDs of existing blocks when editing.",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, openWorldHint = false))
+    public List<SpaceBlock> parseSpaceMarkdown(@McpToolParam(description = "Markdown to convert") String markdown) {
+        if (markdown == null) throw BusinessException.invalidInput("Markdown이 필요합니다.");
+        return SpaceMarkdown.parse(markdown);
     }
 
     private Stream<SpaceSummary> spacesForSpec(SpecId specId) {

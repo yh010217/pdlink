@@ -26,6 +26,8 @@ public interface SpaceRepository {
 
     Optional<Space> find(String id);
 
+    Optional<Space> findForUpdate(String id);
+
     List<SpecRole> findRoles(String id);
 
     List<Backlink> findBySpec(SpecId specId);

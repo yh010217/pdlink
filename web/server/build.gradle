@@ -30,6 +30,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
     implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc:2.0.1'
+    implementation 'org.commonmark:commonmark:0.24.0'
 
     // 문서 업로드: PDF → 이미지 (C-20), WebP 크기 읽기용 ImageIO 플러그인
     implementation 'org.apache.pdfbox:pdfbox:3.0.7'

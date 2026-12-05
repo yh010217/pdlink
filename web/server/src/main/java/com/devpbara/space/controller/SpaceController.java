@@ -2,7 +2,10 @@ package com.devpbara.space.controller;
 
 import com.devpbara.common.security.LoginUser;
 import com.devpbara.space.dto.SpaceRequests.Input;
+import com.devpbara.space.dto.SpaceRequests.MarkdownInput;
 import com.devpbara.space.dto.SpaceResponses.Detail;
+import com.devpbara.space.domain.SpaceBlock;
+import com.devpbara.space.mapper.SpaceMarkdown;
 import com.devpbara.space.repository.SpaceRepository;
 import com.devpbara.space.service.SpaceService;
 import com.devpbara.spec.domain.SpecId;
@@ -55,7 +58,12 @@ public class SpaceController {
 
     @PostMapping("/api/spaces")
     public Detail create(@Valid @RequestBody Input input) {
-        return Detail.from(spaces.create(input.title(), input.body(), input.specRoles()));
+        return Detail.from(spaces.create(input.forCreate(), input.specRoles()));
+    }
+
+    @PostMapping("/api/spaces/parse-markdown")
+    public List<SpaceBlock> parseMarkdown(@Valid @RequestBody MarkdownInput input) {
+        return SpaceMarkdown.parse(input.markdown());
     }
 
     @PutMapping("/api/spaces/{id}")

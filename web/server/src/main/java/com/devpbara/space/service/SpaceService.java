@@ -52,8 +52,7 @@ public class SpaceService {
     }
 
     @Transactional
-    public Detail create(String title, String body, List<SpecRole> requestedRoles) {
-        Space space = Space.create(title, body);
+    public Detail create(Space space, List<SpecRole> requestedRoles) {
         List<SpecRole> roles = validateRoles(requestedRoles);
         spaces.insert(space, roles);
         return new Detail(space, roles);
@@ -61,14 +60,16 @@ public class SpaceService {
 
     @Transactional
     public Detail update(Space space, List<SpecRole> requestedRoles) {
-        List<SpecRole> roles = validateRoles(requestedRoles);
-        if (!spaces.update(space, roles)) {
-            if (spaces.find(space.id()).isEmpty()) {
-                throw notFound(space.id());
-            }
+        Space previous = spaces.findForUpdate(space.id()).orElseThrow(() -> notFound(space.id()));
+        if (previous.revision() != space.revision()) {
             throw new BusinessException(ErrorCode.CONFLICT, "다른 곳에서 Space를 수정했습니다. 새로 열어 변경 내용을 확인하세요.");
         }
-        return new Detail(new Space(space.id(), space.title(), space.body(), space.revision() + 1), roles);
+        previous.validateChangesTo(space);
+        List<SpecRole> roles = validateRoles(requestedRoles);
+        if (!spaces.update(space, roles)) {
+            throw new BusinessException(ErrorCode.CONFLICT, "다른 곳에서 Space를 수정했습니다. 새로 열어 변경 내용을 확인하세요.");
+        }
+        return new Detail(space.nextRevision(), roles);
     }
 
     private List<SpecRole> validateRoles(List<SpecRole> roles) {

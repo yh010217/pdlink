@@ -2,18 +2,23 @@ package com.devpbara.space.repository;
 
 import com.devpbara.space.domain.Space;
 import com.devpbara.space.domain.Space.SpecRole;
+import com.devpbara.space.domain.SpaceBlock;
 import com.devpbara.spec.domain.SpecId;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 @Repository
 @RequiredArgsConstructor
 public class SpaceRepositoryImpl implements SpaceRepository {
 
     private final JdbcClient jdbc;
+    private final JsonMapper json;
+    private static final TypeReference<List<SpaceBlock>> BLOCKS = new TypeReference<>() {};
 
     @Override
     public List<Summary> list() {
@@ -52,8 +57,20 @@ public class SpaceRepositoryImpl implements SpaceRepository {
 
     @Override
     public Optional<Space> find(String id) {
-        return jdbc.sql("SELECT id, title, body, revision FROM spaces WHERE id = :id")
-                .param("id", id).query(Space.class).optional();
+        return find(id, false);
+    }
+
+    @Override
+    public Optional<Space> findForUpdate(String id) {
+        return find(id, true);
+    }
+
+    private Optional<Space> find(String id, boolean lock) {
+        return jdbc.sql("SELECT id, title, blocks, revision FROM spaces WHERE id = :id" + (lock ? " FOR UPDATE" : ""))
+                .param("id", id)
+                .query((rs, row) -> new Space(rs.getString("id"), rs.getString("title"),
+                        json.readValue(rs.getString("blocks"), BLOCKS), rs.getInt("revision")))
+                .optional();
     }
 
     @Override
@@ -74,17 +91,19 @@ public class SpaceRepositoryImpl implements SpaceRepository {
 
     @Override
     public void insert(Space space, List<SpecRole> roles) {
-        jdbc.sql("INSERT INTO spaces (id, title, body, revision) VALUES (:id, :title, :body, :revision)")
-                .paramSource(space).update();
+        jdbc.sql("INSERT INTO spaces (id, title, blocks, revision) VALUES (:id, :title, :blocks, :revision)")
+                .param("id", space.id()).param("title", space.title())
+                .param("blocks", json.writeValueAsString(space.blocks())).param("revision", space.revision()).update();
         insertRoles(space.id(), roles);
     }
 
     @Override
     public boolean update(Space space, List<SpecRole> roles) {
         int updated = jdbc.sql("""
-                UPDATE spaces SET title = :title, body = :body, revision = revision + 1, updated_at = CURRENT_TIMESTAMP(6)
+                UPDATE spaces SET title = :title, blocks = :blocks, revision = revision + 1, updated_at = CURRENT_TIMESTAMP(6)
                 WHERE id = :id AND revision = :revision
-                """).paramSource(space).update();
+                """).param("id", space.id()).param("title", space.title())
+                .param("blocks", json.writeValueAsString(space.blocks())).param("revision", space.revision()).update();
         if (updated == 0) {
             return false;
         }
