@@ -8,7 +8,8 @@ type EmbedMessage =
   | { source: 'devpbara'; type: 'ready' }
   | { source: 'devpbara'; type: 'loginRequired' }
   | { source: 'devpbara'; type: 'specChanged'; specId: string | null }
-  | { source: 'devpbara'; type: 'browseLocalChanges'; specId: string | null };
+  | { source: 'devpbara'; type: 'spaceChanged'; spaceId: string }
+  | { source: 'devpbara'; type: 'browseLocalChanges'; target: string | null };
 
 /**
  * 스펙 패널 (T2-05). Webview 안 iframe으로 Step 1 embed 화면을 띄운다.
@@ -60,8 +61,11 @@ export class SpecPanel implements vscode.Disposable {
       case 'specChanged':
         if (this.panel && message.specId) this.panel.title = message.specId;
         break;
+      case 'spaceChanged':
+        if (this.panel) this.panel.title = message.spaceId;
+        break;
       case 'browseLocalChanges':
-        await vscode.commands.executeCommand('devpbara.browseChanges', message.specId);
+        await vscode.commands.executeCommand('devpbara.browseChanges', message.target);
         break;
     }
   }
@@ -112,17 +116,19 @@ function renderHtml(specId: string): string {
   const vscode = acquireVsCodeApi();
   const frame = document.getElementById('viewer');
   const origin = ${JSON.stringify(origin)};
-  let specId = ${JSON.stringify(specId)};
+  let target = ${JSON.stringify(specId)};
   document.getElementById('localChanges').addEventListener('click', () =>
-    vscode.postMessage({ source: 'devpbara', type: 'browseLocalChanges', specId }));
+    vscode.postMessage({ source: 'devpbara', type: 'browseLocalChanges', target }));
   window.addEventListener('message', (event) => {
     const data = event.data;
     if (!data) return;
-    if (event.source === frame.contentWindow && data.source === 'devpbara') {
-      if (data.type === 'specChanged') specId = data.specId;
+    if (event.source === frame.contentWindow) {
+      if (event.origin !== origin || data.source !== 'devpbara') return;
+      if (data.type === 'specChanged') target = data.specId;
+      if (data.type === 'spaceChanged') target = data.spaceId;
       vscode.postMessage(data);
     } else if (data.source === 'devpbara-ext') {
-      if (data.message.type === 'goto') specId = data.message.specId;
+      if (data.message.type === 'goto') target = data.message.specId;
       frame.contentWindow.postMessage(Object.assign({ source: 'devpbara-host' }, data.message), origin);
     }
   });
