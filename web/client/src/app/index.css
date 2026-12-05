@@ -1754,6 +1754,62 @@ label.btn:focus-within {
   overflow: auto;
 }
 
+.space-preview-hint {
+  font-size: var(--text-sm);
+}
+
+.space-reference-insert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.space-spec-preview {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.space-spec-preview p {
+  margin: 0;
+}
+
+.space-spec-preview-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.space-spec-preview-image {
+  position: relative;
+  max-width: 100%;
+  flex: none;
+  overflow: hidden;
+  align-self: center;
+}
+
+.space-spec-preview-image img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
 .space-editor,
 .space-list,
 .spec-related-work {

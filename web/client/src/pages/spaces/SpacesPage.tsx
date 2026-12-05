@@ -1,10 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { createSpace, fetchSpace, fetchSpaces, updateSpace, type Space, type SpaceInput, type SpaceSummary } from '@/entities/space';
+import { fetchSpec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
 import { postToParent } from '@/shared/lib';
 import { RelatedChanges } from '@/widgets/related-changes';
 import { SpaceMarkdown } from './SpaceMarkdown';
+import { SpaceSpecLink, SpaceSpecPreviews } from './SpaceSpecPreview';
 
 export function SpacesPage() {
   const [spaces, setSpaces] = useState<SpaceSummary[] | null>(null);
@@ -103,19 +105,24 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
             </div>}
           </div>
           {!embed && <small role="status">{copyStatus}</small>}
-          <article className="space-body"><SpaceMarkdown body={space.body} embedSpecUrl={embed ? embedSpecUrl : undefined} /></article>
-          {(['IMPLEMENTATION', 'REFERENCE'] as const).map(role => {
-            const specs = space.roles.filter(item => item.role === role);
-            if (!specs.length) return null;
-            return (
-              <div className="space-roles" key={role}>
-                <strong>{role === 'IMPLEMENTATION' ? '구현 대상' : '참고 규칙'}</strong>
-                {specs.map(({ specId }) => (
-                  <Link className="spec-chip" key={specId} to={embed ? embedSpecUrl(specId) : `/view/${specId}`}>{specId}</Link>
-                ))}
-              </div>
-            );
-          })}
+          <SpaceSpecPreviews>
+            <p className="space-preview-hint muted">SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 눌러 미리 볼 수 있습니다.</p>
+            <article className="space-body"><SpaceMarkdown body={space.body} embedSpecUrl={embed ? embedSpecUrl : undefined} /></article>
+            {(['IMPLEMENTATION', 'REFERENCE'] as const).map(role => {
+              const specs = space.roles.filter(item => item.role === role);
+              if (!specs.length) return null;
+              return (
+                <div className="space-roles" key={role}>
+                  <strong>{role === 'IMPLEMENTATION' ? '구현 대상' : '참고 규칙'}</strong>
+                  {specs.map(({ specId }) => (
+                    <SpaceSpecLink className="spec-chip" key={specId} specId={specId} to={embed ? embedSpecUrl(specId) : undefined}>
+                      {specId}
+                    </SpaceSpecLink>
+                  ))}
+                </div>
+              );
+            })}
+          </SpaceSpecPreviews>
           <RelatedChanges target={space.id} initiallyOpen />
           {!embed && <p className="muted">MR·커밋은 IDE의 연결 명령에서 이 Space ID를 지정해 추가할 수 있습니다.</p>}
         </>
@@ -136,10 +143,48 @@ function SpaceEditor({ space, onCancel, onSaved }: { space?: Space; onCancel: ()
   const [implementation, setImplementation] = useState(space?.roles.filter(r => r.role === 'IMPLEMENTATION').map(r => r.specId).join(', ') ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const bodyField = useRef<HTMLTextAreaElement>(null);
+  const [referenceId, setReferenceId] = useState('');
+  const [referenceError, setReferenceError] = useState('');
+  const [lookingUp, setLookingUp] = useState(false);
+
+  async function insertReference() {
+    if (lookingUp || busy) return;
+    const id = referenceId.trim();
+    if (!/^SPEC-[1-9]\d{0,18}$/.test(id)) {
+      setReferenceError('올바른 SPEC ID를 입력하세요.');
+      return;
+    }
+    setLookingUp(true);
+    setReferenceError('');
+    try {
+      const spec = await fetchSpec(id);
+      if (spec.deleted) {
+        setReferenceError('삭제된 SPEC입니다.');
+        return;
+      }
+      const field = bodyField.current;
+      if (!field) return;
+      const label = /[\[\]|*_~`<>\\\r\n]/.test(spec.name) ? '' : `|${spec.name}`;
+      const mention = `[[spec:${spec.specId}${label}]]`;
+      if (field.value.length - (field.selectionEnd - field.selectionStart) + mention.length > field.maxLength) {
+        setReferenceError('본문이 너무 길어 참조를 삽입할 수 없습니다.');
+        return;
+      }
+      field.setRangeText(mention, field.selectionStart, field.selectionEnd, 'end');
+      setBody(field.value);
+      setReferenceId('');
+      field.focus();
+    } catch (err) {
+      setReferenceError(errorMessage(err));
+    } finally {
+      setLookingUp(false);
+    }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || lookingUp) return;
     const input: SpaceInput = {
       title: title.trim(),
       body,
@@ -169,14 +214,28 @@ function SpaceEditor({ space, onCancel, onSaved }: { space?: Space; onCancel: ()
       <form className="space-editor" onSubmit={save}>
         <label className="form-field">제목<input required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} /></label>
         <label className="form-field">본문 (Markdown)
-          <textarea rows={12} maxLength={50_000} value={body} onChange={e => setBody(e.target.value)}
-            placeholder="SPEC-12와 SPEC-37을 활용해서 SPEC-51을 구현한다." />
+          <textarea ref={bodyField} rows={12} maxLength={50_000} value={body} onChange={e => setBody(e.target.value)}
+            placeholder="[[spec:SPEC-12|취소 조건]]을 적용해 [[spec:SPEC-51]]을 구현한다." />
         </label>
+        <div className="space-reference-insert">
+          <input aria-label="삽입할 SPEC ID" placeholder="SPEC-12" value={referenceId}
+            onChange={event => setReferenceId(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                void insertReference();
+              }
+            }} />
+          <button type="button" className="btn btn--small" disabled={busy || lookingUp} onClick={() => void insertReference()}>
+            {lookingUp ? '확인 중…' : '참조 삽입'}
+          </button>
+        </div>
+        {referenceError && <small role="alert">{referenceError}</small>}
         <label className="form-field">참고 SPEC<input value={reference} onChange={e => setReference(e.target.value)} placeholder="SPEC-12, SPEC-37" /></label>
         <label className="form-field">구현 대상 SPEC<input value={implementation} onChange={e => setImplementation(e.target.value)} placeholder="SPEC-51" /></label>
         {error && <p role="alert">{error}</p>}
         <div className="page-actions">
-          <button type="submit" className="btn btn--brand" disabled={busy}>저장</button>
+          <button type="submit" className="btn btn--brand" disabled={busy || lookingUp}>저장</button>
           <button type="button" className="btn" disabled={busy} onClick={onCancel}>취소</button>
         </div>
       </form>

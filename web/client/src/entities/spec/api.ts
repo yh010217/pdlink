@@ -70,8 +70,8 @@ export function fetchSpecs(docId: string): Promise<Spec[]> {
   return apiRequest<Spec[]>(`/documents/${docId}/specs`);
 }
 
-export function fetchSpec(specId: string): Promise<SpecDetail> {
-  return apiRequest<SpecDetail>(`/specs/${specId}`);
+export function fetchSpec(specId: string, signal?: AbortSignal): Promise<SpecDetail> {
+  return apiRequest<SpecDetail>(`/specs/${specId}`, { signal });
 }
 
 export function createSpec(docId: string, input: CreateSpecInput): Promise<SpecDetail> {

@@ -1,5 +1,5 @@
 import Markdown from 'react-markdown';
-import { Link } from 'react-router';
+import { SpaceSpecLink } from './SpaceSpecPreview';
 
 type MarkdownNode = { type: string; value?: string; url?: string; children?: MarkdownNode[] };
 
@@ -13,12 +13,21 @@ function specMentions() {
           visit(child);
           return [child];
         }
-        const parts = child.value.split(/\b(SPEC-[1-9]\d{0,18})\b/g);
-        return parts.flatMap((value, index) => {
-          if (!value) return [];
-          const text = { type: 'text', value };
-          return [index % 2 === 0 ? text : { type: 'link', url: `/view/${value}`, children: [text] }];
-        });
+        const parts: MarkdownNode[] = [];
+        let end = 0;
+        for (const match of child.value.matchAll(/\[\[spec:(SPEC-[1-9]\d{0,18})(?:\|([^\[\]|\r\n]+))?\]\]/g)) {
+          const [reference, specId, label] = match;
+          if (match.index > end) parts.push({ type: 'text', value: child.value.slice(end, match.index) });
+          parts.push({
+            type: 'link',
+            url: `/view/${specId}`,
+            children: [{ type: 'text', value: label?.trim() || specId }],
+          });
+          end = match.index + reference.length;
+        }
+        if (!parts.length) return [child];
+        if (end < child.value.length) parts.push({ type: 'text', value: child.value.slice(end) });
+        return parts;
       });
     }
     visit(node);
@@ -30,16 +39,19 @@ export function SpaceMarkdown({ body, embedSpecUrl }: { body: string; embedSpecU
     <Markdown
       skipHtml
       remarkPlugins={[specMentions]}
-      components={embedSpecUrl ? {
+      components={{
         a: ({ href, children, title }) => {
           const specId = /^\/view\/(SPEC-\d+)$/.exec(href ?? '')?.[1];
-          return specId ? (
-            <Link to={embedSpecUrl(specId)} title={title}>{children}</Link>
-          ) : (
+          if (specId) {
+            return <SpaceSpecLink specId={specId} to={embedSpecUrl?.(specId)} title={title}>{children}</SpaceSpecLink>;
+          }
+          return embedSpecUrl ? (
             <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+          ) : (
+            <a href={href} title={title}>{children}</a>
           );
         },
-      } : undefined}
+      }}
     >
       {body}
     </Markdown>
