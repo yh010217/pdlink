@@ -41,6 +41,7 @@ export {
   IconPlus,
   IconRefresh,
   IconSearch,
+  IconStar,
   IconTrash,
   IconUpload,
 } from './icons';

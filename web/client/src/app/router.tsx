@@ -25,6 +25,10 @@ export const router = createBrowserRouter([
       { path: '/docs/:docId', element: <DocumentViewerPage /> },
       { path: '/view/:specId', element: <SpecRedirectPage /> },
       { path: '/spaces', lazy: async () => ({ Component: (await loadSpacePages()).SpacesPage }) },
+      {
+        path: '/spaces/favorites',
+        lazy: async () => ({ Component: (await loadSpacePages()).FavoriteSpacesPage }),
+      },
       { path: '/spaces/new', lazy: async () => ({ Component: (await loadSpacePages()).NewSpacePage }) },
       { path: '/spaces/:id', lazy: async () => ({ Component: (await loadSpacePages()).SpacePage }) },
       { path: '/admin/gitlab', element: <AdminGitLabPage /> },

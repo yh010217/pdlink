@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { Link, useLocation } from 'react-router';
 import { logout, type User } from '@/entities/user';
+import { useSpaceFavorites } from '@/features/space-favorites';
 import {
   IconButton,
   IconDocument,
@@ -9,6 +10,7 @@ import {
   IconLogout,
   IconPanelLeftClose,
   IconPanelLeftOpen,
+  IconStar,
 } from '@/shared/ui';
 
 interface AppSidebarProps {
@@ -52,7 +54,11 @@ const NAV_ITEMS: NavItem[] = [
  */
 export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
   const { pathname } = useLocation();
+  const { favorites } = useSpaceFavorites();
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || me?.role === 'ADMIN');
+  const favoritesPage = pathname === '/spaces/favorites';
+  const favoriteOpen = favorites?.some(({ id }) => pathname === `/spaces/${id}`);
+  const favoritesActive = favoritesPage || favoriteOpen;
 
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
@@ -89,23 +95,54 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
           MAIN
         </span>
         {items.map(({ to, label, icon: Icon, match }) => {
-          const active = match(pathname);
+          const active = match(pathname) && (to !== '/spaces' || !favoritesActive);
           return (
             <Link
               key={to}
               to={to}
               className={`sidebar-item${active ? ' sidebar-item--active' : ''}`}
               aria-current={active ? 'page' : undefined}
-              aria-label={collapsed ? label : undefined}
+              aria-label={label}
+              title={label}
             >
               <Icon size={19} />
               <span className="sidebar-label">{label}</span>
-              <span className="sidebar-tip" aria-hidden="true">
-                {label}
-              </span>
             </Link>
           );
         })}
+        <div className="sidebar-favorites">
+          <Link
+            to="/spaces/favorites"
+            className={`sidebar-item${favoritesActive ? ' sidebar-item--active' : ''}`}
+            aria-current={favoritesPage ? 'page' : undefined}
+            aria-label="자주 쓰는 Space"
+            title="자주 쓰는 Space"
+          >
+            <IconStar size={19} />
+            <span className="sidebar-label">자주 쓰는 Space</span>
+          </Link>
+          {!collapsed && favorites && favorites.length > 0 && (
+            <ul className="sidebar-favorite-list" aria-label="자주 쓰는 Space 바로가기">
+              {favorites.map(({ id, title }) => {
+                const to = `/spaces/${id}`;
+                const active = pathname === to;
+                return (
+                  <li key={id}>
+                    <Link
+                      to={to}
+                      className={`sidebar-item sidebar-favorite-link${active ? ' sidebar-item--active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                      title={title}
+                    >
+                      <IconLayers size={15} />
+                      <span className="sidebar-label">{title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       </nav>
 
       <div className="sidebar-foot">

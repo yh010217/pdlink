@@ -10,6 +10,7 @@ import {
   type SpaceSummary,
 } from '@/entities/space';
 import { fetchSpec } from '@/entities/spec';
+import { SpaceFavoriteButton, useSpaceFavorites } from '@/features/space-favorites';
 import { errorMessage } from '@/shared/api';
 import { copyText, postToParent } from '@/shared/lib';
 import {
@@ -24,6 +25,7 @@ import {
   IconLayers,
   IconLink,
   IconPlus,
+  IconStar,
   LoadingState,
   SwapIcon,
   toast,
@@ -76,22 +78,60 @@ export function SpacesPage() {
         />
       )}
 
-      {spaces && spaces.length > 0 && (
-        <ul className="space-list">
-          {spaces.map((space) => (
-            <li key={space.id} className="space-list-item">
-              <Link className="space-list-link" to={`/spaces/${space.id}`}>
-                <span className="space-list-title">{space.title}</span>
-                <span className="space-list-right">
-                  <span className="doc-id">{space.id.slice(0, 8)}</span>
-                  <IconChevronRight size={16} className="space-list-chevron" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {spaces && spaces.length > 0 && <SpaceList spaces={spaces} />}
     </section>
+  );
+}
+
+export function FavoriteSpacesPage() {
+  const { favorites, error, retry } = useSpaceFavorites();
+
+  return (
+    <section className="space-page">
+      <div className="page-head">
+        <div className="page-heading">
+          <h1>자주 쓰는 Space</h1>
+          <p className="muted">별표로 등록한 Space를 모아 봅니다.</p>
+        </div>
+        <Link className="btn" to="/spaces">
+          전체 Spaces
+        </Link>
+      </div>
+      {error && (
+        <>
+          <FormError message={`자주 쓰는 Space를 불러오지 못했습니다. ${error}`} />
+          <Button onClick={retry}>다시 시도</Button>
+        </>
+      )}
+      {!error && !favorites && <LoadingState label="자주 쓰는 Space를 불러오는 중…" centered />}
+      {favorites?.length === 0 && (
+        <EmptyState
+          icon={<IconStar size={20} />}
+          title="등록한 Space가 없습니다"
+          description="Spaces 목록이나 상세 화면에서 별표를 눌러 추가하세요."
+        />
+      )}
+      {favorites && favorites.length > 0 && <SpaceList spaces={favorites} />}
+    </section>
+  );
+}
+
+function SpaceList({ spaces }: { spaces: SpaceSummary[] }) {
+  return (
+    <ul className="space-list">
+      {spaces.map((space) => (
+        <li key={space.id} className="space-list-item">
+          <Link className="space-list-link" to={`/spaces/${space.id}`}>
+            <span className="space-list-title">{space.title}</span>
+            <span className="space-list-right">
+              <span className="doc-id">{space.id.slice(0, 8)}</span>
+              <IconChevronRight size={16} className="space-list-chevron" />
+            </span>
+          </Link>
+          <SpaceFavoriteButton space={space} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -219,6 +259,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
             </div>
             {!embed && (
               <div className="page-actions">
+                <SpaceFavoriteButton space={space} />
                 <Button
                   icon={<SwapIcon active={copiedKey === 'id'} base={<IconCopy size={15} />} size={15} />}
                   onClick={() => void copy('id', space.id, 'Space ID')}
@@ -304,6 +345,7 @@ function SpaceEditor({
   onCancel: () => void;
   onSaved: (space: Space) => void;
 }) {
+  const { updateFavoriteTitle } = useSpaceFavorites();
   const [title, setTitle] = useState(space?.title ?? '');
   const [body, setBody] = useState(space?.body ?? '');
   const [reference, setReference] = useState(
@@ -381,7 +423,9 @@ function SpaceEditor({
     setBusy(true);
     setError('');
     try {
-      onSaved(space ? await updateSpace(space.id, input) : await createSpace(input));
+      const saved = space ? await updateSpace(space.id, input) : await createSpace(input);
+      if (space) updateFavoriteTitle(saved);
+      onSaved(saved);
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);

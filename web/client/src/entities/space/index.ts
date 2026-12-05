@@ -26,5 +26,11 @@ export const fetchSpaces = (signal: AbortSignal) => apiRequest<SpaceSummary[]>('
 export const fetchSpace = (id: string, signal: AbortSignal) => apiRequest<Space>(`/spaces/${id}`, { signal });
 export const createSpace = (input: SpaceInput) => apiJson<Space>('POST', '/spaces', input);
 export const updateSpace = (id: string, input: SpaceInput) => apiJson<Space>('PUT', `/spaces/${id}`, input);
+export const fetchFavoriteSpaces = (signal: AbortSignal) =>
+  apiRequest<SpaceSummary[]>('/spaces/favorites', { signal });
+export const addFavoriteSpace = (id: string) =>
+  apiRequest<SpaceSummary>(`/spaces/${id}/favorite`, { method: 'PUT' });
+export const removeFavoriteSpace = (id: string) =>
+  apiRequest<void>(`/spaces/${id}/favorite`, { method: 'DELETE' });
 export const fetchSpecSpaces = (specId: string, signal: AbortSignal) =>
   apiRequest<SpaceBacklink[]>(`/specs/${specId}/spaces`, { signal });

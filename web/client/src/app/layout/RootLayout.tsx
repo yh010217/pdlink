@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Outlet, useMatch } from 'react-router';
 import { fetchMe, type User } from '@/entities/user';
+import { SpaceFavoritesProvider } from '@/features/space-favorites';
+import { getAccessToken, subscribeAccessToken } from '@/shared/api';
 import { useStoredBoolean } from '@/shared/lib';
 import { AppSidebar } from '@/widgets/app-sidebar';
 
@@ -9,6 +11,15 @@ import { AppSidebar } from '@/widgets/app-sidebar';
  * 접힘 상태는 화면 종류별로 따로 기억 — 문서 뷰어는 목차·핀 목록이 있어 기본 접힘, 나머지는 기본 펼침.
  */
 export function RootLayout() {
+  const accessToken = useSyncExternalStore(subscribeAccessToken, getAccessToken);
+  return (
+    <SpaceFavoritesProvider key={accessToken}>
+      <WorkspaceLayout />
+    </SpaceFavoritesProvider>
+  );
+}
+
+function WorkspaceLayout() {
   const [me, setMe] = useState<User | null>(null);
   const isViewer = useMatch('/docs/:docId') !== null;
   const [collapsedDefault, setCollapsedDefault] = useStoredBoolean('devpbara.nav.collapsed', false);

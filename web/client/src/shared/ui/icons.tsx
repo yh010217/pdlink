@@ -31,6 +31,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Star,
   Trash2,
   UploadCloud,
   X,
@@ -103,4 +104,5 @@ export const IconSearch = withDefaults(Search);
 export const IconPlus = withDefaults(Plus);
 export const IconGlobe = withDefaults(Globe);
 export const IconPin = withDefaults(Pin);
+export const IconStar = withDefaults(Star);
 export const IconExternal = withDefaults(ExternalLink);
