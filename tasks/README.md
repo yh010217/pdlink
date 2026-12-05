@@ -9,6 +9,7 @@
 > 이 폴더는 작업 기록용. Claude Code에서는 `/task-flow` 스킬로 진행/기록한다. 새 세션 시작 시 **README → PROGRESS.md → DECISIONS.md → 진행 중 task** 순서로 읽고 이어서 작업한다.
 
 구조 이해: [DB 관계·주요 시퀀스 다이어그램](diagrams/README.md) — 현재 구현과 후속 설계 구분.
+보류 항목과 재검토 조건: [보류 및 후속 검토](DEFERRED.md) — MCP·Skill의 첫 검증 범위 포함.
 
 ## 전체 로드맵
 
@@ -70,6 +71,8 @@
 | [T3-06](step3/T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) — worktree | P0 | ⚪ |
 | [T3-07](step3/T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) — worktree | P0 | ⚪ |
 | [T3-08](step3/T3-08-comment-index-recovery.md) | 주석 인덱스 스캔 & 정합성 복구 (BE) | P1 | ⚪ 대기 (T3-06 BE 통합 후) |
+
+T3-06~08은 MCP·Skill의 기획서 → SPEC 흐름을 먼저 검증한 뒤 재검토한다([보류 항목](DEFERRED.md#이번에-미루는-항목), C-44).
 
 ## Step 4 Task 목록
 

@@ -1,6 +1,8 @@
 # Step 3 — GitLab 역방향 추적 (기획서 → 코드)
 
 > 2026-10-15 C-25: 서버가 GitLab API로 파일을 읽어 스캔. 세부 판단은 `tasks/JUDGMENTS.md` Step 3 섹션.
+>
+> 2026-12-05 C-44: T3-06~08은 MCP·Skill의 기획서 → SPEC 흐름 검증 뒤 [재검토](../DEFERRED.md#이번에-미루는-항목)한다.
 
 ## 목표
 GitLab 대상 브랜치에 Push되면 서버가 바뀐 파일을 GitLab에서 읽어 `@spec` 주석([`../spec-comment-format.md`](../spec-comment-format.md)) 위치를 저장한다.
