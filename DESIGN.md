@@ -211,8 +211,10 @@
 - 핀(기획서 위 영역 박스): 기본 `3px` 연한 갈색 점선 + 내부 투명, 선택 시 `3px` 푸른색 점선 + 내부 투명 + 은은한 외곽 글로우 링(`pin-active-glow`) + 원형 리사이즈 핸들. 선택·패널 전환 시 내부에 잠깐 푸른 쉬머(`pin-sheen`)가 스친 뒤 다시 투명해지며 외곽 확산 링(`pin-ring`)이 1회 퍼진다. 딥링크 도착 시에는 2연속 확산 링과 은은한 스포트라이트(`pin-accent--spotlight`)를 1초간 재생한다 (`prefers-reduced-motion` 존중).
 - 모션: 버튼 `:active` 미세 눌림(`scale(0.975)`), 복사 버튼 컨텍스트 아이콘 전환(`SwapIcon` blur+scale), 모달·드롭다운·토스트 blur-fade 진입 애니메이션(`--ease-out`, `--ease-spring`).
 - 모달·확인창·더보기 메뉴: 모두 `createPortal`로 렌더링. `Modal`은 닫기 버튼·포커스 트랩·배경 스크롤 잠금을 제공하고, 이름 변경·삭제·페이지 추가 확인은 `PromptDialog`/`ConfirmDialog`를 사용한다(`window.prompt`/`confirm` 미사용). `DropdownMenu`와 Space Ctrl 미리보기는 뷰포트 경계에 맞춰 위치를 자동 보정한다.
-- 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 오른쪽 페이지 추가 + 핀 추가(켜짐 시 상단 안내 배너 표시) + 핀 목록 토글. 좁은 화면(1080px 이하)에서는 목차·핀 목록이 오버레이 드로어로 전환된다.
-- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. `문서`(`IconDocument`), `Spaces`(`IconLayers`), `GitLab 연동`(`IconGitBranch`)이 서로 다른 아이콘을 사용한다. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`, `--z-tooltip`).
+- 뷰어 레이아웃: 상단 풀폭 56px 헤더(좌측 목차 토글 · 문서 제목 · `DOC-n` 배지, 우측 페이지 추가 · 핀 추가 `P` · 핀 패널 토글) 아래에 3단 워크스페이스(슬림 목차 `164px` · `#F5F7F9` 스튜디오 캔버스 · 우측 마스터-디테일 인스펙터 `344px`)를 둔다. 페이지 이동 HUD(`← n / N →`)는 캔버스 하단 중앙에 띄워 시선 축을 캔버스와 일치시킨다. 좁은 화면(1100px 이하)에서는 목차·인스펙터가 오버레이 드로어로 전환된다.
+- 우측 핀 인스펙터: 상단은 세그먼트 필 스위치(`이 페이지` / `전체`) + 검색 + 1클릭 전환용 컴팩트 목록, 하단은 선택한 핀의 전체 설명 · 1줄 가로 복사 바(`ID` / `링크` / `주석 ▾`) · 헤어라인 구분선 기반 메타데이터(연결된 코드 · 관련 Space · 관련 변경)로 중첩 박스 없이 정리한다.
+- 타이포·아이콘: 한글/영문은 `Pretendard Variable`, 아이콘은 `lucide-react`(`1.85` 굵기)를 `web/client/src/shared/ui/icons.tsx`에서 일괄 래핑해 사용한다.
+- 앱 내비게이션은 좌측 사이드바(`224px` / 접힘 `64px`): 접힌 상태에서도 로고 마크를 유지하고 메뉴 이름은 툴팁(`--tooltip-*`, `--z-tooltip`)으로 표시한다. `문서`(`FileText`), `Spaces`(`Layers`), `GitLab 연동`(`GitBranch`)이 서로 다른 아이콘을 사용한다.
 - 웹 로고는 하늘색 원형 배경의 카피바라 SVG(`web/client/public/devpbara-logo.svg`). 사이드바, 로그인·회원가입 화면, 브라우저 탭에서 같은 파일을 사용한다.
 - 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 호버 시 미세 테두리/그림자 변화. DOC 배지 옆 공개 범위는 지구본 아이콘, 수정일·이름 변경·삭제는 `⋯` 메뉴. 코드 확인은 카드 하단 안쪽 버튼(동심원 반경 `--radius-md`, 연한 Capy Brown 배경)
 - 아이콘: `web/client/src/shared/ui/icons.tsx` 선 아이콘(24 그리드, 1.75 굵기, `currentColor`). 아이콘만 있는 버튼은 `aria-label`

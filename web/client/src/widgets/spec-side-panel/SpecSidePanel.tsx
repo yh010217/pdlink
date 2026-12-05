@@ -1,32 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Spec } from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
-import { Button, EmptyState, IconEdit, IconPin, IconSearch, SearchField } from '@/shared/ui';
+import {
+  EmptyState,
+  IconButton,
+  IconClose,
+  IconEdit,
+  IconPin,
+  IconSearch,
+  SearchField,
+} from '@/shared/ui';
 import { SpecRelatedWork } from '@/widgets/related-changes';
 import { SpecCodeLinks } from './SpecCodeLinks';
 
 interface SpecSidePanelProps {
-  /** 문서의 모든 핀 */
   specs: Spec[];
   currentPage: number;
   selectedSpecId: string | null;
   onSelect: (spec: Spec) => void;
+  onClearSelection: () => void;
   onHover: (specId: string | null) => void;
   onEdit: (spec: Spec) => void;
 }
 
-/** 우측 핀 목록 (T1-08). 현재 페이지 / 전체 전환, ID·이름 검색, 선택한 핀은 복사 버튼 노출. */
+/**
+ * 우측 핀 패널: 상단 컴팩트 목록(마스터) + 하단 선택 핀 인스펙터(디테일).
+ * 목록에서 1클릭으로 핀을 전환하고, 하단 인스펙터에서 복사·수정·코드·Space·변경을 깔끔하게 확인한다.
+ */
 export function SpecSidePanel({
   specs,
   currentPage,
   selectedSpecId,
   onSelect,
+  onClearSelection,
   onHover,
   onEdit,
 }: SpecSidePanelProps) {
   const [scope, setScope] = useState<'page' | 'all'>('page');
   const [query, setQuery] = useState('');
   const selectedRef = useRef<HTMLLIElement>(null);
+
+  const pageCount = useMemo(
+    () => specs.filter((spec) => spec.pageNumber === currentPage).length,
+    [specs, currentPage],
+  );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -37,31 +54,38 @@ export function SpecSidePanel({
     });
   }, [specs, scope, query, currentPage]);
 
+  const selectedSpec = useMemo(
+    () => specs.find((spec) => spec.specId === selectedSpecId) ?? null,
+    [specs, selectedSpecId],
+  );
+
   useEffect(() => {
     selectedRef.current?.scrollIntoView({ block: 'nearest' });
   }, [selectedSpecId]);
 
   return (
-    <aside className="side-panel">
+    <aside className={`side-panel${selectedSpec ? ' side-panel--has-selection' : ''}`}>
       <div className="side-panel-head">
-        <div className="tabs" role="tablist">
+        <div className="segmented segmented--full" role="tablist" aria-label="핀 보기 범위">
           <button
             type="button"
             role="tab"
             aria-selected={scope === 'page'}
-            className={`tab${scope === 'page' ? ' tab--active' : ''}`}
+            className={scope === 'page' ? 'active' : ''}
             onClick={() => setScope('page')}
           >
             이 페이지
+            <span className="small">{pageCount}</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={scope === 'all'}
-            className={`tab${scope === 'all' ? ' tab--active' : ''}`}
+            className={scope === 'all' ? 'active' : ''}
             onClick={() => setScope('all')}
           >
-            전체 {specs.length}
+            전체
+            <span className="small">{specs.length}</span>
           </button>
         </div>
         <SearchField
@@ -81,7 +105,7 @@ export function SpecSidePanel({
             description={
               query
                 ? '다른 ID나 이름으로 검색해 보세요.'
-                : '핀 추가(P)를 누르고 페이지 위 영역을 드래그해 핀을 만들어 보세요.'
+                : '상단 핀 추가(P)를 누르고 페이지 위 영역을 드래그해 보세요.'
             }
           />
         </div>
@@ -93,37 +117,76 @@ export function SpecSidePanel({
               <li
                 key={spec.specId}
                 ref={selected ? selectedRef : undefined}
-                className={`spec-item${selected ? ' spec-item--selected' : ''}`}
+                className={`spec-row${selected ? ' spec-row--selected' : ''}`}
                 onMouseEnter={() => onHover(spec.specId)}
                 onMouseLeave={() => onHover(null)}
               >
-                <button type="button" className="spec-item-main" onClick={() => onSelect(spec)}>
-                  <span className="spec-item-id">
+                <button type="button" className="spec-row-btn" onClick={() => onSelect(spec)}>
+                  <span className="spec-row-top">
                     <span className="spec-chip">{spec.specId}</span>
-                    {spec.pageNumber !== currentPage && <small>{spec.pageNumber}p</small>}
+                    {spec.pageNumber !== currentPage && (
+                      <span className="spec-row-page">{spec.pageNumber}p</span>
+                    )}
                   </span>
-                  <span className="spec-item-name">{spec.name}</span>
-                  {spec.description && <span className="spec-item-desc">{spec.description}</span>}
+                  <span className="spec-row-name">{spec.name}</span>
+                  {spec.description && <span className="spec-row-desc">{spec.description}</span>}
                 </button>
-                {selected && <SpecCodeLinks specId={spec.specId} />}
-                {selected && <SpecRelatedWork key={spec.specId} specId={spec.specId} />}
-                {selected && (
-                  <div className="spec-item-actions">
-                    <CopySpecButtons key={spec.specId} specId={spec.specId} name={spec.name}>
-                      <Button
-                        className="action-btn"
-                        icon={<IconEdit size={16} />}
-                        onClick={() => onEdit(spec)}
-                      >
-                        수정
-                      </Button>
-                    </CopySpecButtons>
-                  </div>
-                )}
               </li>
             );
           })}
         </ul>
+      )}
+
+      {selectedSpec && (
+        <section
+          key={selectedSpec.specId}
+          className="spec-inspector"
+          aria-label={`${selectedSpec.specId} 상세`}
+        >
+          <div className="spec-inspector-head">
+            <div className="spec-inspector-head-left">
+              <span className="spec-chip">{selectedSpec.specId}</span>
+              <span className="muted small tabular-nums">{selectedSpec.pageNumber}페이지</span>
+            </div>
+            <div className="spec-inspector-head-actions">
+              <IconButton
+                size="sm"
+                aria-label={`${selectedSpec.specId} 수정`}
+                title="핀 수정"
+                onClick={() => onEdit(selectedSpec)}
+              >
+                <IconEdit size={15} />
+              </IconButton>
+              <IconButton
+                size="sm"
+                aria-label="선택 해제"
+                title="선택 해제"
+                onClick={onClearSelection}
+              >
+                <IconClose size={15} />
+              </IconButton>
+            </div>
+          </div>
+
+          <div className="spec-inspector-body">
+            <div className="spec-inspector-summary">
+              <h2 className="spec-inspector-title">{selectedSpec.name}</h2>
+              {selectedSpec.description && (
+                <p className="spec-inspector-desc">{selectedSpec.description}</p>
+              )}
+            </div>
+
+            <CopySpecButtons
+              key={selectedSpec.specId}
+              specId={selectedSpec.specId}
+              name={selectedSpec.name}
+              layout="compact"
+            />
+
+            <SpecCodeLinks specId={selectedSpec.specId} />
+            <SpecRelatedWork specId={selectedSpec.specId} />
+          </div>
+        </section>
       )}
     </aside>
   );

@@ -21,7 +21,6 @@ interface NavItem {
   to: string;
   label: string;
   icon: ComponentType<{ size?: number }>;
-  /** 현재 경로가 이 메뉴에 속하는지 */
   match: (pathname: string) => boolean;
   adminOnly?: boolean;
 }
@@ -49,8 +48,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * 앱 좌측 내비게이션 (T1-17). 접으면 아이콘만 남고 마우스를 올리면 이름이 툴팁으로 뜬다.
- * 선택 메뉴 = 하늘색 배경 + interactive 글자 (DESIGN.md §3 헤더·사이드바).
+ * 앱 좌측 내비게이션: 접힌 상태에서도 로고 마크를 유지해 브랜드 일관성을 지킨다.
  */
 export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
   const { pathname } = useLocation();
@@ -59,30 +57,28 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
       <div className="sidebar-brand">
-        {!collapsed && (
-          <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈">
-            <img
-              className="sidebar-mark"
-              src={`${import.meta.env.BASE_URL}devpbara-logo.svg`}
-              width={40}
-              height={40}
-              alt=""
-            />
-            <span className="sidebar-brand-text">
-              <strong>뎁피바라</strong>
-              <small>DEV-P-BARA</small>
-            </span>
-          </Link>
-        )}
+        <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈" title="뎁피바라 홈">
+          <img
+            className="sidebar-mark"
+            src={`${import.meta.env.BASE_URL}devpbara-logo.svg`}
+            width={collapsed ? 32 : 34}
+            height={collapsed ? 32 : 34}
+            alt=""
+          />
+          <span className="sidebar-brand-text">
+            <strong>뎁피바라</strong>
+            <small>DEV-P-BARA</small>
+          </span>
+        </Link>
         <IconButton
-          size="lg"
+          size="md"
           className="sidebar-toggle"
           onClick={onToggle}
           aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
           aria-expanded={!collapsed}
           title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
         >
-          {collapsed ? <IconPanelLeftOpen size={20} /> : <IconPanelLeftClose size={20} />}
+          {collapsed ? <IconPanelLeftOpen size={18} /> : <IconPanelLeftClose size={18} />}
         </IconButton>
       </div>
 
@@ -97,7 +93,7 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
               aria-current={active ? 'page' : undefined}
               aria-label={collapsed ? label : undefined}
             >
-              <Icon size={20} />
+              <Icon size={18} />
               <span className="sidebar-label">{label}</span>
               <span className="sidebar-tip" aria-hidden="true">
                 {label}
@@ -125,7 +121,7 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
           onClick={logout}
           aria-label={collapsed ? '로그아웃' : undefined}
         >
-          <IconLogout size={20} />
+          <IconLogout size={18} />
           <span className="sidebar-label">로그아웃</span>
           <span className="sidebar-tip" aria-hidden="true">
             로그아웃

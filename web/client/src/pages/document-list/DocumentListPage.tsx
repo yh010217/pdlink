@@ -18,6 +18,7 @@ import {
   FormError,
   IconClock,
   IconClose,
+  IconCode,
   IconDocument,
   IconEdit,
   IconGlobe,
@@ -237,6 +238,7 @@ export function DocumentListPage() {
                   disabled={doc.specCount === 0}
                   title={doc.specCount === 0 ? '핀이 없습니다' : '핀에 연결된 코드 보기'}
                 >
+                  <IconCode size={15} />
                   <span>코드 확인</span>
                 </button>
               </div>

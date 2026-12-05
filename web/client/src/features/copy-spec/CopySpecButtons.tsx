@@ -6,15 +6,21 @@ import { IconChevronDown, IconCode, IconCopy, IconLink, SwapIcon, toast } from '
 interface CopySpecButtonsProps {
   specId: string;
   name: string;
-  /** 목록 끝에 덧붙일 버튼 (예: 수정). `.action-btn` 클래스를 쓰면 모양이 맞는다 */
+  /** `compact`: 인스펙터용 가로 3분할 바 / `stack`: 발급 모달용 세로 목록 */
+  layout?: 'stack' | 'compact';
   children?: ReactNode;
 }
 
 /**
- * 가로로 꽉 찬 버튼을 세로로: [ID 복사] [링크 복사] [주석 복사 ▾] (T1-09).
- * 복사 시 아이콘이 부드럽게 체크 표시로 전환된다.
+ * 스펙 ID · 딥링크 · 코드 주석 복사 액션.
+ * 복사 시 아이콘이 체크 표시로 전환된다.
  */
-export function CopySpecButtons({ specId, name, children }: CopySpecButtonsProps) {
+export function CopySpecButtons({
+  specId,
+  name,
+  layout = 'stack',
+  children,
+}: CopySpecButtonsProps) {
   const [commentOpen, setCommentOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -36,6 +42,65 @@ export function CopySpecButtons({ specId, name, children }: CopySpecButtonsProps
       toast('복사하지 못했습니다.', 'error');
     }
   };
+
+  if (layout === 'compact') {
+    return (
+      <div className="copy-bar">
+        <div className="copy-bar-row">
+          <button
+            type="button"
+            className="copy-pill"
+            onClick={() => void copy('id', specId, 'ID')}
+            title={`${specId} 복사`}
+          >
+            <SwapIcon active={copiedKey === 'id'} base={<IconCopy size={14} />} size={14} />
+            <span>{copiedKey === 'id' ? '복사됨' : 'ID'}</span>
+          </button>
+          <button
+            type="button"
+            className="copy-pill"
+            onClick={() => void copy('link', specShortUrl(specId), '링크')}
+            title="딥링크 복사"
+          >
+            <SwapIcon active={copiedKey === 'link'} base={<IconLink size={14} />} size={14} />
+            <span>{copiedKey === 'link' ? '복사됨' : '링크'}</span>
+          </button>
+          <button
+            type="button"
+            className={`copy-pill${commentOpen ? ' copy-pill--open' : ''}`}
+            aria-expanded={commentOpen}
+            onClick={() => setCommentOpen((v) => !v)}
+            title="코드 주석 템플릿 복사"
+          >
+            <IconCode size={14} />
+            <span>주석</span>
+            <IconChevronDown size={13} className="copy-pill-chevron" />
+          </button>
+        </div>
+
+        {commentOpen && (
+          <div className="copy-comment-grid">
+            {COMMENT_STYLES.map(({ style, languages }) => {
+              const key = `comment:${style}`;
+              const copied = copiedKey === key;
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  className="copy-comment-item"
+                  onClick={() => void copy(key, specCommentTemplate(specId, name, style), '주석')}
+                >
+                  <SwapIcon active={copied} base={<IconCopy size={13} />} size={13} />
+                  <code>{style} @spec</code>
+                  <span className="copy-comment-langs">{copied ? '복사됨' : languages}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="action-list">
@@ -77,9 +142,7 @@ export function CopySpecButtons({ specId, name, children }: CopySpecButtonsProps
                 key={style}
                 type="button"
                 className="btn action-btn action-btn--sub"
-                onClick={() =>
-                  void copy(key, specCommentTemplate(specId, name, style), '주석')
-                }
+                onClick={() => void copy(key, specCommentTemplate(specId, name, style), '주석')}
               >
                 <SwapIcon active={copied} base={<IconCopy size={14} />} size={14} />
                 <code>{style} @spec</code>

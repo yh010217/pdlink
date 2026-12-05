@@ -15,14 +15,17 @@ const MR_LABEL: Record<string, { label: string; tone: StatusTone }> = {
 export function RelatedChanges({
   target,
   initiallyOpen = false,
+  flat = false,
 }: {
   target: string;
   initiallyOpen?: boolean;
+  /** 인스펙터 내부에서는 중첩 테두리 없이 헤어라인 섹션으로 표시 */
+  flat?: boolean;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
   return (
     <details
-      className="related-changes"
+      className={`related-changes${flat ? ' related-changes--flat' : ''}`}
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
@@ -46,15 +49,15 @@ function ChangeList({ target }: { target: string }) {
     return () => request.abort();
   }, [target]);
 
-  if (failed) return <p className="muted">GitLab 변경 연결을 불러오지 못했습니다.</p>;
-  if (!result) return <p className="muted">관련 변경을 불러오는 중…</p>;
+  if (failed) return <p className="muted small">GitLab 변경 연결을 불러오지 못했습니다.</p>;
+  if (!result) return <p className="muted small">관련 변경을 불러오는 중…</p>;
   if (!result.configured)
-    return <p className="muted">GitLab 미연동 · 로컬 커밋은 IDE에서 확인할 수 있습니다.</p>;
+    return <p className="muted small">GitLab 미연동 · 로컬 커밋은 IDE에서 확인할 수 있습니다.</p>;
   return (
     <>
-      {result.partial && <p className="muted">일부 GitLab 연결을 확인하지 못했습니다.</p>}
+      {result.partial && <p className="muted small">일부 GitLab 연결을 확인하지 못했습니다.</p>}
       {result.changes.length === 0 && !result.partial && (
-        <p className="muted">공유된 변경 연결이 없습니다.</p>
+        <p className="muted small">공유된 변경 연결이 없습니다.</p>
       )}
       <ul>
         {result.changes.map((change) => {
@@ -68,7 +71,10 @@ function ChangeList({ target }: { target: string }) {
                 </span>
                 <IconExternal size={13} />
               </a>
-              <small className="muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <small
+                className="muted"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}
+              >
                 {mrMeta && <StatusBadge tone={mrMeta.tone}>{mrMeta.label}</StatusBadge>}
                 <span>
                   {[
@@ -91,6 +97,7 @@ function ChangeList({ target }: { target: string }) {
 export function SpecRelatedWork({ specId, embed = false }: { specId: string; embed?: boolean }) {
   const [spaces, setSpaces] = useState<SpaceBacklink[]>([]);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     const request = new AbortController();
     fetchSpecSpaces(specId, request.signal)
@@ -102,14 +109,17 @@ export function SpecRelatedWork({ specId, embed = false }: { specId: string; emb
   }, [specId]);
 
   return (
-    <div className="spec-related-work">
+    <>
       {(spaces.length > 0 || failed) && (
-        <div className="related-changes">
-          <strong>관련 Space</strong>
-          {failed && <p className="muted">관련 Space를 불러오지 못했습니다.</p>}
-          <ul>
+        <div className="inspector-section">
+          <div className="inspector-section-head">
+            <span>관련 Space</span>
+            <span className="tabular-nums">{spaces.length}</span>
+          </div>
+          {failed && <p className="muted small" style={{ margin: 0 }}>관련 Space를 불러오지 못했습니다.</p>}
+          <ul className="inspector-space-list">
             {spaces.map((space) => (
-              <li key={`${space.id}:${space.role}`}>
+              <li key={`${space.id}:${space.role}`} className="inspector-space-item">
                 {embed ? (
                   <Link
                     className="link"
@@ -128,15 +138,15 @@ export function SpecRelatedWork({ specId, embed = false }: { specId: string; emb
                     <IconExternal size={13} />
                   </a>
                 )}
-                <small className="muted">
-                  {space.role === 'REFERENCE' ? '이 SPEC을 참고함' : '이 SPEC이 구현 대상'}
-                </small>
+                <span className="muted small">
+                  {space.role === 'REFERENCE' ? '참고함' : '구현 대상'}
+                </span>
               </li>
             ))}
           </ul>
         </div>
       )}
-      <RelatedChanges target={specId} />
-    </div>
+      <RelatedChanges target={specId} flat />
+    </>
   );
 }
