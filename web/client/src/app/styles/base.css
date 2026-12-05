@@ -62,7 +62,7 @@ button {
   font: inherit;
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='file']),
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not(:where(.search-field > input)),
 textarea {
   padding: 8px 11px;
   border: 1px solid var(--input-border);
@@ -76,12 +76,12 @@ textarea {
     background-color var(--duration-fast) var(--ease-out);
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='file']):hover:not(:disabled),
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not(:where(.search-field > input)):hover:not(:disabled),
 textarea:hover:not(:disabled) {
   border-color: var(--color-border-strong);
 }
 
-input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not(:where(.search-field > input)):focus,
 textarea:focus {
   outline: none;
   border-color: var(--input-focus-border);
