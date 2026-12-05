@@ -2,8 +2,10 @@ import type { ComponentType } from 'react';
 import { Link, useLocation } from 'react-router';
 import { logout, type User } from '@/entities/user';
 import {
+  IconButton,
   IconDocument,
   IconGitBranch,
+  IconLayers,
   IconLogout,
   IconPanelLeftClose,
   IconPanelLeftOpen,
@@ -34,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     to: '/spaces',
     label: 'Spaces',
-    icon: IconDocument,
+    icon: IconLayers,
     match: (p) => p === '/spaces' || p.startsWith('/spaces/'),
   },
   {
@@ -56,7 +58,6 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
 
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
-      {/* 펼침: 로고 + 접기 버튼 한 줄 / 접힘: 로고 없이 펼치기 버튼만 */}
       <div className="sidebar-brand">
         {!collapsed && (
           <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈">
@@ -73,16 +74,16 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
             </span>
           </Link>
         )}
-        <button
-          type="button"
-          className="icon-btn icon-btn--lg sidebar-toggle"
+        <IconButton
+          size="lg"
+          className="sidebar-toggle"
           onClick={onToggle}
           aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
           aria-expanded={!collapsed}
           title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
         >
           {collapsed ? <IconPanelLeftOpen size={20} /> : <IconPanelLeftClose size={20} />}
-        </button>
+        </IconButton>
       </div>
 
       <nav className="sidebar-nav" aria-label="주 메뉴">

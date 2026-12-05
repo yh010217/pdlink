@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { addPages, type DocumentDetail } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { usePasteFiles } from '@/shared/lib';
-import { toast } from '@/shared/ui';
+import { ConfirmDialog, IconPlus, toast } from '@/shared/ui';
 import { filterUploadable, UPLOAD_ACCEPT } from './uploadFiles';
 
 interface AddPagesButtonProps {
@@ -21,16 +21,23 @@ export function AddPagesButton({
   pasteEnabled = true,
   className = 'btn',
 }: AddPagesButtonProps) {
+  const [pendingFiles, setPendingFiles] = useState<File[] | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
-  const upload = async (files: File[]) => {
+  const requestUpload = (files: File[]) => {
     const accepted = filterUploadable(files);
     if (accepted.length === 0 || progress !== null) return;
-    if (!window.confirm(`${accepted.length}개 파일을 문서 맨 뒤에 페이지로 추가할까요?`)) return;
+    setPendingFiles(accepted);
+  };
+
+  const confirmUpload = async () => {
+    if (!pendingFiles || progress !== null) return;
+    const filesToUpload = pendingFiles;
+    setPendingFiles(null);
     setProgress(0);
     try {
-      const updated = await addPages(docId, accepted, setProgress);
-      toast('페이지를 추가했습니다.');
+      const updated = await addPages(docId, filesToUpload, setProgress);
+      toast('페이지를 추가했습니다.', 'success');
       onAdded(updated);
     } catch (err) {
       toast(errorMessage(err), 'error');
@@ -39,25 +46,38 @@ export function AddPagesButton({
     }
   };
 
-  usePasteFiles(upload, pasteEnabled);
+  usePasteFiles(requestUpload, pasteEnabled && pendingFiles === null);
 
   return (
-    <label
-      className={`${className}${progress !== null ? ' btn--disabled' : ''}`}
-      title="이미지/PDF/PPTX 선택 또는 Ctrl+V"
-    >
-      {progress === null ? '+ 페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}
-      <input
-        type="file"
-        accept={UPLOAD_ACCEPT}
-        multiple
-        hidden
-        disabled={progress !== null}
-        onChange={(e) => {
-          void upload(Array.from(e.target.files ?? []));
-          e.target.value = '';
-        }}
-      />
-    </label>
+    <>
+      <label
+        className={`${className} btn--has-icon${progress !== null ? ' btn--disabled' : ''}`}
+        title="이미지/PDF/PPTX 선택 또는 Ctrl+V"
+      >
+        {progress === null && <IconPlus size={16} />}
+        {progress === null ? '페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}
+        <input
+          type="file"
+          accept={UPLOAD_ACCEPT}
+          multiple
+          hidden
+          disabled={progress !== null}
+          onChange={(e) => {
+            requestUpload(Array.from(e.target.files ?? []));
+            e.target.value = '';
+          }}
+        />
+      </label>
+
+      {pendingFiles && (
+        <ConfirmDialog
+          title="페이지를 추가할까요?"
+          message={`선택한 ${pendingFiles.length}개 파일을 문서 맨 뒤에 새 페이지로 추가합니다.`}
+          confirmLabel="페이지 추가"
+          onConfirm={() => void confirmUpload()}
+          onCancel={() => setPendingFiles(null)}
+        />
+      )}
+    </>
   );
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { fetchSpecLinks, fetchSpecs, type Spec, type SpecCodeLink } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
-import { IconExternal, Modal } from '@/shared/ui';
+import { EmptyState, FormError, IconCode, IconExternal, LoadingState, Modal } from '@/shared/ui';
 
 interface DocumentCodeLinksDialogProps {
   docId: string;
@@ -22,7 +22,6 @@ const CONCURRENCY = 4;
 
 /**
  * 문서 카드 "코드 확인" (T1-17): 문서의 핀마다 연결된 코드(Step 3 GitLab 스캔 결과)를 모아 보여 준다.
- * 문서 단위 API가 없어 핀별 API(`/specs/{id}/links`)를 나눠 부른다 → 문서 단위 API는 T1-19.
  */
 export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeLinksDialogProps) {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -74,8 +73,8 @@ export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeL
 
   return (
     <Modal title={`연결된 코드 · ${title}`} onClose={onClose} wide>
-      {error && <p className="form-error">{error}</p>}
-      {!error && rows === null && <p className="muted">핀 목록을 불러오는 중…</p>}
+      {error && <FormError message={error} />}
+      {!error && rows === null && <LoadingState label="핀 목록을 불러오는 중…" centered />}
 
       {rows && summary && (
         <>
@@ -96,9 +95,19 @@ export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeL
           </div>
 
           {rows.length === 0 ? (
-            <p className="muted">이 문서에는 핀이 없습니다.</p>
+            <EmptyState
+              compact
+              icon={<IconCode size={18} />}
+              title="이 문서에는 핀이 없습니다"
+              description="문서를 열어 영역을 지정하면 연결된 코드를 이곳에서 모아 볼 수 있습니다."
+            />
           ) : visible.length === 0 ? (
-            <p className="muted">연결된 코드가 있는 핀이 없습니다.</p>
+            <EmptyState
+              compact
+              icon={<IconCode size={18} />}
+              title="연결된 코드가 있는 핀이 없습니다"
+              description="코드 주석에 @spec 참조가 추가되고 GitLab 스캔이 완료되면 표시됩니다."
+            />
           ) : (
             <ul className="code-dialog-list">
               {visible.map(({ spec, links, failed }) => (
@@ -106,7 +115,7 @@ export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeL
                   <div className="code-dialog-spec">
                     <span className="spec-chip">{spec.specId}</span>
                     <strong className="code-dialog-name">{spec.name}</strong>
-                    <span className="muted small">{spec.pageNumber}p</span>
+                    <span className="muted small tabular-nums">{spec.pageNumber}p</span>
                     <span className="spacer" />
                     <Link
                       to={`/docs/${docId}?page=${spec.pageNumber}&highlight=${spec.specId}`}
@@ -119,7 +128,7 @@ export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeL
                   {links === null ? (
                     <p className="code-dialog-empty muted">확인 중…</p>
                   ) : failed ? (
-                    <p className="code-dialog-empty form-error">불러오지 못했습니다.</p>
+                    <p className="code-dialog-empty muted">연결 정보를 불러오지 못했습니다.</p>
                   ) : links.length === 0 ? (
                     <p className="code-dialog-empty muted">연결된 코드 없음</p>
                   ) : (
@@ -147,7 +156,7 @@ export function DocumentCodeLinksDialog({ docId, title, onClose }: DocumentCodeL
               ))}
             </ul>
           )}
-          <p className="muted small">GitLab 대상 브랜치의 마지막 스캔 기준입니다.</p>
+          <p className="muted small code-dialog-foot">GitLab 대상 브랜치의 마지막 스캔 기준입니다.</p>
         </>
       )}
     </Modal>

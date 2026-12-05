@@ -2,6 +2,15 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'rea
 import { createDocument, type DocumentDetail } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { stripExtension, usePasteFiles } from '@/shared/lib';
+import {
+  Button,
+  FormError,
+  IconArrowDown,
+  IconArrowUp,
+  IconButton,
+  IconClose,
+  IconUpload,
+} from '@/shared/ui';
 import { filterUploadable, UPLOAD_ACCEPT, uploadKind } from './uploadFiles';
 
 interface SelectedFile {
@@ -43,7 +52,6 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
 
   usePasteFiles(addFiles, progress === null);
 
-  // 언마운트 시 미리보기 URL 해제 (최신 목록 기준)
   const filesRef = useRef(files);
   useEffect(() => {
     filesRef.current = files;
@@ -98,6 +106,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
   };
 
   const uploading = progress !== null;
+  const percent = Math.round((progress ?? 0) * 100);
 
   return (
     <form className="upload-form" onSubmit={handleSubmit}>
@@ -110,16 +119,20 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
       >
+        <span className="dropzone-icon" aria-hidden="true">
+          <IconUpload size={20} />
+        </span>
         <p>
           이미지·PDF·PPTX를 끌어다 놓거나 <strong>Ctrl+V</strong>로 스크린샷을 붙여넣으세요.
         </p>
-        <label className="btn">
+        <label className="btn btn--small">
           파일 선택
           <input
             type="file"
             accept={UPLOAD_ACCEPT}
             multiple
             hidden
+            disabled={uploading}
             onChange={(e) => {
               addFiles(Array.from(e.target.files ?? []));
               e.target.value = '';
@@ -144,33 +157,34 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
                 {f.file.name}
               </span>
               <span className="upload-file-actions">
-                <button
-                  type="button"
-                  className="btn btn--small"
+                <IconButton
+                  size="sm"
                   onClick={() => move(index, -1)}
                   disabled={uploading || index === 0}
-                  aria-label="앞으로"
+                  aria-label={`${f.file.name} 앞으로 이동`}
+                  title="앞으로"
                 >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--small"
+                  <IconArrowUp size={15} />
+                </IconButton>
+                <IconButton
+                  size="sm"
                   onClick={() => move(index, 1)}
                   disabled={uploading || index === files.length - 1}
-                  aria-label="뒤로"
+                  aria-label={`${f.file.name} 뒤로 이동`}
+                  title="뒤로"
                 >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--small"
+                  <IconArrowDown size={15} />
+                </IconButton>
+                <IconButton
+                  size="sm"
+                  danger
                   onClick={() => remove(f.id)}
                   disabled={uploading}
-                  aria-label="제거"
+                  aria-label={`${f.file.name} 제거`}
+                  title="제거"
                 >
-                  ✕
-                </button>
+                  <IconClose size={15} />
+                </IconButton>
               </span>
             </li>
           ))}
@@ -178,31 +192,43 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
       )}
 
       <div className="upload-submit">
-        <input
-          className="upload-title"
-          placeholder="문서 제목 (기본: 첫 파일명)"
-          value={title}
-          maxLength={200}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            setTitleTouched(true);
-          }}
-          disabled={uploading}
-        />
-        <button
-          type="submit"
-          className="btn btn--brand"
-          disabled={uploading || files.length === 0}
-        >
-          {uploading
-            ? `업로드 중 ${Math.round((progress ?? 0) * 100)}%`
-            : `문서 만들기 (${files.length})`}
-        </button>
+        <label className="form-field upload-title-field">
+          <span className="form-field-label">
+            문서 제목 <small>비우면 첫 파일명 사용</small>
+          </span>
+          <input
+            placeholder="예: 주문 취소 정책 화면정의서"
+            value={title}
+            maxLength={200}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              setTitleTouched(true);
+            }}
+            disabled={uploading}
+          />
+        </label>
+        <Button type="submit" variant="brand" disabled={uploading || files.length === 0}>
+          {uploading ? `업로드 중 ${percent}%` : `문서 만들기 (${files.length})`}
+        </Button>
       </div>
-      {uploading && progress === 1 && (
-        <p className="muted">서버에서 페이지를 처리하는 중… (PDF는 시간이 걸릴 수 있음)</p>
+
+      {uploading && (
+        <div className="upload-progress" role="status" aria-live="polite">
+          <div className="progress-track">
+            <div className="progress-bar" style={{ width: `${percent}%` }} />
+          </div>
+          <div className="upload-progress-meta">
+            <span>
+              {progress === 1
+                ? '서버에서 페이지를 처리하는 중… (PDF는 시간이 걸릴 수 있음)'
+                : '파일을 전송하는 중…'}
+            </span>
+            <span>{percent}%</span>
+          </div>
+        </div>
       )}
-      {error && <p className="form-error">{error}</p>}
+
+      {error && <FormError message={error} />}
     </form>
   );
 }
