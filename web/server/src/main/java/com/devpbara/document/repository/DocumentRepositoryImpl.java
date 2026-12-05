@@ -1,5 +1,7 @@
 package com.devpbara.document.repository;
 
+import com.devpbara.common.error.BusinessException;
+import com.devpbara.common.error.ErrorCode;
 import com.devpbara.document.domain.DocId;
 import com.devpbara.document.domain.Document;
 import com.devpbara.document.mapper.DocumentMapper;
@@ -9,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +22,7 @@ public class DocumentRepositoryImpl implements DocumentRepository {
     private final DocumentJpaRepository jpaRepository;
     private final DocumentMapper mapper;
     private final EntityManager entityManager;
+    private final JdbcClient jdbcClient;
 
     @Override
     public DocId nextId() {
@@ -81,13 +85,62 @@ public class DocumentRepositoryImpl implements DocumentRepository {
         return mapper.toDomain(entity);
     }
 
+    @Override
+    @Transactional
+    public Document saveWithPages(Document document, int previousPageCount, List<PageSearchText> searchTexts) {
+        DocumentJpaEntity entity = jpaRepository.findWithPagesById(document.getId().value())
+                .map(existing -> {
+                    if (existing.getDeletedAt() != null || existing.getPages().size() != previousPageCount) {
+                        throw new BusinessException(ErrorCode.CONFLICT, "업로드 중 문서가 변경되었습니다. 다시 시도하세요.");
+                    }
+                    // 페이지 업로드는 동시 제목 변경을 덮어쓰지 않는다.
+                    existing.update(existing.getTitle(), existing.getProjectId(), document.getUpdatedAt(), null);
+                    appendPages(existing, document);
+                    return existing;
+                })
+                .orElseGet(() -> jpaRepository.save(mapper.toNewEntity(document)));
+        if (!searchTexts.isEmpty()) {
+            jpaRepository.flush();
+            for (PageSearchText text : searchTexts) {
+                jdbcClient.sql("""
+                        INSERT INTO page_search (document_id, page_number, search_text)
+                        VALUES (:docId, :pageNumber, :text)
+                        """)
+                        .param("docId", entity.getId())
+                        .param("pageNumber", text.pageNumber())
+                        .param("text", text.text())
+                        .update();
+            }
+        }
+        return mapper.toDomain(entity);
+    }
+
+    @Override
+    public List<Integer> findSearchablePages(DocId id) {
+        return jdbcClient.sql("""
+                SELECT page_number FROM page_search WHERE document_id = :docId ORDER BY page_number
+                """).param("docId", id.value()).query(Integer.class).list();
+    }
+
+    @Override
+    public List<PageSearchText> findPageSearchTexts(DocId id) {
+        return jdbcClient.sql("""
+                SELECT page_number, search_text FROM page_search WHERE document_id = :docId
+                """).param("docId", id.value())
+                .query((row, rowNumber) -> new PageSearchText(row.getInt(1), row.getString(2))).list();
+    }
+
     /** 관리 중인 엔티티에 변경을 반영한다. 페이지는 추가만 가능하므로(C-10) 늘어난 페이지만 붙인다. */
     private DocumentJpaEntity applyChanges(DocumentJpaEntity entity, Document document) {
         entity.update(document.getTitle(), document.getProjectId(), document.getUpdatedAt(), document.getDeletedAt());
+        appendPages(entity, document);
+        return entity;
+    }
+
+    private void appendPages(DocumentJpaEntity entity, Document document) {
         document.getPages().stream()
                 .skip(entity.getPages().size())
                 .map(mapper::toPageEntity)
                 .forEach(entity::addPage);
-        return entity;
     }
 }

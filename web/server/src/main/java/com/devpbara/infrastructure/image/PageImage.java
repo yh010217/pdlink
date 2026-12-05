@@ -5,5 +5,8 @@ package com.devpbara.infrastructure.image;
  *
  * @param extension 저장 확장자 (png, jpg, gif, webp)
  */
-public record PageImage(byte[] content, String extension, int width, int height) {
+public record PageImage(byte[] content, String extension, int width, int height, String searchText) {
+    public PageImage(byte[] content, String extension, int width, int height) {
+        this(content, extension, width, height, null);
+    }
 }

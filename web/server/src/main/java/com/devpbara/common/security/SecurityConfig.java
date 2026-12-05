@@ -12,6 +12,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -44,6 +45,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @Configuration
 public class SecurityConfig {
 
+    private static final RequestMatcher MCP_PATH = PathPatternRequestMatcher.pathPattern("/api/mcp");
+
     /** 토큰 없이 접근 가능한 경로. 이 경로에서는 Authorization 헤더를 무시한다(만료 토큰이 붙어도 통과). */
     private static final RequestMatcher PUBLIC_PATHS = new OrRequestMatcher(
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/api/health"),
@@ -69,6 +72,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_PATHS).permitAll()
+                        .requestMatchers(request -> MCP_PATH.matches(request)
+                                && request.getHeader(HttpHeaders.ORIGIN) != null).denyAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         // FE 정적 파일·화면 경로(단일 jar 배포). 화면의 로그인 검사는 FE가, 데이터는 위 API 규칙이 보호
@@ -76,11 +81,9 @@ public class SecurityConfig {
                 .oauth2ResourceServer(oauth -> oauth
                         .bearerTokenResolver(bearerTokenResolver())
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
-                        .authenticationEntryPoint((req, res, e) -> writeError(res, ErrorCode.UNAUTHORIZED,
-                                "로그인이 필요합니다.")))
+                        .authenticationEntryPoint((req, res, e) -> writeUnauthorized(req, res)))
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((req, res, e) -> writeError(res, ErrorCode.UNAUTHORIZED,
-                                "로그인이 필요합니다."))
+                        .authenticationEntryPoint((req, res, e) -> writeUnauthorized(req, res))
                         .accessDeniedHandler((req, res, e) -> writeError(res, ErrorCode.FORBIDDEN,
                                 "권한이 없습니다.")));
         return http.build();
@@ -125,5 +128,12 @@ public class SecurityConfig {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.getWriter().write(ErrorResponse.json(code, message));
+    }
+
+    private static void writeUnauthorized(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (MCP_PATH.matches(request)) {
+            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        }
+        writeError(response, ErrorCode.UNAUTHORIZED, "로그인이 필요합니다.");
     }
 }

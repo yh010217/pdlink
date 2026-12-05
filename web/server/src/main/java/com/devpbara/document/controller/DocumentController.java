@@ -47,8 +47,10 @@ public class DocumentController {
     @ResponseStatus(HttpStatus.CREATED)
     public DocumentResponses.Detail create(@RequestParam String title,
                                            @RequestParam("files") List<MultipartFile> files,
+                                           @RequestParam(defaultValue = "false") boolean requireSearchable,
                                            @AuthenticationPrincipal Jwt jwt) {
-        return documentMapper.toDetail(documentService.create(title, toUploadedFiles(files), LoginUser.from(jwt).id()));
+        return documentMapper.toDetail(documentService.create(title, toUploadedFiles(files), LoginUser.from(jwt).id(),
+                requireSearchable));
     }
 
     @GetMapping("/{docId}")

@@ -26,6 +26,7 @@ public enum ErrorCode {
     UNSUPPORTED_FILE(400),
     FILE_TOO_LARGE(413),
     FILE_NOT_FOUND(404),
+    OCR_REQUIRED(422),
 
     // 스펙(핀)
     SPEC_NOT_FOUND(404),

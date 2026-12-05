@@ -21,6 +21,16 @@ spring:
       # 파일 1개 / 요청 전체 상한. 세부 제한(PDF 페이지 수 등)은 devpbara.upload
       max-file-size: 50MB
       max-request-size: 200MB
+  ai:
+    mcp:
+      server:
+        enabled: ${MCP_ENABLED:false}
+        name: devpbara
+        protocol: STATELESS
+        capabilities:
+          resource: false
+          prompt: false
+          completion: false
 
 server:
   port: ${SERVER_PORT:8085}

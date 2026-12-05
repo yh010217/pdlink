@@ -6,6 +6,7 @@ import com.devpbara.document.domain.DocId;
 import com.devpbara.document.domain.Document;
 import com.devpbara.document.repository.DocumentRepository;
 import com.devpbara.document.repository.DocumentSummary;
+import com.devpbara.document.repository.PageSearchText;
 import com.devpbara.infrastructure.image.PageImage;
 import com.devpbara.infrastructure.storage.FileStorage;
 import java.io.ByteArrayInputStream;
@@ -48,8 +49,11 @@ public class DocumentService {
         return findActive(docId);
     }
 
-    public Document create(String title, List<UploadedFile> files, Long userId) {
+    public Document create(String title, List<UploadedFile> files, Long userId, boolean requireSearchable) {
         List<PageImage> images = pageImageConverter.convert(files);
+        if (requireSearchable && images.stream().noneMatch(image -> image.searchText() != null)) {
+            throw new BusinessException(ErrorCode.OCR_REQUIRED, "검색할 텍스트가 없습니다. 검색 가능한 PDF를 올려 주세요.");
+        }
         LocalDateTime now = LocalDateTime.now(clock);
         Document document = Document.create(documentRepository.nextId(), title, userId, now);
         return saveWithPages(document, images, now);
@@ -78,15 +82,20 @@ public class DocumentService {
     }
 
     private Document saveWithPages(Document document, List<PageImage> images, LocalDateTime now) {
+        int previousPageCount = document.totalPages();
         List<String> savedKeys = new ArrayList<>();
+        List<PageSearchText> searchTexts = new ArrayList<>();
         try {
             for (PageImage image : images) {
                 String key = newImageKey(document.getId(), image.extension());
                 fileStorage.save(key, new ByteArrayInputStream(image.content()));
                 savedKeys.add(key);
-                document.addPage(key, image.width(), image.height(), now);
+                var page = document.addPage(key, image.width(), image.height(), now);
+                if (image.searchText() != null) {
+                    searchTexts.add(new PageSearchText(page.pageNumber(), image.searchText()));
+                }
             }
-            return documentRepository.save(document);
+            return documentRepository.saveWithPages(document, previousPageCount, searchTexts);
         } catch (RuntimeException e) {
             savedKeys.forEach(this::deleteQuietly);
             throw e;

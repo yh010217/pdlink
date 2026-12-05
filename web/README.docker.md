@@ -65,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File web/scripts/run-local.ps1
 
 스크립트가 `web/.env.local`의 DB 설정을 읽어 local 프로필로 실행합니다. 기본 프로필인 nodb는 DB를 사용하지 않으므로 이 명령을 사용합니다.
 
-첫 실행 시 `web/server/src/main/resources/db/migration/V1~V3__*.sql`이 순서대로 적용됩니다. 서버 시작과 시드 생성 로그를 확인합니다. API 기본 주소는 `http://localhost:8085`입니다. 문서가 없는 DB에는 샘플 문서 1개, 페이지 3개, 핀 3개가 만들어집니다.
+첫 실행 시 `web/server/src/main/resources/db/migration/V1~V4__*.sql`이 순서대로 적용됩니다. 서버 시작과 시드 생성 로그를 확인합니다. API 기본 주소는 `http://localhost:8085`입니다. 문서가 없는 DB에는 샘플 문서 1개, 페이지 3개, 핀 3개가 만들어집니다.
 
 ## 5. DB와 API 확인
 
@@ -88,9 +88,9 @@ exit;
 
 예상 결과:
 
-- users, documents, pages, specs, gitlab_projects, spec_links, flyway_schema_history
+- users, documents, pages, specs, gitlab_projects, spec_links, page_search, flyway_schema_history
 - 시퀀스 document_seq, spec_seq
-- Flyway 버전 1, 2, 3의 success가 모두 1
+- Flyway 버전 1, 2, 3, 4의 success가 모두 1
 - 새 local DB 기준 문서 1개, 페이지 3개, 핀 3개
 
 ```powershell

@@ -20,4 +20,10 @@ public interface DocumentRepository {
 
     /** 신규면 생성, 기존이면 변경 사항(제목, 삭제, 추가된 페이지)을 반영한다. */
     Document save(Document document);
+
+    Document saveWithPages(Document document, int previousPageCount, List<PageSearchText> searchTexts);
+
+    List<Integer> findSearchablePages(DocId id);
+
+    List<PageSearchText> findPageSearchTexts(DocId id);
 }

@@ -45,6 +45,7 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | `JWT_SECRET` | 개발용 값 | access token 서명 키 (32자 이상). **운영 필수 교체** |
 | `ACCESS_TOKEN_TTL` | `12h` | access token 유효 기간 |
 | `AUTH_APPROVAL_REQUIRED` | `false` | true면 관리자 승인 전 회원 로그인 불가 (C-21) |
+| `MCP_ENABLED` | `false` | `true`이면 `/api/mcp` 제공. 기존 JWT가 필요한 네이티브 MCP 클라이언트용 |
 | `FILE_URL_SECRET` | 개발용 값 | 이미지 URL 서명 키 (32자 이상). **운영 필수 교체** |
 | `GITLAB_URL` / `GITLAB_TOKEN` | (빈 값) | Step 3 GitLab 연동. 비면 GitLab 기능만 꺼짐 |
 | `GITLAB_WEBHOOK_SECRET` | (빈 값) | Webhook Secret token. 비면 Webhook 거부 |
@@ -64,7 +65,7 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | GET | `/api/admin/users?status=PENDING` | (ADMIN) 회원 목록 |
 | POST | `/api/admin/users/{id}/approve` | (ADMIN) 승인 |
 | GET | `/api/documents` | 문서 목록 (핀 개수, 썸네일) |
-| POST | `/api/documents` | multipart `title` + `files`(이미지/PDF 여러 개, 순서 = 페이지 순서) |
+| POST | `/api/documents` | multipart `title` + `files`(이미지/PDF 여러 개, 순서 = 페이지 순서). 선택 `?requireSearchable=true`: 추출한 텍스트가 없으면 `422 OCR_REQUIRED`, 문서 미등록 |
 | GET | `/api/documents/{DOC-n}` | 문서 + 페이지 |
 | POST | `/api/documents/{DOC-n}/pages` | multipart `files` → 맨 뒤에 페이지 추가 |
 | PATCH | `/api/documents/{DOC-n}` | `{title}` |
@@ -81,6 +82,15 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | POST | `/api/admin/gitlab/projects` | (ADMIN) `{path, branch?}` 등록 + 전체 스캔 |
 | POST | `/api/admin/gitlab/projects/{id}/scan` | (ADMIN) 전체 재스캔 |
 
+## MCP와 Skill (T1-21/22)
+
+1. MariaDB를 사용하는 프로필(`local` 또는 `prod`)에서 `MCP_ENABLED=true`로 실행한다. Flyway V4가 페이지 검색 테이블을 생성한다.
+2. `POST /api/auth/login`에서 받은 `accessToken`을 클라이언트의 비밀 설정에 넣는다. 연결 방식은 **Streamable HTTP**, URL은 `http://localhost:8085/api/mcp`, 헤더는 `Authorization: Bearer <accessToken>`이다. 기존 로그인 토큰 만료 시 다시 발급받는다. 브라우저에서 `Origin`을 보내는 직접 호출은 허용하지 않는다.
+3. [`skills/devpbara-spec`](../../skills/devpbara-spec/SKILL.md) 폴더를 에이전트가 읽는 Skill 경로에 둔다. 새 PDF를 Skill에서 업로드한다면 같은 서버 URL·토큰을 셸 환경(`DEVPBARA_SERVER_URL`, `DEVPBARA_ACCESS_TOKEN`)으로 전달한다. 웹에서 업로드한 뒤 `DOC-n`만 넘겨도 된다.
+4. 예: “`DOC-12`에서 주문 취소 요구사항을 찾아 SPEC 찍어줘.” 도구는 `get_document`, `search_document`, `get_page_image`, `list_specs`, `create_spec`이다. 이미지 도구는 이미지 콘텐츠와 원본 URL을 함께 반환한다.
+
+문서 검색은 새로 업로드하거나 추가한 PDF에서 추출한 페이지 텍스트를 사용한다. 기존 문서는 원본 PDF가 저장되어 있지 않아 자동 색인하지 않는다. 기존 문서의 페이지 번호를 알고 있으면 검색 없이 이미지 조회와 핀 생성은 가능하다. 검색 결과가 없는 경우와 검색 가능한 텍스트가 없는 경우는 별도로 표시한다.
+
 ## 패키지
 
 ```
@@ -92,6 +102,7 @@ com.devpbara
 ├── auth/                  회원가입·로그인, TokenIssuer(I/F)
 ├── user/                  회원 도메인, 관리자 승인 API
 ├── document/              문서·페이지, 업로드(PageImageConverter)
+├── mcp/controller          페이지 검색·이미지·SPEC 도구 (Spring AI)
 ├── spec/                  핀
 ├── file/                  서명된 파일 URL 발급·제공
 ├── gitlab/                Step 3: GitLab 프로젝트·스캔·Webhook·연결된 코드
@@ -103,5 +114,6 @@ com.devpbara
 
 - `documents.id` = `DOC-{id}`, `specs.id` = `SPEC-{id}` — DB 시퀀스(`document_seq`, `spec_seq`)로 저장 전에 발급
 - `pages`: `(document_id, page_number)` 유니크, 추가만 가능
+- `page_search`: 추출 텍스트가 있는 페이지에만 저장. `pages`에 `(document_id, page_number)` 복합 FK
 - `specs` → `pages` 복합 FK, 좌표 0~1 CHECK 제약, soft delete(`deleted_at`)
 - 근거는 [`tasks/JUDGMENTS.md`](../../tasks/JUDGMENTS.md) T1-02 항목
