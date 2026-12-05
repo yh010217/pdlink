@@ -199,21 +199,19 @@
   --viewer-thumb-hover: var(--color-brand-sky);
   --viewer-thumb-active: var(--color-interactive);
 
-  /* 핀(영역 박스) — 선명한 실선 + 대비 링 + 절제된 틴트 */
+  /* 핀(영역 박스) — 내부 투명 + 점선 테두리 (비활성 연한 갈색, 활성 푸른색) */
   --pin-border-width: 2px;
-  --pin-color: color-mix(in srgb, var(--color-capy-brown) 84%, var(--color-dark-brown));
-  --pin-fill: rgba(213, 152, 89, 0.06);
-  --pin-fill-hover: rgba(213, 152, 89, 0.13);
-  --pin-halo: rgba(255, 255, 255, 0.86);
+  --pin-color: color-mix(in srgb, var(--color-capy-brown) 82%, transparent);
+  --pin-color-hover: var(--color-capy-brown-hover);
+  --pin-halo: rgba(255, 255, 255, 0.85);
   --pin-label-bg: var(--palette-brown-400);
   --pin-label-text: var(--palette-gray-800);
   --pin-active-color: var(--palette-sky-700);
-  --pin-active-fill: rgba(49, 127, 157, 0.09);
   --pin-active-ring: rgba(49, 127, 157, 0.22);
+  --pin-active-glow: rgba(49, 127, 157, 0.32);
   --pin-active-label-text: var(--palette-white);
-  --pin-ripple-color: rgba(49, 127, 157, 0.55);
-  --pin-sheen-fill: rgba(162, 217, 238, 0.34);
-  --pin-spotlight-shade: rgba(24, 32, 38, 0.26);
+  --pin-sheen-fill: rgba(162, 217, 238, 0.28);
+  --pin-spotlight-shade: rgba(24, 32, 38, 0.24);
 }
 
 /*
