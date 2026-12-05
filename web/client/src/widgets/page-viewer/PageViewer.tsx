@@ -12,6 +12,7 @@ import type { Spec, SpecPosition } from '@/entities/spec';
 import { BoxDrawLayer } from '@/features/create-spec';
 import { SpecBoxEditor } from '@/features/edit-spec';
 import { isTypingTarget } from '@/shared/lib';
+import { IconChevronLeft, IconChevronRight } from '@/shared/ui';
 
 export interface PinHighlight {
   specId: string;
@@ -21,38 +22,25 @@ export interface PinHighlight {
 
 interface PageViewerProps {
   document: DocumentDetail;
-  /** 현재 페이지(URL). 화면에 보이는 페이지와 다르면 그 페이지로 스크롤한다 (목차 클릭, 딥링크, 뒤로가기) */
   pageNumber: number;
-  /** 명시적 페이지 이동 요청 (키보드 ←/→) */
   onPageChange: (pageNumber: number) => void;
-  /** 스크롤 등으로 화면에 가장 많이 보이는 페이지가 바뀜 (이 경우 다시 스크롤하지 않는다) */
   onVisiblePageChange: (pageNumber: number) => void;
-  /** 문서의 모든 핀 */
   specs: Spec[];
   selectedSpecId: string | null;
   hoveredSpecId: string | null;
-  /** 선택할 때 영역을 강조한다. 링크로 열면 주변도 잠시 어둡게 한다. */
   highlight: PinHighlight | null;
-  /** 뷰어에서 핀 클릭 (핀이 있는 페이지는 이미 화면에 보이므로 스크롤하지 않는다) */
   onSelectSpec: (spec: Spec) => void;
-  /** 핀 추가 모드 (없으면 읽기 전용) */
   drawMode?: boolean;
   onDrawn?: (pageNumber: number, position: SpecPosition) => void;
-  /** 선택된 핀 이동/리사이즈 저장 (없으면 이동 불가 — embed 등 읽기 전용) */
   onMoveSpec?: (specId: string, position: SpecPosition) => void;
-  /** 키보드 ←/→ 페이지 이동 (다이얼로그 열려 있을 땐 끈다) */
   keyboardEnabled: boolean;
-  /** 서명된 이미지 URL 만료 등으로 이미지 로딩 실패 시 */
   onImageError: () => void;
 }
 
-/** 페이지로 스크롤할 때 위쪽 여백(px) */
 const SCROLL_MARGIN = 24;
 
 /**
- * 세로 스크롤 뷰어 (T1-06 → T1-15). 모든 페이지를 위아래로 이어 보여 주고, 핀 오버레이·박스 그리기는 페이지마다 붙는다.
- * 오버레이는 이미지와 같은 크기의 컨테이너 안에서 % 좌표로 그려 창 크기가 바뀌어도 위치가 맞는다.
- * 페이지 크기(width/height)로 자리를 먼저 잡아 두므로 이미지가 늦게 로딩돼도 스크롤 위치가 흔들리지 않는다.
+ * 세로 스크롤 뷰어: 스튜디오 데스크 캔버스 + 페이지 시트 + 핀 오버레이 + 하단 중앙 플로팅 HUD.
  */
 export function PageViewer({
   document,
@@ -73,9 +61,7 @@ export function PageViewer({
   const total = document.totalPages;
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRefs = useRef(new Map<number, HTMLDivElement>());
-  /** 화면 기준 현재 페이지. URL(pageNumber)과 다를 때만 스크롤 이동한다 */
   const visiblePage = useRef<number | null>(null);
-  /** 코드로 스크롤한 위치 — 이 위치에서 난 scroll 이벤트는 현재 페이지 계산에서 무시 */
   const programmaticTop = useRef<number | null>(null);
   const frame = useRef(0);
   const [playedHighlight, setPlayedHighlight] = useState<PinHighlight | null>(null);
@@ -90,7 +76,6 @@ export function PageViewer({
     return map;
   }, [specs]);
 
-  /** 폭이 바뀌면(창 크기, 목차·패널 접기) 페이지 높이도 바뀌므로 "현재 페이지 안의 위치 비율"을 기억해 복원한다 */
   const anchor = useRef<{ page: number; ratio: number } | null>(null);
 
   const saveAnchor = useCallback(() => {
@@ -131,14 +116,12 @@ export function PageViewer({
     return () => observer.disconnect();
   }, [scrollStageTo, total]);
 
-  /** 스크롤 없이 현재 페이지만 바꾼다 (이미 보이는 페이지에서 핀 클릭/그리기) */
   const adoptPage = (n: number) => {
     if (visiblePage.current === n) return;
     visiblePage.current = n;
     onVisiblePageChange(n);
   };
 
-  // URL 페이지가 화면 페이지와 다르면 그 페이지 맨 위로 이동
   useLayoutEffect(() => {
     if (visiblePage.current === pageNumber) return;
     const stage = stageRef.current;
@@ -148,7 +131,6 @@ export function PageViewer({
     scrollStageTo(offsetInStage(stage, sheet) - SCROLL_MARGIN);
   }, [pageNumber, scrollStageTo]);
 
-  // 화면을 그리기 전에 스크롤을 마쳐 새 강조 효과가 도착한 위치에서 시작되도록 한다.
   const highlightPage =
     highlight && highlight.source !== 'canvas' && highlight.specId === selectedSpecId
       ? specs.find((spec) => spec.specId === highlight.specId)?.pageNumber
@@ -205,7 +187,6 @@ export function PageViewer({
     const selected = spec.specId === selectedSpecId;
     const emphasis = selected && highlight?.specId === spec.specId ? highlight : null;
     const isLink = emphasis?.source === 'link';
-    // 효과만 다시 마운트해 같은 핀을 재선택해도 버튼 포커스와 편집 상태를 보존한다.
     const accent = emphasis && emphasis !== playedHighlight && (
       <span
         key={emphasis.nonce}
@@ -313,25 +294,46 @@ export function PageViewer({
           ))}
         </div>
       </div>
-      <div className="viewer-indicator" aria-live="polite">
-        {pageNumber} / {total}
+
+      {/* 캔버스 정중앙 하단 플로팅 페이지 HUD */}
+      <div className="viewer-hud" aria-label="페이지 이동">
+        <button
+          type="button"
+          className="viewer-hud-btn"
+          disabled={pageNumber <= 1}
+          onClick={() => onPageChange(pageNumber - 1)}
+          aria-label="이전 페이지"
+          title="이전 페이지 (←)"
+        >
+          <IconChevronLeft size={15} />
+        </button>
+        <span className="viewer-hud-page" aria-live="polite">
+          {pageNumber} / {total}
+        </span>
+        <button
+          type="button"
+          className="viewer-hud-btn"
+          disabled={pageNumber >= total}
+          onClick={() => onPageChange(pageNumber + 1)}
+          aria-label="다음 페이지"
+          title="다음 페이지 (→)"
+        >
+          <IconChevronRight size={15} />
+        </button>
       </div>
     </div>
   );
 }
 
-/** 페이지 비율로 자리를 미리 잡는다 (크기 정보가 없으면 이미지 원래 크기를 따른다) */
 function aspectStyle(page: DocumentPage): CSSProperties | undefined {
   if (!(page.width > 0 && page.height > 0)) return undefined;
   return { aspectRatio: `${page.width} / ${page.height}` };
 }
 
-/** 스크롤 컨테이너 안에서 요소의 위쪽 위치(스크롤 좌표) */
 function offsetInStage(stage: HTMLElement, el: HTMLElement): number {
   return el.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
 }
 
-/** 화면에 가장 많이 보이는 페이지 (같으면 앞 페이지) */
 function mostVisiblePage(
   stage: HTMLElement,
   sheets: Map<number, HTMLElement>,

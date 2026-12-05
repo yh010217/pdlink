@@ -20,7 +20,6 @@ import {
   IconButton,
   IconFiles,
   IconPin,
-  IconPlus,
   LoadingState,
   Modal,
   toast,
@@ -30,8 +29,7 @@ import { PageViewer, type PinHighlight } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
 
 /**
- * 문서 뷰어 (T1-06 ~ T1-10, 레이아웃 T1-15).
- * 좌측 목차 · 가운데 세로 스크롤 페이지 · 우측 핀 목록. 목차/핀 목록은 접을 수 있다.
+ * 문서 뷰어: 풀폭 상단 바 + 3단 워크스페이스(슬림 목차 · 스튜디오 캔버스 · 마스터-디테일 핀 인스펙터).
  */
 export function DocumentViewerPage() {
   const { docId = '' } = useParams();
@@ -64,7 +62,6 @@ function DocumentViewer({ docId }: { docId: string }) {
   const highlightParam = searchParams.get('highlight');
   const dialogOpen = draft !== null || issued !== null || editing !== null;
 
-  // ---- 데이터 로딩 ----
   const loadDocument = useCallback(() => {
     return fetchDocument(docId)
       .then((doc) => {
@@ -77,7 +74,6 @@ function DocumentViewer({ docId }: { docId: string }) {
       });
   }, [docId]);
 
-  // 핀 목록을 받은 뒤 URL의 대상을 선택한다. 이력의 각 링크에서 강조를 한 번만 시작한다.
   const highlightEntry = highlightParam ? location.key : null;
   const [handledLink, setHandledLink] = useState<{
     entry: string | null;
@@ -123,7 +119,6 @@ function DocumentViewer({ docId }: { docId: string }) {
     void loadDocument();
   }, [loadDocument]);
 
-  // ---- 페이지 이동 ----
   const goToPage = useCallback(
     (n: number, highlightSpecId?: string) => {
       const next = new URLSearchParams();
@@ -157,7 +152,6 @@ function DocumentViewer({ docId }: { docId: string }) {
     }
   };
 
-  // ---- 핀 추가 모드: P 키 토글 ----
   useEffect(() => {
     if (dialogOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -179,7 +173,6 @@ function DocumentViewer({ docId }: { docId: string }) {
       });
   };
 
-  // ---- 렌더 ----
   if (loadError) {
     return (
       <section className="notice">
@@ -198,115 +191,129 @@ function DocumentViewer({ docId }: { docId: string }) {
     return <LoadingState label="문서를 불러오는 중…" centered />;
   }
 
-  return (
-    <section className={`viewer-page${tocOpen ? '' : ' viewer-page--toc-closed'}`}>
-      {tocOpen && (
-        <PageToc pages={document.pages} currentPage={pageNumber} onSelect={(n) => goToPage(n)} />
-      )}
+  const workspaceClass = [
+    'viewer-workspace',
+    !tocOpen && 'viewer-workspace--toc-closed',
+    !panelOpen && 'viewer-workspace--panel-closed',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-      <div className="viewer-main">
-        <div className="viewer-header">
-          <div className="viewer-header-start">
-            <IconButton
-              size="lg"
-              active={tocOpen}
-              onClick={() => setTocOpen((v) => !v)}
-              title={tocOpen ? '목차 접기' : `목차 펼치기 (${pageNumber} / ${document.totalPages})`}
-              aria-label={tocOpen ? '목차 접기' : '목차 펼치기'}
-              aria-expanded={tocOpen}
-              aria-pressed={tocOpen}
-            >
-              <IconFiles size={20} />
-            </IconButton>
-          </div>
+  return (
+    <section className="viewer-page">
+      <header className="viewer-header">
+        <div className="viewer-header-left">
+          <IconButton
+            size="lg"
+            active={tocOpen}
+            onClick={() => setTocOpen((v) => !v)}
+            title={tocOpen ? '페이지 목차 접기' : `페이지 목차 펼치기 (${pageNumber}/${document.totalPages})`}
+            aria-label={tocOpen ? '페이지 목차 접기' : '페이지 목차 펼치기'}
+            aria-expanded={tocOpen}
+            aria-pressed={tocOpen}
+          >
+            <IconFiles size={18} />
+          </IconButton>
+          <span className="viewer-header-divider" aria-hidden="true" />
           <h1 className="viewer-title" title={document.title}>
             <span className="viewer-title-text">{document.title}</span>
             <span className="doc-id">{document.docId}</span>
           </h1>
-          <div className="viewer-actions">
-            <AddPagesButton
-              docId={docId}
-              onAdded={setDocument}
-              pasteEnabled={!dialogOpen}
-              className="btn btn--ghost"
-            />
-            <Button
-              variant={drawMode ? 'selected' : 'outline'}
-              icon={drawMode ? <IconPin size={16} /> : <IconPlus size={16} />}
-              className="viewer-pin-add"
-              onClick={() => setDrawMode((v) => !v)}
-              title={drawMode ? '페이지에서 영역을 드래그하세요 (Esc 종료)' : '핀 추가 모드 (P)'}
-              aria-pressed={drawMode}
-            >
-              {drawMode ? '핀 추가 중' : '핀 추가 (P)'}
-            </Button>
-            <IconButton
-              size="lg"
-              active={panelOpen}
-              className="viewer-panel-toggle"
-              onClick={() => {
-                setPanelOpen((v) => !v);
-                setHoveredSpecId(null);
-              }}
-              title={panelOpen ? '핀 목록 접기' : `핀 목록 펼치기 (전체 ${specs.length})`}
-              aria-label={panelOpen ? '핀 목록 접기' : '핀 목록 펼치기'}
-              aria-expanded={panelOpen}
-              aria-pressed={panelOpen}
-            >
-              <IconPin size={20} />
-            </IconButton>
-          </div>
+          <span className="viewer-page-count">{document.totalPages}페이지</span>
         </div>
 
-        {drawMode && (
-          <div className="viewer-draw-banner" role="status">
-            <span>페이지 위에서 스펙 영역을 드래그하세요</span>
-            <span>
-              <kbd>Esc</kbd> 취소
-            </span>
-            <Button size="sm" variant="ghost" onClick={() => setDrawMode(false)}>
-              종료
-            </Button>
-          </div>
-        )}
-
-        <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
-          <PageViewer
-            document={document}
-            pageNumber={pageNumber}
-            onPageChange={(n) => goToPage(n)}
-            onVisiblePageChange={handleVisiblePageChange}
-            specs={specs}
-            selectedSpecId={selectedSpecId}
-            hoveredSpecId={hoveredSpecId}
-            highlight={highlight}
-            onSelectSpec={handleSelectSpec}
-            drawMode={drawMode && !dialogOpen}
-            onDrawn={(n, position) => setDraft({ pageNumber: n, position })}
-            onMoveSpec={handleMoveSpec}
-            keyboardEnabled={!dialogOpen}
-            onImageError={handleImageError}
+        <div className="viewer-actions">
+          <AddPagesButton
+            docId={docId}
+            onAdded={setDocument}
+            pasteEnabled={!dialogOpen}
+            className="btn btn--ghost"
           />
-          <div className="viewer-side">
-            {panelOpen && (
+          <Button
+            variant={drawMode ? 'selected' : 'outline'}
+            className={`viewer-pin-btn${drawMode ? ' viewer-pin-btn--active' : ''}`}
+            onClick={() => setDrawMode((v) => !v)}
+            title={drawMode ? '페이지에서 영역을 드래그하세요 (Esc 종료)' : '핀 추가 모드 (P)'}
+            aria-pressed={drawMode}
+          >
+            {drawMode ? (
               <>
-                <div className="pane-head">
-                  <strong className="pane-title">
-                    <IconPin size={16} />핀 목록
-                  </strong>
-                  <span className="muted small tabular-nums">{specs.length}</span>
-                </div>
-                <SpecSidePanel
-                  specs={specs}
-                  currentPage={pageNumber}
-                  selectedSpecId={selectedSpecId}
-                  onSelect={handleSelectFromPanel}
-                  onHover={setHoveredSpecId}
-                  onEdit={setEditing}
-                />
+                <span className="viewer-live-dot" aria-hidden="true" />
+                <span>핀 추가 중</span>
+              </>
+            ) : (
+              <>
+                <IconPin size={15} />
+                <span>핀 추가</span>
+                <kbd className="kbd">P</kbd>
               </>
             )}
-          </div>
+          </Button>
+          <span className="viewer-header-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className={`viewer-panel-btn${panelOpen ? ' viewer-panel-btn--active' : ''}`}
+            onClick={() => {
+              setPanelOpen((v) => !v);
+              setHoveredSpecId(null);
+            }}
+            title={panelOpen ? '핀 패널 접기' : `핀 패널 펼치기 (전체 ${specs.length})`}
+            aria-label={panelOpen ? '핀 패널 접기' : '핀 패널 펼치기'}
+            aria-expanded={panelOpen}
+            aria-pressed={panelOpen}
+          >
+            <IconPin size={16} />
+            <span>{specs.length}</span>
+          </button>
+        </div>
+      </header>
+
+      {drawMode && (
+        <div className="viewer-draw-banner" role="status">
+          <span>페이지 위에서 스펙 영역을 드래그하세요</span>
+          <kbd className="kbd">Esc</kbd>
+          <Button size="sm" variant="ghost" onClick={() => setDrawMode(false)}>
+            종료
+          </Button>
+        </div>
+      )}
+
+      <div className={workspaceClass}>
+        {tocOpen ? (
+          <PageToc pages={document.pages} currentPage={pageNumber} onSelect={(n) => goToPage(n)} />
+        ) : (
+          <div aria-hidden="true" />
+        )}
+
+        <PageViewer
+          document={document}
+          pageNumber={pageNumber}
+          onPageChange={(n) => goToPage(n)}
+          onVisiblePageChange={handleVisiblePageChange}
+          specs={specs}
+          selectedSpecId={selectedSpecId}
+          hoveredSpecId={hoveredSpecId}
+          highlight={highlight}
+          onSelectSpec={handleSelectSpec}
+          drawMode={drawMode && !dialogOpen}
+          onDrawn={(n, position) => setDraft({ pageNumber: n, position })}
+          onMoveSpec={handleMoveSpec}
+          keyboardEnabled={!dialogOpen}
+          onImageError={handleImageError}
+        />
+
+        <div className="viewer-side">
+          {panelOpen && (
+            <SpecSidePanel
+              specs={specs}
+              currentPage={pageNumber}
+              selectedSpecId={selectedSpecId}
+              onSelect={handleSelectFromPanel}
+              onClearSelection={() => setSelectedSpecId(null)}
+              onHover={setHoveredSpecId}
+              onEdit={setEditing}
+            />
+          )}
         </div>
       </div>
 

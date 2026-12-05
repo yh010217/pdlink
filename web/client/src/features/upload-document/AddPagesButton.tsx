@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { addPages, type DocumentDetail } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { usePasteFiles } from '@/shared/lib';
-import { ConfirmDialog, IconPlus, toast } from '@/shared/ui';
+import { ConfirmDialog, IconFilePlus, toast } from '@/shared/ui';
 import { filterUploadable, UPLOAD_ACCEPT } from './uploadFiles';
 
 interface AddPagesButtonProps {
@@ -54,7 +54,7 @@ export function AddPagesButton({
         className={`${className} btn--has-icon${progress !== null ? ' btn--disabled' : ''}`}
         title="이미지/PDF/PPTX 선택 또는 Ctrl+V"
       >
-        {progress === null && <IconPlus size={16} />}
+        {progress === null && <IconFilePlus size={15} />}
         {progress === null ? '페이지 추가' : `추가 중 ${Math.round(progress * 100)}%`}
         <input
           type="file"
