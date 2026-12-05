@@ -89,6 +89,9 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | PATCH | `/api/specs/{specId}` | 핀 수정 (name/description/position) | T1-04 |
 | DELETE | `/api/specs/{specId}` | 핀 삭제 (soft) | T1-04 |
 | POST | `/api/mcp` | `MCP_ENABLED=true`에서 JWT 인증 기반 Stateless Streamable HTTP: 문서 검색·이미지·SPEC 도구 | T1-21 |
+| GET, POST | `/api/spaces` | Space 목록·작성 | T1-23 |
+| GET, PUT | `/api/spaces/{id}` | 제목·Markdown·역할 조회 및 revision을 사용한 갱신 | T1-23 |
+| GET | `/api/specs/{specId}/spaces` | 해당 SPEC을 참고하거나 구현 대상으로 삼는 Space | T1-23 |
 
 ## 화면 / 라우트 (초안)
 
@@ -97,6 +100,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/` | 문서 목록 + 업로드 |
 | `/docs/{docId}?page=N&highlight=SPEC-x` | 좌측 목차 + 세로 스크롤 뷰어 + 핀 오버레이 + 우측 핀 목록 (C-35) |
 | `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 (FE 처리) |
+| `/spaces`, `/spaces/{id}` | Space 목록·리뷰용 공유 페이지 |
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
 ## 완료 기준 (DoD)

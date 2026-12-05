@@ -55,6 +55,10 @@ GitLab이 사설 IP로의 Webhook을 막는 경우: 관리자 설정 Admin → S
 
 인식 규칙은 [`tasks/spec-comment-format.md`](../tasks/spec-comment-format.md) (웹 "주석 복사" 형식 + `@spec-id: SPEC-n`).
 
+### Space·SPEC 관련 변경
+
+등록된 GitLab 프로젝트에서는 [`.devpbara/changes/` 연결 기록](../tasks/space-change-user-scenarios.md#파일-형식)도 조회한다. **Space 또는 SPEC → 관련 변경**에서 GitLab 커밋·MR로 이동한다. 이 목록은 페이지에서 조회하며, 추가 MR Webhook은 필요 없다. 토큰이 등록된 브랜치와 MR의 소스 프로젝트를 읽을 수 있어야 리뷰 중인 연결을 표시한다.
+
 ## 문제 해결
 
 - 관리자 화면 상태가 "실패": 메시지 확인 — `401/403` 토큰 권한, `404` 경로·권한, 연결 실패면 `GITLAB_URL`·네트워크

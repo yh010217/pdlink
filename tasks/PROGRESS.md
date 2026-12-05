@@ -11,9 +11,11 @@
 - **T1-21/22**: Spring의 인증된 `/api/mcp`, PDF 페이지 검색(V4), 이미지 조회·SPEC 생성 도구, 공용 Skill을 추가했다. JBR 21로 `assemble compileTestJava` 통과.
 - **T1-21/22 문서**: 로컬 실행·클라이언트 연결 예시, 도구별 입출력과 실제 PDF로 확인할 시나리오를 보강했다.
 - **T1-22**: 기존 Skill에 미지원 기획서의 변환 기준(C-46)을 추가했다. HTML은 검색 가능한 PDF 또는 화면 캡처 후 페이지 지정으로 안내하고, 클라이언트가 도구에 맞춰 변환 방법을 선택한다.
+- **T1-23 / T2-10 / T3-09 / T4-10**: Space·SPEC 역할, `.devpbara/changes/`의 로컬 Git 연결·diff, GitLab의 열린 MR·대상 브랜치 조회를 구현했다. 서버·웹·VS Code 빌드와 IntelliJ IDEA 2025.3.3 플러그인 패키징을 확인했다.
 
 **다음 할 일**
 - (사용자, T1-22) 첫 검증에 사용할 MCP 클라이언트에서 검색 가능한 PDF 업로드, 스캔본 OCR·HTML 변환 안내, 페이지 검색·이미지 확인·SPEC 생성을 확인한다.
+- (사용자) [Space·변경 시나리오](space-change-user-scenarios.md)에 따라 로컬 커밋 연결과 열린 GitLab MR의 변경 표시를 실제 환경에서 확인한다.
 
 **블로커** - 없음.
 

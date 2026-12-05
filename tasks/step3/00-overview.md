@@ -36,6 +36,7 @@ GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ─�
 | POST | `/api/gitlab/webhook` | GitLab Push Hook. 로그인 대신 `X-Gitlab-Token` = `GITLAB_WEBHOOK_SECRET` 검사 |
 | GET | `/api/specs/{specId}/links` | 연결된 코드 목록 (GitLab 라인 URL 포함) |
 | GET | `/api/admin/gitlab/projects` | (ADMIN) 등록된 프로젝트·스캔 상태 |
+| GET | `/api/gitlab/changes?target={id}` | SPEC·Space의 GitLab 변경. MR 상태와 연결의 대상 브랜치 반영 여부를 구분 |
 | POST | `/api/admin/gitlab/projects` | (ADMIN) `{path, branch?}` 등록 + 전체 스캔 |
 | POST | `/api/admin/gitlab/projects/{id}/scan` | (ADMIN) 전체 재스캔 |
 
@@ -56,6 +57,7 @@ GitLab Push ──Webhook(X-Gitlab-Token)──▶ POST /api/gitlab/webhook ─�
 | [T3-06](T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) | P0 | ⚪ |
 | [T3-07](T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) | P0 | ⚪ |
 | [T3-08](T3-08-comment-index-recovery.md) | 주석 인덱스 스캔 & 정합성 복구 (BE) | P1 | ⚪ 대기 (T3-06 BE 통합 후) |
+| [T3-09](T3-09-space-change-links.md) | Space·SPEC의 GitLab 커밋·MR 조회 | P1 | ✅ (실제 GitLab 연동 확인 남음) |
 
 > T3-06/07: 매핑 파일(C-30~C-32, [`../spec-link-file-format.md`](../spec-link-file-format.md))을 스캔해 역방향에 포함. **worktree `../pdlink-web-links`(브랜치 `feature/spec-link-web`)에서 별도 채팅으로 작업** (C-31, J-L-10)
 

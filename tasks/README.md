@@ -46,6 +46,7 @@
 | [T1-20](step1/T1-20-cloudoc-sso.md) | 클라우독 SSO 연동 검토·도입 준비 | P2 | ⚪ 보류 — 계획 작성, 회사 규격·정책 확인 대기 (D-14/15) |
 | [T1-21](step1/T1-21-mcp-spec-tools.md) | Spring MCP — 문서 검색과 SPEC 생성 | P1 | ✅ 구현·빌드 완료, 실제 MCP 연결 확인 대기 |
 | [T1-22](step1/T1-22-mcp-spec-skill.md) | 기획서에서 SPEC 만드는 Skill | P1 | 🟡 Skill 작성·변환 안내 반영 완료, 실제 클라이언트 검증 대기 |
+| [T1-23](step1/T1-23-space.md) | Space 작성·조회와 SPEC 연결 | P1 | ✅ 구현·빌드 완료, 실제 확인 대기 |
 
 ## Step 2 Task 목록
 
@@ -60,6 +61,7 @@
 | [T2-07](step2/T2-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ |
 | [T2-08](step2/T2-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 | [T2-09](step2/T2-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ✅ (실제 IDE 확인 남음) |
+| [T2-10](step2/T2-10-change-links.md) | 커밋·MR 연결과 로컬 변경 조회 | P1 | ✅ (실제 IDE 확인 남음) |
 
 ## Step 3 Task 목록
 
@@ -73,6 +75,7 @@
 | [T3-06](step3/T3-06-mapping-scan.md) | 매핑 파일 스캔 & 연결 저장 (BE) — worktree | P0 | ⚪ |
 | [T3-07](step3/T3-07-mapping-links-ui.md) | 연결된 코드에 매핑 표시 (FE) — worktree | P0 | ⚪ |
 | [T3-08](step3/T3-08-comment-index-recovery.md) | 주석 인덱스 스캔 & 정합성 복구 (BE) | P1 | ⚪ 대기 (T3-06 BE 통합 후) |
+| [T3-09](step3/T3-09-space-change-links.md) | Space·SPEC의 GitLab 커밋·MR 조회 | P1 | ✅ 구현·빌드 완료, 실제 연동 확인 대기 |
 
 T3-06~08은 MCP·Skill의 기획서 → SPEC 흐름을 먼저 검증한 뒤 재검토한다([보류 항목](DEFERRED.md#이번에-미루는-항목), C-44).
 
@@ -89,6 +92,7 @@ T3-06~08은 MCP·Skill의 기획서 → SPEC 흐름을 먼저 검증한 뒤 재�
 | [T4-07](step4/T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ (빌드 확인) |
 | [T4-08](step4/T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 | [T4-09](step4/T4-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ⚪ 대기 |
+| [T4-10](step4/T4-10-change-links.md) | 커밋·MR 연결과 로컬 변경 조회 | P1 | ✅ (실제 IDE 확인 남음) |
 
 공통: 주석 포맷·인식 규칙·테스트 예시표 [`spec-comment-format.md`](spec-comment-format.md) — Step 1~4 모두 이 기준
 
@@ -117,6 +121,10 @@ JSON 미등록 변경 파일도 분석하며 최초 발견·재시작 catch-up�
 | 웹 BE | T3-08 | T3-06 BE 통합 후. T3-07 FE·IDE 인덱스 완료는 필수 의존이 아님 |
 
 기존 심볼 매핑의 형식과 다중 SPEC 연결은 유지한다. 서버는 GitLab JSON을 수정하거나 추가 커밋하지 않는다.
+
+## Space·커밋·MR 연결
+
+[사용자 시나리오와 `.devpbara/changes/` 파일 형식](space-change-user-scenarios.md). 진행 순서: T1-23 Space → T2-10·T4-10 IDE 로컬 연결 → T3-09 GitLab 조회·리뷰 표시. 기존 주석 스캔 후속 작업(T3-06~08)과 독립적이다.
 
 ## 권장 진행 순서 (Step 1)
 

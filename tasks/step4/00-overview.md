@@ -43,6 +43,7 @@ Step 2(VS Code)와 같은 경험을 JetBrains IDE에서: 코드의 `@spec` 주�
 | [T4-07](T4-07-mapping-resolver.md) | 매핑 파일 읽기 & 심볼 위치 찾기 | P0 | ✅ (빌드 확인) |
 | [T4-08](T4-08-mapping-ui.md) | 매핑 표시 & 연결 추가/삭제 | P0 | ✅ (실제 IDE 확인 남음) |
 | [T4-09](T4-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ⚪ 대기 |
+| [T4-10](T4-10-change-links.md) | 커밋·MR 연결과 로컬 변경 조회 | P1 | ✅ (실제 IDE 확인 남음) |
 
 진행 순서: T4-01 → T4-02 → T4-03 → T4-04 → T4-05 → (배포 전) T4-06 · 매핑 파일(C-30): T4-07 → T4-08
 
