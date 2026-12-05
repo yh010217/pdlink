@@ -14,6 +14,7 @@
 - **T1-28**: Space를 ID가 있는 블록 본문으로 전환하고, `![[spec:…]]` 카드와 Space·블록 스레드를 추가했다. Markdown 변환과 MCP 블록 수정 계약을 반영했다. 웹 빌드와 서버 `-PwithClient assemble compileTestJava` 통과.
 - **T1-29**: Space에 여러 기획서의 SPEC을 한번에 삽입하는 선택 창과 원본을 여는 관련 기획서 목록을 추가했다. 웹 빌드와 서버 `-PwithClient assemble compileTestJava` 통과.
 - **로컬 백엔드**: 기존 데모 DB를 사용해 새 빌드로 재시작했다. 기동 과정에서 T1-28의 Flyway V7~V10 적용을 확인했다.
+- **데모 페이지 이미지 복구**: 데모 DB의 원본 페이지 이미지 4개를 데모 작업 트리에서 `web/server/data/space-demo-storage`로 복사했다. 데모 DB로 실행할 때 이 경로를 `--devpbara.storage.root`로 지정한다.
 
 **다음 할 일**
 - (사용자, T1-27) 별표 등록·해제, 새로고침 후 유지, 두 계정의 목록 분리, 접힌 사이드바에서 별표 목록이 열리는지 확인한다.
