@@ -43,7 +43,7 @@ public final class SpecPanelService implements Disposable {
     private final JPanel root = new JPanel(new BorderLayout());
     private final JComponent placeholder;
     private SpecBrowser browser;
-    private String selectedSpec;
+    private String selectedTarget;
 
     public SpecPanelService(Project project) {
         this.project = project;
@@ -90,7 +90,7 @@ public final class SpecPanelService implements Disposable {
                 replaceBrowser(new SpecBrowser(settings.serverUrl(), settings.serverOrigin(), new BrowserCallbacks()));
             }
             browser.show(specId, currentTheme());
-            selectedSpec = specId;
+            selectedTarget = specId;
             setTitle(toolWindow, specId);
         });
     }
@@ -118,7 +118,7 @@ public final class SpecPanelService implements Disposable {
             Disposer.register(this, next);
             root.add(next.component(), BorderLayout.CENTER);
             var changes = new JButton("로컬 관련 변경…");
-            changes.addActionListener(e -> ChangeActions.browse(project, selectedSpec));
+            changes.addActionListener(e -> ChangeActions.browse(project, selectedTarget));
             root.add(changes, BorderLayout.SOUTH);
         } else {
             root.add(placeholder, BorderLayout.CENTER);
@@ -127,9 +127,9 @@ public final class SpecPanelService implements Disposable {
         root.repaint();
     }
 
-    private void setTitle(ToolWindow toolWindow, String specId) {
+    private void setTitle(ToolWindow toolWindow, String title) {
         for (Content content : toolWindow.getContentManager().getContents()) {
-            if (content.getComponent() == root) content.setDisplayName(specId);
+            if (content.getComponent() == root) content.setDisplayName(title);
         }
     }
 
@@ -159,12 +159,13 @@ public final class SpecPanelService implements Disposable {
         }
 
         @Override
-        public void specChanged(String specId) {
+        public void contentChanged(SpecBrowser source, String targetId) {
             ApplicationManager.getApplication().invokeLater(() -> {
+                if (project.isDisposed() || source != browser) return;
                 ToolWindow toolWindow = ToolWindowManager.getInstance(project).getToolWindow(Devpbara.TOOL_WINDOW_ID);
                 if (toolWindow != null) {
-                    selectedSpec = specId;
-                    setTitle(toolWindow, specId);
+                    selectedTarget = targetId;
+                    if (targetId != null) setTitle(toolWindow, targetId);
                 }
             });
         }

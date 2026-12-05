@@ -35,7 +35,7 @@ final class SpecBrowser implements Disposable {
     interface Callbacks {
         void loginRequired(SpecBrowser browser);
 
-        void specChanged(String specId);
+        void contentChanged(SpecBrowser source, String targetId);
     }
 
     private final String serverUrl;
@@ -122,11 +122,11 @@ final class SpecBrowser implements Disposable {
                     callbacks.loginRequired(this);
                 }
             }
-            case "specChanged" -> {
-                JsonElement specId = message.get("specId");
-                if (specId != null && !specId.isJsonNull()) {
-                    callbacks.specChanged(specId.getAsString());
-                }
+            case "specChanged", "spaceChanged" -> {
+                JsonElement id = message.get(type.equals("specChanged") ? "specId" : "spaceId");
+                String target = id != null && id.isJsonPrimitive() && id.getAsJsonPrimitive().isString()
+                        ? id.getAsString() : null;
+                callbacks.contentChanged(this, target);
             }
             default -> {
             }
@@ -158,11 +158,11 @@ final class SpecBrowser implements Disposable {
                 <iframe id="viewer" src="%s"></iframe>
                 <script>
                   const frame = document.getElementById('viewer');
-                  const origin = %s;
+                  const origin = new URL(%s).origin;
                   function toIde(payload) { %s }
                   window.addEventListener('message', (event) => {
                     const data = event.data;
-                    if (!data || event.source !== frame.contentWindow || data.source !== 'devpbara') return;
+                    if (!data || event.source !== frame.contentWindow || event.origin !== origin || data.source !== 'devpbara') return;
                     toIde(JSON.stringify(data));
                   });
                   window.__devpbaraFromIde = (message) => {
