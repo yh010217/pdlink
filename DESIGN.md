@@ -157,8 +157,9 @@
 
 | 파일 | 내용 |
 | --- | --- |
-| `web/client/src/app/tokens.css` | 모든 디자인 토큰 (CSS 변수). 값을 바꿀 땐 여기만 |
-| `web/client/src/app/index.css` | 전역·부품 스타일. **HEX를 직접 쓰지 않고** 토큰만 참조 |
+| `web/client/src/app/tokens.css` | 모든 디자인 토큰 (CSS 변수: 색상·타이포·모션·그림자·레이어). 값을 바꿀 땐 여기만 |
+| `web/client/src/app/index.css` | `tokens.css`와 `styles/` 하위 모듈(`base`, `components`, `layout`, `documents`, `viewer`, `spaces`, `admin`, `embed`) 엔트리 |
+| `web/client/src/shared/ui/` | 공용 프리미티브(`Button`, `IconButton`, `SwapIcon`, `SearchField`, `Modal`, `ConfirmDialog`, `PromptDialog`, `DropdownMenu`, `EmptyState`, `LoadingState`, `StatusBadge`, `FormError`, `Toaster`, `icons`) |
 
 ### 토큰 3단 구조
 
@@ -205,14 +206,15 @@
 
 ### 그 외 적용
 
-- 선택 상태: 탭·분할 버튼·핀 카드·목차 썸네일 = `--color-selected-bg` + `--color-interactive`
+- 선택 상태: 탭·분할 버튼·핀 카드·목차 썸네일·뷰어 패널 토글 = `--color-selected-bg` + `--color-interactive`
 - 링크: 본문 링크는 `.link` (interactive + 호버 밑줄)
-- 핀(기획서 위 영역 박스, C-50/51): 기본 연한 갈색 점선, 선택하거나 그리는 중에는 파란 점선. 선택 상태에는 옅은 바깥 실선을 더한다. 선택할 때 사각형 전체가 두 번 은은하게 밝아졌다가 내부가 다시 투명해진다. 링크로 열면 도착 후 박스 바깥도 잠시 어둡게 한다.
-- 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 제목 옆 페이지 추가 · 오른쪽 핀 추가 + 핀 목록 토글. `← 문서` 링크는 앱 사이드바의 문서 메뉴로 대체
-- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`).
+- 핀(기획서 위 영역 박스): 기본 `2px` 실선 Capy Brown + 6% 틴트 + 흰 대비 링(`--pin-halo`), 선택 시 `2px` 실선 interactive + 9% 틴트 + 2중 포커스 링 + 원형 리사이즈 핸들. 선택·패널 전환 시 내부 쉬머(`pin-sheen`)와 확산 링(`pin-ring`) 1회 재생, 딥링크 도착 시에는 2연속 확산 링과 은은한 스포트라이트(`pin-accent--spotlight`)를 1초간 재생한다 (`prefers-reduced-motion` 존중).
+- 모션: 버튼 `:active` 미세 눌림(`scale(0.975)`), 복사 버튼 컨텍스트 아이콘 전환(`SwapIcon` blur+scale), 모달·드롭다운·토스트 blur-fade 진입 애니메이션(`--ease-out`, `--ease-spring`).
+- 모달·확인창·더보기 메뉴: 모두 `createPortal`로 렌더링. `Modal`은 닫기 버튼·포커스 트랩·배경 스크롤 잠금을 제공하고, 이름 변경·삭제·페이지 추가 확인은 `PromptDialog`/`ConfirmDialog`를 사용한다(`window.prompt`/`confirm` 미사용). `DropdownMenu`와 Space Ctrl 미리보기는 뷰포트 경계에 맞춰 위치를 자동 보정한다.
+- 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 오른쪽 페이지 추가 + 핀 추가(켜짐 시 상단 안내 배너 표시) + 핀 목록 토글. 좁은 화면(1080px 이하)에서는 목차·핀 목록이 오버레이 드로어로 전환된다.
+- 앱 내비게이션은 좌측 사이드바 (상단 바 없음): 흰 바탕 + 우측 경계선, 메뉴 호버 `--color-hover`, 선택 `--color-selected-bg` + `--color-interactive`. `문서`(`IconDocument`), `Spaces`(`IconLayers`), `GitLab 연동`(`IconGitBranch`)이 서로 다른 아이콘을 사용한다. 접으면 아이콘만 남고 이름은 툴팁(`--tooltip-*`, `--z-tooltip`).
 - 웹 로고는 하늘색 원형 배경의 카피바라 SVG(`web/client/public/devpbara-logo.svg`). 사이드바, 로그인·회원가입 화면, 브라우저 탭에서 같은 파일을 사용한다.
-- 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 그림자 없음. DOC 배지 옆 공개 범위는 지구본 아이콘(설명은 툴팁·접근 가능한 이름), 수정일·이름 변경·삭제는 `⋯` 메뉴. 코드 확인은 카드 하단 안쪽 버튼(좌우·아래 16px 여백, `--radius-md`, 연한 Capy Brown 배경, `--doc-code-text` 글자만 16px·600으로 중앙 배치, 아이콘 없음)
-- 더보기 메뉴: `shared/ui/DropdownMenu` + `MenuInfo`(정보) / `MenuDivider`(구분선) / `MenuItem`(액션). 흰 바탕과 경계선, `--shadow-overlay`, `--z-menu`(20). 바깥 클릭·Esc·액션 선택 시 닫히고, 방향키·Home/End로 항목 이동. 메뉴가 잘리지 않도록 부모 카드에 `overflow: hidden`을 두지 않는다
+- 문서 카드: 썸네일 영역은 `--doc-thumb-bg` 위에 첫 페이지를 종이처럼(흰 바탕 + 경계선), 카드는 `--radius-lg`, 호버 시 미세 테두리/그림자 변화. DOC 배지 옆 공개 범위는 지구본 아이콘, 수정일·이름 변경·삭제는 `⋯` 메뉴. 코드 확인은 카드 하단 안쪽 버튼(동심원 반경 `--radius-md`, 연한 Capy Brown 배경)
 - 아이콘: `web/client/src/shared/ui/icons.tsx` 선 아이콘(24 그리드, 1.75 굵기, `currentColor`). 아이콘만 있는 버튼은 `aria-label`
 - 다크 테마(`:root[data-theme='dark']`)는 IDE embed 전용 임시 값. 이 문서에 다크 기준이 생기면 `tokens.css` 해당 블록만 바꾼다
 

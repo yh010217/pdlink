@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { signUp } from '@/entities/user';
 import { errorMessage } from '@/shared/api';
+import { Button, FormError } from '@/shared/ui';
 
 interface SignUpFormProps {
   /** 가입 성공 → 로그인 화면으로 (아이디 전달) */
@@ -37,7 +38,9 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label className="form-field">
-        아이디 <small>영문/숫자/._- 4~50자</small>
+        <span className="form-field-label">
+          아이디 <small>영문/숫자/._- 4~50자</small>
+        </span>
         <input
           value={loginId}
           onChange={(e) => setLoginId(e.target.value)}
@@ -47,7 +50,7 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
         />
       </label>
       <label className="form-field">
-        이름
+        <span>이름</span>
         <input
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
@@ -56,7 +59,9 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
         />
       </label>
       <label className="form-field">
-        비밀번호 <small>8자 이상</small>
+        <span className="form-field-label">
+          비밀번호 <small>8자 이상</small>
+        </span>
         <input
           type="password"
           value={password}
@@ -67,7 +72,7 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
         />
       </label>
       <label className="form-field">
-        비밀번호 확인
+        <span>비밀번호 확인</span>
         <input
           type="password"
           value={passwordConfirm}
@@ -76,10 +81,10 @@ export function SignUpForm({ onSuccess }: SignUpFormProps) {
           required
         />
       </label>
-      {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn--brand" disabled={submitting}>
+      {error && <FormError message={error} />}
+      <Button type="submit" variant="brand" disabled={submitting}>
         {submitting ? '가입 중…' : '가입하기'}
-      </button>
+      </Button>
     </form>
   );
 }

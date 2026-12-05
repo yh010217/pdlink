@@ -15,9 +15,12 @@ function specMentions() {
         }
         const parts: MarkdownNode[] = [];
         let end = 0;
-        for (const match of child.value.matchAll(/\[\[spec:(SPEC-[1-9]\d{0,18})(?:\|([^\[\]|\r\n]+))?\]\]/g)) {
+        for (const match of child.value.matchAll(
+          /\[\[spec:(SPEC-[1-9]\d{0,18})(?:\|([^[\]|\r\n]+))?\]\]/g,
+        )) {
           const [reference, specId, label] = match;
-          if (match.index > end) parts.push({ type: 'text', value: child.value.slice(end, match.index) });
+          if (match.index > end)
+            parts.push({ type: 'text', value: child.value.slice(end, match.index) });
           parts.push({
             type: 'link',
             url: `/view/${specId}`,
@@ -34,7 +37,13 @@ function specMentions() {
   };
 }
 
-export function SpaceMarkdown({ body, embedSpecUrl }: { body: string; embedSpecUrl?: (specId: string) => string }) {
+export function SpaceMarkdown({
+  body,
+  embedSpecUrl,
+}: {
+  body: string;
+  embedSpecUrl?: (specId: string) => string;
+}) {
   return (
     <Markdown
       skipHtml
@@ -43,12 +52,25 @@ export function SpaceMarkdown({ body, embedSpecUrl }: { body: string; embedSpecU
         a: ({ href, children, title }) => {
           const specId = /^\/view\/(SPEC-\d+)$/.exec(href ?? '')?.[1];
           if (specId) {
-            return <SpaceSpecLink specId={specId} to={embedSpecUrl?.(specId)} title={title}>{children}</SpaceSpecLink>;
+            return (
+              <SpaceSpecLink
+                specId={specId}
+                to={embedSpecUrl?.(specId)}
+                title={title}
+                className="link"
+              >
+                {children}
+              </SpaceSpecLink>
+            );
           }
           return embedSpecUrl ? (
-            <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+            <a className="link" href={href} title={title} target="_blank" rel="noreferrer">
+              {children}
+            </a>
           ) : (
-            <a href={href} title={title}>{children}</a>
+            <a className="link" href={href} title={title}>
+              {children}
+            </a>
           );
         },
       }}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { login } from '@/entities/user';
 import { errorMessage } from '@/shared/api';
+import { Button, FormError } from '@/shared/ui';
 
 interface LoginFormProps {
   onSuccess: () => void;
@@ -30,7 +31,7 @@ export function LoginForm({ onSuccess, initialLoginId = '' }: LoginFormProps) {
   return (
     <form className="form" onSubmit={handleSubmit}>
       <label className="form-field">
-        아이디
+        <span>아이디</span>
         <input
           value={loginId}
           onChange={(e) => setLoginId(e.target.value)}
@@ -40,7 +41,7 @@ export function LoginForm({ onSuccess, initialLoginId = '' }: LoginFormProps) {
         />
       </label>
       <label className="form-field">
-        비밀번호
+        <span>비밀번호</span>
         <input
           type="password"
           value={password}
@@ -49,10 +50,10 @@ export function LoginForm({ onSuccess, initialLoginId = '' }: LoginFormProps) {
           required
         />
       </label>
-      {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn--brand" disabled={submitting}>
+      {error && <FormError message={error} />}
+      <Button type="submit" variant="brand" disabled={submitting}>
         {submitting ? '로그인 중…' : '로그인'}
-      </button>
+      </Button>
     </form>
   );
 }

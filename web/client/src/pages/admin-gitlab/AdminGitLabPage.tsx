@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiError, errorMessage } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib';
-import { toast } from '@/shared/ui';
+import {
+  Button,
+  EmptyState,
+  FormError,
+  IconExternal,
+  IconGitBranch,
+  IconRefresh,
+  LoadingState,
+  StatusBadge,
+  toast,
+  type StatusTone,
+} from '@/shared/ui';
 import {
   fetchGitLabProjects,
   registerGitLabProject,
@@ -9,16 +20,15 @@ import {
   type GitLabProject,
 } from './api';
 
-const STATUS_LABEL: Record<GitLabProject['scanStatus'], string> = {
-  NEVER: '스캔 전',
-  RUNNING: '스캔 중',
-  SUCCEEDED: '완료',
-  FAILED: '실패',
+const STATUS_META: Record<GitLabProject['scanStatus'], { label: string; tone: StatusTone }> = {
+  NEVER: { label: '스캔 전', tone: 'neutral' },
+  RUNNING: { label: '스캔 중', tone: 'info' },
+  SUCCEEDED: { label: '완료', tone: 'success' },
+  FAILED: { label: '실패', tone: 'danger' },
 };
 
 /**
  * (ADMIN) GitLab 연동 프로젝트 관리 (T3-05). 등록하면 전체 스캔이 백그라운드로 실행된다.
- * Webhook을 등록한 프로젝트는 첫 Push 때 자동 등록되므로, 여기서는 첫 스캔·재스캔·브랜치 변경에 쓴다.
  */
 export function AdminGitLabPage() {
   const [projects, setProjects] = useState<GitLabProject[] | null>(null);
@@ -44,7 +54,6 @@ export function AdminGitLabPage() {
 
   useEffect(load, [load]);
 
-  // 스캔 중인 프로젝트가 있으면 5초마다 상태 갱신
   const running = projects?.some((p) => p.scanStatus === 'RUNNING') ?? false;
   useEffect(() => {
     if (!running) return;
@@ -57,7 +66,7 @@ export function AdminGitLabPage() {
     setSubmitting(true);
     try {
       const project = await registerGitLabProject(path.trim(), branch.trim());
-      toast(`${project.path} 등록 — 전체 스캔을 시작합니다.`);
+      toast(`${project.path} 등록 — 전체 스캔을 시작합니다.`, 'success');
       setPath('');
       setBranch('');
       load();
@@ -71,7 +80,7 @@ export function AdminGitLabPage() {
   const handleRescan = async (project: GitLabProject) => {
     try {
       await rescanGitLabProject(project.id);
-      toast(`${project.path} 전체 재스캔을 예약했습니다.`);
+      toast(`${project.path} 전체 재스캔을 예약했습니다.`, 'success');
       window.setTimeout(load, 1000);
     } catch (err) {
       toast(errorMessage(err), 'error');
@@ -81,86 +90,111 @@ export function AdminGitLabPage() {
   return (
     <section className="admin-page">
       <div className="page-head">
-        <h1>GitLab 연동</h1>
-        <button type="button" className="btn" onClick={load}>
-          새로고침
-        </button>
+        <div className="page-heading">
+          <h1>GitLab 연동</h1>
+        </div>
+        <div className="page-actions">
+          <Button icon={<IconRefresh size={15} />} onClick={load}>
+            새로고침
+          </Button>
+        </div>
       </div>
-      <p className="muted">
+      <p className="muted admin-desc">
         대상 브랜치에 Push되면 서버가 바뀐 파일을 GitLab에서 읽어 <code>@spec</code> 주석 위치를
-        갱신합니다. 설정 방법은 저장소의 <code>gitlab-sync/README.md</code>.
+        갱신합니다. 설정 방법은 저장소의 <code>gitlab-sync/README.md</code>를 참고하세요.
       </p>
 
       <form className="panel admin-form" onSubmit={handleRegister}>
-        <input
-          placeholder="GitLab 프로젝트 경로 (group/project) 또는 id"
-          value={path}
-          onChange={(e) => setPath(e.target.value)}
-          required
-        />
-        <input
-          placeholder="브랜치 (비우면 기본: develop)"
-          value={branch}
-          onChange={(e) => setBranch(e.target.value)}
-        />
-        <button type="submit" className="btn" disabled={submitting || !path.trim()}>
-          등록 + 전체 스캔
-        </button>
+        <label className="form-field admin-form-path">
+          <span>GitLab 프로젝트 경로 또는 ID</span>
+          <input
+            placeholder="예: group/project 또는 1234"
+            value={path}
+            onChange={(e) => setPath(e.target.value)}
+            required
+          />
+        </label>
+        <label className="form-field admin-form-branch">
+          <span className="form-field-label">
+            대상 브랜치 <small>기본: develop</small>
+          </span>
+          <input
+            placeholder="develop"
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+          />
+        </label>
+        <Button type="submit" variant="brand" disabled={submitting || !path.trim()}>
+          {submitting ? '등록 중…' : '등록 + 전체 스캔'}
+        </Button>
       </form>
 
-      {error && <p className="form-error">{error}</p>}
+      {error && <FormError message={error} />}
+      {!error && projects === null && <LoadingState label="프로젝트 목록을 불러오는 중…" centered />}
+
       {projects !== null && projects.length === 0 && (
-        <p className="muted">등록된 프로젝트가 없습니다.</p>
+        <EmptyState
+          icon={<IconGitBranch size={20} />}
+          title="등록된 프로젝트가 없습니다"
+          description="위에서 GitLab 프로젝트 경로를 입력해 첫 전체 스캔을 시작해 보세요."
+        />
       )}
 
       {projects !== null && projects.length > 0 && (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>프로젝트</th>
-              <th>브랜치</th>
-              <th>상태</th>
-              <th>링크</th>
-              <th>마지막 스캔</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {projects.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  <a className="link" href={p.webUrl} target="_blank" rel="noreferrer">
-                    {p.path}
-                  </a>
-                </td>
-                <td>{p.branch}</td>
-                <td>
-                  <span className={`status status--${p.scanStatus.toLowerCase()}`}>
-                    {STATUS_LABEL[p.scanStatus]}
-                  </span>
-                  {p.scanMessage && <div className="muted small">{p.scanMessage}</div>}
-                </td>
-                <td>{p.linkCount}</td>
-                <td>
-                  {p.lastScannedAt ? formatDateTime(p.lastScannedAt) : '-'}
-                  {p.lastScannedSha && (
-                    <div className="muted small">{p.lastScannedSha.slice(0, 8)}</div>
-                  )}
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="btn btn--small"
-                    onClick={() => handleRescan(p)}
-                    disabled={p.scanStatus === 'RUNNING'}
-                  >
-                    전체 재스캔
-                  </button>
-                </td>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>프로젝트</th>
+                <th>브랜치</th>
+                <th>상태</th>
+                <th>링크</th>
+                <th>마지막 스캔</th>
+                <th className="table-action-col">작업</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {projects.map((p) => {
+                const status = STATUS_META[p.scanStatus];
+                return (
+                  <tr key={p.id}>
+                    <td>
+                      <a className="link" href={p.webUrl} target="_blank" rel="noreferrer">
+                        <span>{p.path}</span>
+                        <IconExternal size={13} />
+                      </a>
+                    </td>
+                    <td>
+                      <span className="doc-id">{p.branch}</span>
+                    </td>
+                    <td className="table-cell-wrap">
+                      <StatusBadge tone={status.tone} loading={p.scanStatus === 'RUNNING'}>
+                        {status.label}
+                      </StatusBadge>
+                      {p.scanMessage && <div className="muted small">{p.scanMessage}</div>}
+                    </td>
+                    <td>{p.linkCount}</td>
+                    <td>
+                      {p.lastScannedAt ? formatDateTime(p.lastScannedAt) : '-'}
+                      {p.lastScannedSha && (
+                        <div className="muted small">{p.lastScannedSha.slice(0, 8)}</div>
+                      )}
+                    </td>
+                    <td className="table-action-col">
+                      <Button
+                        size="sm"
+                        onClick={() => void handleRescan(p)}
+                        disabled={p.scanStatus === 'RUNNING'}
+                      >
+                        전체 재스캔
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
