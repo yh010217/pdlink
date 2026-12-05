@@ -31,7 +31,7 @@ interface PageViewerProps {
   specs: Spec[];
   selectedSpecId: string | null;
   hoveredSpecId: string | null;
-  /** 선택할 때 모서리를 강조한다. 링크로 열면 주변도 잠시 어둡게 한다. */
+  /** 선택할 때 영역을 강조한다. 링크로 열면 주변도 잠시 어둡게 한다. */
   highlight: PinHighlight | null;
   /** 뷰어에서 핀 클릭 (핀이 있는 페이지는 이미 화면에 보이므로 스크롤하지 않는다) */
   onSelectSpec: (spec: Spec) => void;
@@ -210,17 +210,8 @@ export function PageViewer({
         key={emphasis.nonce}
         className={`pin-accent${emphasis.source === 'link' ? ' pin-accent--spotlight' : ''}`}
         aria-hidden="true"
-        onAnimationEnd={(event) => {
-          // 링크는 모서리보다 늦게 끝나는 주변 강조까지 기다린다.
-          if (emphasis.source !== 'link' || event.target === event.currentTarget) {
-            setPlayedHighlight(emphasis);
-          }
-        }}
       >
-        <span className="pin-corner pin-corner--nw" />
-        <span className="pin-corner pin-corner--ne" />
-        <span className="pin-corner pin-corner--sw" />
-        <span className="pin-corner pin-corner--se" />
+        <span className="pin-pulse" onAnimationEnd={() => setPlayedHighlight(emphasis)} />
       </span>
     );
     if (onMoveSpec && !drawMode && selected) {

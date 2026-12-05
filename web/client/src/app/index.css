@@ -1442,7 +1442,7 @@ label.btn:focus-within {
   position: absolute;
   z-index: var(--z-pin);
   padding: 0;
-  border: 2px dashed var(--pin-color);
+  border: var(--pin-border-width) dashed var(--pin-color);
   border-radius: 2px;
   background: transparent;
   cursor: pointer;
@@ -1451,7 +1451,7 @@ label.btn:focus-within {
 
 .pin-label {
   position: absolute;
-  left: -2px;
+  left: calc(-1 * var(--pin-border-width));
   top: -20px;
   padding: 1px 5px;
   font-size: var(--text-xs);
@@ -1473,6 +1473,7 @@ label.btn:focus-within {
 
 .pin--selected {
   border-color: var(--pin-active-color);
+  box-shadow: 0 0 0 1px var(--pin-keyline);
 }
 
 .pin--selected .pin-label {
@@ -1481,9 +1482,23 @@ label.btn:focus-within {
 }
 
 .pin-accent {
+  --pin-pulse-period: 0.9s;
+  --pin-pulse-count: 2;
+
   position: absolute;
-  inset: -2px; /* 핀 테두리 바깥쪽에 맞춘다 */
+  inset: calc(-1 * var(--pin-border-width)); /* 핀 테두리 바깥쪽에 맞춘다 */
+  border-radius: inherit;
   pointer-events: none;
+}
+
+.pin-pulse {
+  position: absolute;
+  inset: 0;
+  border: var(--pin-border-width) dashed var(--pin-pulse-color);
+  border-radius: inherit;
+  background: var(--pin-pulse-fill) padding-box;
+  opacity: 0;
+  animation: pin-pulse var(--pin-pulse-period) ease-in-out var(--pin-pulse-count);
 }
 
 /* 그림자는 박스 바깥에만 그려지고, 뷰어의 스크롤 영역에서 잘린다. */
@@ -1491,49 +1506,19 @@ label.btn:focus-within {
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   box-shadow: 0 0 0 100vmax var(--pin-spotlight-shade);
   opacity: 0;
-  animation: pin-accent-fade 0.75s ease-out;
+  animation: pin-spotlight calc(var(--pin-pulse-period) * var(--pin-pulse-count)) ease-out;
 }
 
-.pin-corner {
-  position: absolute;
-  width: min(12px, 50%);
-  height: min(12px, 50%);
-  border: 0 solid var(--pin-active-color);
-  opacity: 0;
-  animation: pin-accent-fade 0.45s ease-out;
-}
-
-.pin-corner--nw {
-  top: 0;
-  left: 0;
-  border-width: 3px 0 0 3px;
-}
-
-.pin-corner--ne {
-  top: 0;
-  right: 0;
-  border-width: 3px 3px 0 0;
-}
-
-.pin-corner--sw {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 3px 3px;
-}
-
-.pin-corner--se {
-  bottom: 0;
-  right: 0;
-  border-width: 0 3px 3px 0;
-}
-
-@keyframes pin-accent-fade {
-  0%,
-  100% {
-    opacity: 0;
+@keyframes pin-pulse {
+  50% {
+    opacity: 1;
   }
+}
+
+@keyframes pin-spotlight {
   22% {
     opacity: 1;
   }
@@ -1547,6 +1532,8 @@ label.btn:focus-within {
 
 /* 선택된 핀: 드래그로 이동, 모서리 핸들로 크기 조절 (T1-07 P1) */
 .pin--editing {
+  --pin-handle-offset: calc(-5px - var(--pin-border-width));
+
   cursor: move;
   touch-action: none;
 }
@@ -1561,26 +1548,26 @@ label.btn:focus-within {
 }
 
 .pin-handle--nw {
-  left: -6px;
-  top: -6px;
+  left: var(--pin-handle-offset);
+  top: var(--pin-handle-offset);
   cursor: nwse-resize;
 }
 
 .pin-handle--ne {
-  right: -6px;
-  top: -6px;
+  right: var(--pin-handle-offset);
+  top: var(--pin-handle-offset);
   cursor: nesw-resize;
 }
 
 .pin-handle--sw {
-  left: -6px;
-  bottom: -6px;
+  left: var(--pin-handle-offset);
+  bottom: var(--pin-handle-offset);
   cursor: nesw-resize;
 }
 
 .pin-handle--se {
-  right: -6px;
-  bottom: -6px;
+  right: var(--pin-handle-offset);
+  bottom: var(--pin-handle-offset);
   cursor: nwse-resize;
 }
 
@@ -1598,7 +1585,7 @@ label.btn:focus-within {
 
 .draw-layer-draft {
   position: absolute;
-  border: 2px dashed var(--pin-active-color);
+  border: var(--pin-border-width) dashed var(--pin-active-color);
 }
 
 /* ---------- 핀 사이드 패널 ---------- */

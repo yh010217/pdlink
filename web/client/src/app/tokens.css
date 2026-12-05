@@ -182,10 +182,14 @@
   --viewer-thumb-active: var(--color-interactive); /* 현재 페이지 썸네일 테두리 */
 
   /* 핀(영역 박스) — 문서 위에는 테두리만 표시 */
+  --pin-border-width: 3px;
   --pin-color: color-mix(in srgb, var(--color-capy-brown) 75%, var(--color-dark-brown));
   --pin-label-text: var(--palette-gray-800);
   --pin-active-color: var(--palette-sky-700); /* 앱 테마와 무관하게 같은 원본 이미지 위에 표시 */
   --pin-active-label-text: var(--palette-white);
+  --pin-keyline: color-mix(in srgb, var(--pin-active-color) 30%, transparent);
+  --pin-pulse-color: color-mix(in srgb, var(--pin-active-color) 64%, var(--color-brand-sky));
+  --pin-pulse-fill: color-mix(in srgb, var(--color-brand-sky) 23%, transparent);
   --pin-spotlight-shade: color-mix(in srgb, var(--color-backdrop) 55%, transparent);
 }
 

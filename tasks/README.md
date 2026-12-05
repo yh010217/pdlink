@@ -33,7 +33,7 @@
 | [T1-07](step1/T1-07-box-drag-pin.md) | 영역 드래그 & 핀 생성 | P0 | ✅ |
 | [T1-08](step1/T1-08-pin-list-edit.md) | 핀 목록 / 수정 / 삭제 UI | P1 | ✅ |
 | [T1-09](step1/T1-09-copy-id-template.md) | ID 복사 / 주석 템플릿 복사 | P0 | ✅ |
-| [T1-10](step1/T1-10-deeplink-highlight.md) | 딥링크 & 하이라이트 뷰 (SPEC 선택·링크 강조, C-50) | P0 | ✅ |
+| [T1-10](step1/T1-10-deeplink-highlight.md) | 딥링크 & 하이라이트 뷰 (SPEC 선택·링크 강조, C-50/51) | P0 | ✅ |
 | [T1-11](step1/T1-11-embed-mode.md) | Embed(iframe) 모드 — Step 2 대비 | P2 | ✅ |
 | [T1-12](step1/T1-12-ppt-figma-import.md) | PPT 변환 / Figma 링크 import | P2 | 🟡 PPTX ✅ / Figma 보류(D-12) |
 | [T1-13](step1/T1-13-deploy-validation.md) | 배포 & 팀 검증 (Zero-Plugin 테스트) | P1 | 🟡 배포 구성 ✅ / 실제 배포·검증은 사용자 |
