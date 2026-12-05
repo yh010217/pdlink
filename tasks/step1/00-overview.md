@@ -92,6 +92,8 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | GET, POST | `/api/spaces` | Space 목록·작성 | T1-23 |
 | GET, PUT | `/api/spaces/{id}` | 제목·Markdown·역할 조회 및 revision을 사용한 갱신 | T1-23 |
 | GET | `/api/specs/{specId}/spaces` | 해당 SPEC을 참고하거나 구현 대상으로 삼는 Space | T1-23 |
+| GET | `/api/spaces/favorites` | 로그인 계정의 자주 쓰는 Space 목록 `[{id, title}]`, 최근 등록순 | T1-27 |
+| PUT, DELETE | `/api/spaces/{id}/favorite` | 내 Space 즐겨찾기 등록·해제 (재호출 가능) | T1-27 |
 
 ## 화면 / 라우트 (초안)
 
@@ -101,6 +103,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/docs/{docId}?page=N&highlight=SPEC-x` | 좌측 목차 + 세로 스크롤 뷰어 + 핀 오버레이 + 우측 핀 목록 (C-35) |
 | `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 (FE 처리) |
 | `/spaces`, `/spaces/{id}` | Space 목록·리뷰용 공유 페이지 |
+| `/spaces/favorites` | 사이드바 별표 메뉴로 여는 내 자주 쓰는 Space 목록 |
 | `/embed/spaces/{id}` | IDE에서 사용하는 읽기 전용 Space |
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
