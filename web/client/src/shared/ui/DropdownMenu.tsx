@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { IconMore } from './icons';
 
 interface DropdownMenuProps {
@@ -7,22 +8,70 @@ interface DropdownMenuProps {
   children: ReactNode;
 }
 
+interface MenuCoords {
+  top: number;
+  left: number;
+  above: boolean;
+}
+
+const MENU_WIDTH = 236;
+const VIEWPORT_MARGIN = 12;
+const TRIGGER_GAP = 6;
+
 /**
- * `⋯` 버튼 + 펼침 메뉴. 바깥 클릭·Esc·항목 선택 시 닫힌다.
- * 내용은 `MenuItem`(동작), `MenuInfo`(읽기 전용 정보), `MenuDivider`로 구성.
- * 메뉴는 버튼 기준 오른쪽 정렬로 아래에 뜬다 — 부모에 overflow: hidden이 있으면 잘린다.
+ * `⋯` 버튼 + 펼침 메뉴 (Portal 렌더링 + 뷰포트 경계 자동 보정).
+ * 바깥 클릭·Esc·스크롤·항목 선택 시 닫히며, 화살표/Home/End 키보드 탐색을 지원한다.
  */
 export function DropdownMenu({ label, children }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<MenuCoords | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef.current;
+    const pop = popRef.current;
+    if (!trigger) return;
+
+    const place = () => {
+      const rect = trigger.getBoundingClientRect();
+      const popWidth = pop?.offsetWidth || MENU_WIDTH;
+      const popHeight = pop?.offsetHeight || 180;
+
+      const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN;
+      const spaceAbove = rect.top - VIEWPORT_MARGIN;
+      const above = spaceBelow < popHeight && spaceAbove > spaceBelow;
+
+      const top = above
+        ? Math.max(VIEWPORT_MARGIN, rect.top - TRIGGER_GAP - popHeight)
+        : Math.min(window.innerHeight - VIEWPORT_MARGIN - popHeight, rect.bottom + TRIGGER_GAP);
+      const left = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(rect.right - popWidth, window.innerWidth - VIEWPORT_MARGIN - popWidth),
+      );
+      setCoords({ top, left, above });
+    };
+
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
-    rootRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    const frame = requestAnimationFrame(() => {
+      popRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    });
     const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target) || popRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -33,13 +82,14 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
     document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
 
   return (
-    <div className="menu" ref={rootRef}>
+    <div className="menu">
       <button
         type="button"
         ref={triggerRef}
@@ -59,42 +109,50 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
       >
         <IconMore size={20} />
       </button>
-      {open && (
-        <div
-          id={menuId}
-          className="menu-pop"
-          role="menu"
-          aria-label={label}
-          onClick={(e) => {
-            if (!(e.target as HTMLElement).closest('[role="menuitem"]')) return;
-            setOpen(false);
-            triggerRef.current?.focus();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Tab') {
+      {open &&
+        createPortal(
+          <div
+            ref={popRef}
+            id={menuId}
+            className={`menu-pop${coords?.above ? ' menu-pop--above' : ''}`}
+            style={
+              coords
+                ? { top: `${coords.top}px`, left: `${coords.left}px` }
+                : { top: '-9999px', left: '-9999px' }
+            }
+            role="menu"
+            aria-label={label}
+            onClick={(e) => {
+              if (!(e.target as HTMLElement).closest('[role="menuitem"]')) return;
               setOpen(false);
               triggerRef.current?.focus();
-              return;
-            }
-            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
-            e.preventDefault();
-            const items = Array.from(
-              e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
-            );
-            if (items.length === 0) return;
-            const current = items.indexOf(document.activeElement as HTMLButtonElement);
-            const next =
-              e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                  ? items.length - 1
-                  : (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-            items[next].focus();
-          }}
-        >
-          {children}
-        </div>
-      )}
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Tab') {
+                setOpen(false);
+                triggerRef.current?.focus();
+                return;
+              }
+              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+              e.preventDefault();
+              const items = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+              );
+              if (items.length === 0) return;
+              const current = items.indexOf(document.activeElement as HTMLButtonElement);
+              const next =
+                e.key === 'Home'
+                  ? 0
+                  : e.key === 'End'
+                    ? items.length - 1
+                    : (current + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+              items[next].focus();
+            }}
+          >
+            {children}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

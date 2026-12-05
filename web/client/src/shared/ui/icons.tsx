@@ -4,7 +4,7 @@ import type { ReactNode, SVGProps } from 'react';
  * 선 아이콘 (24 그리드, 1.75 굵기, currentColor). 크기는 `size`(기본 18), 색은 부모 글자색을 따른다.
  * 장식용이면 그대로, 의미가 있으면 옆에 텍스트나 버튼 aria-label을 둔다.
  */
-type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number };
+export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number };
 
 function Svg({ size = 18, children, ...rest }: IconProps & { children: ReactNode }) {
   return (
@@ -36,6 +36,17 @@ export function IconDocument(props: IconProps) {
   );
 }
 
+/** 작업 공간 (Spaces) 전용 아이콘 */
+export function IconLayers(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 3 3 8l9 5 9-5-9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+      <path d="m3 18 9 5 9-5" />
+    </Svg>
+  );
+}
+
 /** 코드 저장소 연동 (GitLab) */
 export function IconGitBranch(props: IconProps) {
   return (
@@ -49,7 +60,7 @@ export function IconGitBranch(props: IconProps) {
   );
 }
 
-/** 더보기 (lucide `ellipsis`) — 메뉴 버튼 */
+/** 더보기 (ellipsis) — 메뉴 버튼 */
 export function IconMore(props: IconProps) {
   return (
     <Svg {...props}>
@@ -79,7 +90,6 @@ export function IconClock(props: IconProps) {
   );
 }
 
-/* 패널 접기/펼치기 (lucide `panel-left-close` 등 모양). 왼쪽 패널은 Left, 오른쪽 패널은 Right */
 export function IconPanelLeftClose(props: IconProps) {
   return (
     <Svg {...props}>
@@ -110,7 +120,6 @@ export function IconPanelRightClose(props: IconProps) {
   );
 }
 
-/** 여러 페이지 (lucide `files` 모양) — 문서 뷰어 목차 */
 export function IconFiles(props: IconProps) {
   return (
     <Svg {...props}>
@@ -149,6 +158,96 @@ export function IconChevronDown(props: IconProps) {
   return (
     <Svg {...props}>
       <path d="m6 9 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function IconArrowLeft(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </Svg>
+  );
+}
+
+export function IconArrowUp(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </Svg>
+  );
+}
+
+export function IconArrowDown(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 5v14" />
+      <path d="m6 13 6 6 6-6" />
+    </Svg>
+  );
+}
+
+export function IconClose(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </Svg>
+  );
+}
+
+export function IconCheck(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20 6 9 17l-5-5" />
+    </Svg>
+  );
+}
+
+export function IconCheckCircle(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 12 2 2 4-4" />
+    </Svg>
+  );
+}
+
+export function IconAlertCircle(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4" />
+      <path d="M12 16h.01" />
+    </Svg>
+  );
+}
+
+export function IconLoader({ className = '', ...props }: IconProps) {
+  return (
+    <Svg className={`spinner ${className}`.trim()} {...props}>
+      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+    </Svg>
+  );
+}
+
+export function IconUpload(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m17 8-5-5-5 5" />
+      <path d="M12 3v12" />
+    </Svg>
+  );
+}
+
+export function IconRefresh(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 3v6h-6" />
     </Svg>
   );
 }
