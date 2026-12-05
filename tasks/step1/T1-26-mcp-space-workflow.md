@@ -15,3 +15,4 @@
 
 ## 작업 메모
 - 기존 `/api/mcp` 인증을 사용한다. 로컬 Git 이력과 `.devpbara/changes/` 쓰기는 저장소에 접근하는 클라이언트 Skill이 맡는다.
+- [T1-28](T1-28-space-block-review.md) 이후 `update_space`는 기존 ID를 유지한 `blocks`로 수정하며, `get_space`의 `body`는 Markdown 내보내기용이다.

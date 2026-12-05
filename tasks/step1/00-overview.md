@@ -90,7 +90,11 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | DELETE | `/api/specs/{specId}` | 핀 삭제 (soft) | T1-04 |
 | POST | `/api/mcp` | `MCP_ENABLED=true`에서 JWT 인증 기반 Stateless Streamable HTTP: 문서 검색·이미지·SPEC, Space 조회·저장, GitLab 변경 조회 | T1-21/26 |
 | GET, POST | `/api/spaces` | Space 목록·작성 | T1-23 |
-| GET, PUT | `/api/spaces/{id}` | 제목·Markdown·역할 조회 및 revision을 사용한 갱신 | T1-23 |
+| GET, PUT | `/api/spaces/{id}` | 제목·블록·역할 조회 및 revision을 사용한 블록 갱신 (`body`는 Markdown 내보내기) | T1-23/28 |
+| POST | `/api/spaces/parse-markdown` | `{markdown}`을 새 ID가 있는 블록으로 변환 (저장하지 않음) | T1-28 |
+| GET, POST | `/api/spaces/{id}/discussions` | Space·블록 스레드 조회 및 생성 | T1-28 |
+| PATCH | `/api/spaces/{id}/discussions/{discussionId}` | 해결·다시 열기 | T1-28 |
+| POST, PATCH, DELETE | `/api/spaces/{id}/discussions/{discussionId}/comments…` | 답글 및 본인 댓글 수정·삭제 | T1-28 |
 | GET | `/api/specs/{specId}/spaces` | 해당 SPEC을 참고하거나 구현 대상으로 삼는 Space | T1-23 |
 | GET | `/api/spaces/favorites` | 로그인 계정의 자주 쓰는 Space 목록 `[{id, title}]`, 최근 등록순 | T1-27 |
 | PUT, DELETE | `/api/spaces/{id}/favorite` | 내 Space 즐겨찾기 등록·해제 (재호출 가능) | T1-27 |
@@ -107,7 +111,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/embed/spaces/{id}` | IDE에서 사용하는 읽기 전용 Space |
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
-Space 본문에서는 `[[spec:SPEC-n|표시 이름]]`을 참조로 사용한다. 웹과 IDE 모두 링크를 Ctrl로 가리킬 때 SPEC을 미리 보며, 일반 클릭은 기획서 핀을 연다(T1-25).
+Space 본문에서는 `[[spec:SPEC-n|표시 이름]]`을 링크로, 독립된 줄의 `![[spec:SPEC-n]]`을 보이는 카드로 사용한다. 웹과 IDE 모두 링크를 Ctrl로 가리킬 때 SPEC을 미리 보며, 링크·카드 클릭은 기획서 핀을 연다. 댓글 조회는 웹·IDE, 댓글 작성과 본문 편집은 웹에서 제공한다([T1-28](T1-28-space-block-review.md)).
 
 ## 완료 기준 (DoD)
 

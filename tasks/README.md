@@ -51,6 +51,7 @@
 | [T1-25](step1/T1-25-space-spec-preview.md) | Space의 명시적 SPEC 참조·Ctrl 미리보기 | P1 | ✅ 구현·빌드 완료, 실제 확인 대기 |
 | [T1-26](step1/T1-26-mcp-space-workflow.md) | Space·변경 조회 MCP와 에이전트 Skill | P1 | ✅ 구현·빌드 완료, 실제 MCP 확인 대기 |
 | [T1-27](step1/T1-27-space-favorites.md) | 자주 쓰는 Space 사이드바·계정별 별표 등록 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
+| [T1-28](step1/T1-28-space-block-review.md) | Space 블록 편집·SPEC 임베드·댓글 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 
 ## Step 2 Task 목록
 
@@ -131,6 +132,7 @@ JSON 미등록 변경 파일도 분석하며 최초 발견·재시작 catch-up�
 [사용자 시나리오와 `.devpbara/changes/` 파일 형식](space-change-user-scenarios.md). 진행 순서: T1-23 Space → T2-10·T4-10 IDE 로컬 연결 → T3-09 GitLab 조회·리뷰 표시 → T1-24 두 IDE의 읽기 전용 Space → T1-25 명시적 참조·미리보기 → T1-26 MCP·Skill 확장. 기존 주석 스캔 후속 작업(T3-06~08)과 독립적이다.
 
 사이드바의 자주 쓰는 Space(T1-27)는 T1-23의 Space와 T1-17의 앱 사이드바를 사용한다.
+Space 블록 편집·SPEC 카드·댓글(T1-28)은 T1-23~26의 작성·IDE 읽기·미리보기·MCP 흐름을 확장한다.
 
 ## 권장 진행 순서 (Step 1)
 

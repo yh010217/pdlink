@@ -13,5 +13,5 @@
 - 다른 문서의 SPEC을 본문에서 열고, 참고·구현 대상을 지정한 뒤 각 SPEC에서 관련 Space를 확인한다.
 
 ## 작업 메모
-- V5 마이그레이션. Markdown은 HTML 실행 없이 렌더링, 일반 본문의 SPEC ID는 딥링크로 표시.
+- V5가 초기 Markdown 스키마를 생성한다. 본문 저장 형식은 [T1-28](T1-28-space-block-review.md)에서 블록으로 전환한다. 일반 SPEC ID는 텍스트, 명시적 참조만 딥링크다(T1-25).
 - [사용자 시나리오](../space-change-user-scenarios.md).
