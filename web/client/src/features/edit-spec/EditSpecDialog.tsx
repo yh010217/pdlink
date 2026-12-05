@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { deleteSpec, updateSpec, type Spec, type SpecDetail } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
-import { Modal } from '@/shared/ui';
+import { Button, ConfirmDialog, FormError, Modal } from '@/shared/ui';
 
 interface EditSpecDialogProps {
   spec: Spec;
@@ -16,6 +16,7 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
   const [description, setDescription] = useState(spec.description ?? '');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const save = async () => {
     if (!name.trim() || busy) return;
@@ -32,15 +33,13 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
   };
 
   const remove = async () => {
-    const message =
-      `${spec.specId}를 삭제할까요?\n\n` +
-      '코드 주석에서 이 ID를 참조하고 있을 수 있습니다. 삭제 후에도 링크는 "삭제된 스펙"으로 표시되고, ID는 다시 쓰이지 않습니다.';
-    if (!window.confirm(message)) return;
     setBusy(true);
+    setError(null);
     try {
       await deleteSpec(spec.specId);
       onDeleted(spec.specId);
     } catch (err) {
+      setConfirmDelete(false);
       setError(errorMessage(err));
       setBusy(false);
     }
@@ -58,11 +57,26 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
     }
   };
 
+  if (confirmDelete) {
+    return (
+      <ConfirmDialog
+        title={`${spec.specId}를 삭제할까요?`}
+        message={`"${spec.name}" 핀을 삭제합니다.`}
+        warning='코드 주석에서 이 ID를 참조하고 있을 수 있습니다. 삭제 후에도 링크는 "삭제된 스펙"으로 표시되고, ID는 다시 쓰이지 않습니다.'
+        confirmLabel={busy ? '삭제 중…' : '삭제'}
+        danger
+        busy={busy}
+        onConfirm={() => void remove()}
+        onCancel={() => !busy && setConfirmDelete(false)}
+      />
+    );
+  }
+
   return (
     <Modal title={`${spec.specId} 수정`} onClose={onCancel}>
       <form className="form" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
         <label className="form-field">
-          이름
+          <span>이름</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -72,7 +86,7 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
           />
         </label>
         <label className="form-field">
-          설명
+          <span>설명</span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -80,18 +94,18 @@ export function EditSpecDialog({ spec, onSaved, onDeleted, onCancel }: EditSpecD
             rows={5}
           />
         </label>
-        {error && <p className="form-error">{error}</p>}
+        {error && <FormError message={error} />}
         <div className="form-actions">
-          <button type="button" className="btn btn--danger" onClick={remove} disabled={busy}>
+          <Button variant="danger" onClick={() => setConfirmDelete(true)} disabled={busy}>
             삭제
-          </button>
+          </Button>
           <span className="spacer" />
-          <button type="button" className="btn" onClick={onCancel}>
+          <Button onClick={onCancel} disabled={busy}>
             취소
-          </button>
-          <button type="submit" className="btn btn--brand" disabled={busy || !name.trim()}>
-            저장
-          </button>
+          </Button>
+          <Button type="submit" variant="brand" disabled={busy || !name.trim()}>
+            {busy ? '저장 중…' : '저장'}
+          </Button>
         </div>
       </form>
     </Modal>

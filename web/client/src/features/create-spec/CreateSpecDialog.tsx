@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { createSpec, type SpecDetail, type SpecPosition } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
-import { Modal } from '@/shared/ui';
+import { Button, FormError, Modal } from '@/shared/ui';
 
 interface CreateSpecDialogProps {
   docId: string;
@@ -58,7 +58,9 @@ export function CreateSpecDialog({
     <Modal title={`새 핀 · ${pageNumber}페이지`} onClose={onCancel}>
       <form className="form" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
         <label className="form-field">
-          이름 <small>필수</small>
+          <span className="form-field-label">
+            이름 <small>필수</small>
+          </span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -68,7 +70,7 @@ export function CreateSpecDialog({
           />
         </label>
         <label className="form-field">
-          설명
+          <span>설명</span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -76,15 +78,16 @@ export function CreateSpecDialog({
             rows={5}
           />
         </label>
-        {error && <p className="form-error">{error}</p>}
+        {error && <FormError message={error} />}
         <div className="form-actions">
-          <span className="muted">Ctrl+Enter 저장 · Esc 취소</span>
-          <button type="button" className="btn" onClick={onCancel}>
+          <span className="muted small">Ctrl+Enter 저장 · Esc 취소</span>
+          <span className="spacer" />
+          <Button onClick={onCancel} disabled={saving}>
             취소
-          </button>
-          <button type="submit" className="btn btn--brand" disabled={saving || !name.trim()}>
+          </Button>
+          <Button type="submit" variant="brand" disabled={saving || !name.trim()}>
             {saving ? '저장 중…' : '저장'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

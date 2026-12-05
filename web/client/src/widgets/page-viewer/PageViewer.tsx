@@ -204,14 +204,23 @@ export function PageViewer({
   const renderPin = (spec: Spec) => {
     const selected = spec.specId === selectedSpecId;
     const emphasis = selected && highlight?.specId === spec.specId ? highlight : null;
+    const isLink = emphasis?.source === 'link';
     // 효과만 다시 마운트해 같은 핀을 재선택해도 버튼 포커스와 편집 상태를 보존한다.
     const accent = emphasis && emphasis !== playedHighlight && (
       <span
         key={emphasis.nonce}
-        className={`pin-accent${emphasis.source === 'link' ? ' pin-accent--spotlight' : ''}`}
+        className={`pin-accent${isLink ? ' pin-accent--spotlight' : ''}`}
         aria-hidden="true"
       >
-        <span className="pin-pulse" onAnimationEnd={() => setPlayedHighlight(emphasis)} />
+        <span
+          className="pin-sheen"
+          onAnimationEnd={isLink ? () => setPlayedHighlight(emphasis) : undefined}
+        />
+        <span
+          className="pin-ring"
+          onAnimationEnd={!isLink ? () => setPlayedHighlight(emphasis) : undefined}
+        />
+        {isLink && <span className="pin-ring pin-ring--secondary" />}
       </span>
     );
     if (onMoveSpec && !drawMode && selected) {

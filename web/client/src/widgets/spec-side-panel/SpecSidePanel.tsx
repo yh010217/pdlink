@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Spec } from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
-import { IconEdit } from '@/shared/ui';
-import { SpecCodeLinks } from './SpecCodeLinks';
+import { Button, EmptyState, IconEdit, IconPin, IconSearch, SearchField } from '@/shared/ui';
 import { SpecRelatedWork } from '@/widgets/related-changes';
+import { SpecCodeLinks } from './SpecCodeLinks';
 
 interface SpecSidePanelProps {
   /** 문서의 모든 핀 */
@@ -64,25 +64,27 @@ export function SpecSidePanel({
             전체 {specs.length}
           </button>
         </div>
-        <label className="search-field">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          <input
-            placeholder="ID / 이름 검색"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <SearchField
+          placeholder="ID / 이름 검색"
+          value={query}
+          onChange={setQuery}
+          aria-label="핀 검색"
+        />
       </div>
 
       {visible.length === 0 ? (
-        <p className="muted side-panel-empty">
-          {query
-            ? '검색 결과가 없습니다.'
-            : '핀이 없습니다. 핀 추가 모드(P)에서 영역을 드래그하세요.'}
-        </p>
+        <div className="side-panel-empty">
+          <EmptyState
+            compact
+            icon={query ? <IconSearch size={18} /> : <IconPin size={18} />}
+            title={query ? '검색 결과가 없습니다' : '등록된 핀이 없습니다'}
+            description={
+              query
+                ? '다른 ID나 이름으로 검색해 보세요.'
+                : '핀 추가(P)를 누르고 페이지 위 영역을 드래그해 핀을 만들어 보세요.'
+            }
+          />
+        </div>
       ) : (
         <ul className="side-panel-list">
           {visible.map((spec) => {
@@ -108,10 +110,13 @@ export function SpecSidePanel({
                 {selected && (
                   <div className="spec-item-actions">
                     <CopySpecButtons key={spec.specId} specId={spec.specId} name={spec.name}>
-                      <button type="button" className="btn action-btn" onClick={() => onEdit(spec)}>
-                        <IconEdit size={16} />
+                      <Button
+                        className="action-btn"
+                        icon={<IconEdit size={16} />}
+                        onClick={() => onEdit(spec)}
+                      >
                         수정
-                      </button>
+                      </Button>
                     </CopySpecButtons>
                   </div>
                 )}

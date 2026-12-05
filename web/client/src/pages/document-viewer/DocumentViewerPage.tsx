@@ -14,7 +14,17 @@ import { EditSpecDialog } from '@/features/edit-spec';
 import { AddPagesButton } from '@/features/upload-document';
 import { ApiError, errorMessage } from '@/shared/api';
 import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
-import { IconFiles, IconPin, Modal, toast } from '@/shared/ui';
+import {
+  Button,
+  IconArrowLeft,
+  IconButton,
+  IconFiles,
+  IconPin,
+  IconPlus,
+  LoadingState,
+  Modal,
+  toast,
+} from '@/shared/ui';
 import { PageToc } from '@/widgets/page-toc';
 import { PageViewer, type PinHighlight } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
@@ -22,9 +32,6 @@ import { SpecSidePanel } from '@/widgets/spec-side-panel';
 /**
  * 문서 뷰어 (T1-06 ~ T1-10, 레이아웃 T1-15).
  * 좌측 목차 · 가운데 세로 스크롤 페이지 · 우측 핀 목록. 목차/핀 목록은 접을 수 있다.
- * URL: `/docs/:docId?page=N&highlight=SPEC-x`
- * - 목차 클릭·다른 페이지 핀 선택·←/→ 이동은 히스토리에 남겨 뒤로가기로 돌아간다.
- * - 스크롤로 현재 페이지가 바뀌면 URL만 교체(replace)한다.
  */
 export function DocumentViewerPage() {
   const { docId = '' } = useParams();
@@ -109,7 +116,6 @@ function DocumentViewer({ docId }: { docId: string }) {
     void loadSpecs();
   }, [loadDocument, loadSpecs]);
 
-  // 서명된 이미지 URL이 만료되면 문서를 다시 받아 새 URL로 교체 (연속 실패 방지: 30초에 한 번)
   const lastReload = useRef(0);
   const handleImageError = useCallback(() => {
     if (Date.now() - lastReload.current < 30_000) return;
@@ -128,7 +134,6 @@ function DocumentViewer({ docId }: { docId: string }) {
     [setSearchParams],
   );
 
-  /** 스크롤로 보이는 페이지가 바뀜 → 히스토리를 쌓지 않고 URL만 맞춘다 */
   const handleVisiblePageChange = useCallback(
     (n: number) => {
       setSearchParams(new URLSearchParams({ page: String(n) }), { replace: true });
@@ -164,11 +169,10 @@ function DocumentViewer({ docId }: { docId: string }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [dialogOpen]);
 
-  /** 박스 이동/리사이즈 저장 (T1-07 P1). 화면은 먼저 바꾸고, 실패하면 다시 불러온다. */
   const handleMoveSpec = (specId: string, position: SpecPosition) => {
     setSpecs((prev) => prev?.map((s) => (s.specId === specId ? { ...s, position } : s)) ?? null);
     updateSpec(specId, { position })
-      .then(() => toast(`${specId} 위치를 저장했습니다.`))
+      .then(() => toast(`${specId} 위치를 저장했습니다.`, 'success'))
       .catch((err) => {
         toast(errorMessage(err), 'error');
         void loadSpecs();
@@ -180,15 +184,18 @@ function DocumentViewer({ docId }: { docId: string }) {
     return (
       <section className="notice">
         <h1>문서를 열 수 없습니다</h1>
-        <p>{loadError}</p>
-        <Link to="/" className="link">
-          문서 목록으로
-        </Link>
+        <p className="muted">{loadError}</p>
+        <div>
+          <Link to="/" className="link">
+            <IconArrowLeft size={16} />
+            문서 목록으로
+          </Link>
+        </div>
       </section>
     );
   }
   if (!document) {
-    return <p className="muted">불러오는 중…</p>;
+    return <LoadingState label="문서를 불러오는 중…" centered />;
   }
 
   return (
@@ -200,9 +207,9 @@ function DocumentViewer({ docId }: { docId: string }) {
       <div className="viewer-main">
         <div className="viewer-header">
           <div className="viewer-header-start">
-            <button
-              type="button"
-              className={`icon-btn icon-btn--lg${tocOpen ? ' icon-btn--active' : ''}`}
+            <IconButton
+              size="lg"
+              active={tocOpen}
               onClick={() => setTocOpen((v) => !v)}
               title={tocOpen ? '목차 접기' : `목차 펼치기 (${pageNumber} / ${document.totalPages})`}
               aria-label={tocOpen ? '목차 접기' : '목차 펼치기'}
@@ -210,7 +217,7 @@ function DocumentViewer({ docId }: { docId: string }) {
               aria-pressed={tocOpen}
             >
               <IconFiles size={20} />
-            </button>
+            </IconButton>
           </div>
           <h1 className="viewer-title" title={document.title}>
             <span className="viewer-title-text">{document.title}</span>
@@ -221,20 +228,22 @@ function DocumentViewer({ docId }: { docId: string }) {
               docId={docId}
               onAdded={setDocument}
               pasteEnabled={!dialogOpen}
-              className="btn btn--text"
+              className="btn btn--ghost"
             />
-            <button
-              type="button"
-              className="btn btn--text viewer-pin-add"
+            <Button
+              variant={drawMode ? 'selected' : 'outline'}
+              icon={drawMode ? <IconPin size={16} /> : <IconPlus size={16} />}
+              className="viewer-pin-add"
               onClick={() => setDrawMode((v) => !v)}
               title={drawMode ? '페이지에서 영역을 드래그하세요 (Esc 종료)' : '핀 추가 모드 (P)'}
               aria-pressed={drawMode}
             >
-              {drawMode ? '핀 추가 중 (Esc)' : '+ 핀 추가 (P)'}
-            </button>
-            <button
-              type="button"
-              className={`icon-btn icon-btn--lg viewer-panel-toggle${panelOpen ? ' icon-btn--active' : ''}`}
+              {drawMode ? '핀 추가 중' : '핀 추가 (P)'}
+            </Button>
+            <IconButton
+              size="lg"
+              active={panelOpen}
+              className="viewer-panel-toggle"
               onClick={() => {
                 setPanelOpen((v) => !v);
                 setHoveredSpecId(null);
@@ -245,12 +254,23 @@ function DocumentViewer({ docId }: { docId: string }) {
               aria-pressed={panelOpen}
             >
               <IconPin size={20} />
-            </button>
+            </IconButton>
           </div>
         </div>
 
+        {drawMode && (
+          <div className="viewer-draw-banner" role="status">
+            <span>페이지 위에서 스펙 영역을 드래그하세요</span>
+            <span>
+              <kbd>Esc</kbd> 취소
+            </span>
+            <Button size="sm" variant="ghost" onClick={() => setDrawMode(false)}>
+              종료
+            </Button>
+          </div>
+        )}
+
         <div className={`viewer-body${panelOpen ? '' : ' viewer-body--panel-closed'}`}>
-          {/* 패널 토글은 헤더에만 두고, 열린 상태를 활성 배경으로 표시한다. */}
           <PageViewer
             document={document}
             pageNumber={pageNumber}
@@ -274,6 +294,7 @@ function DocumentViewer({ docId }: { docId: string }) {
                   <strong className="pane-title">
                     <IconPin size={16} />핀 목록
                   </strong>
+                  <span className="muted small tabular-nums">{specs.length}</span>
                 </div>
                 <SpecSidePanel
                   specs={specs}
@@ -306,16 +327,18 @@ function DocumentViewer({ docId }: { docId: string }) {
 
       {issued && (
         <Modal title={`${issued.specId} 발급됨`} onClose={() => setIssued(null)}>
-          <p>
+          <p style={{ marginTop: 0 }}>
             <strong>{issued.name}</strong>
           </p>
-          <p className="muted">코드 주석에 붙여 넣어 기획서와 연결하세요.</p>
+          <p className="muted" style={{ marginTop: 0 }}>
+            코드 주석에 붙여 넣어 기획서와 연결하세요.
+          </p>
           <CopySpecButtons specId={issued.specId} name={issued.name} />
           <div className="form-actions">
             <span className="spacer" />
-            <button type="button" className="btn" onClick={() => setIssued(null)} autoFocus>
+            <Button onClick={() => setIssued(null)} autoFocus>
               닫기
-            </button>
+            </Button>
           </div>
         </Modal>
       )}
@@ -326,13 +349,13 @@ function DocumentViewer({ docId }: { docId: string }) {
           onCancel={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
-            toast('저장했습니다.');
+            toast('저장했습니다.', 'success');
             void loadSpecs();
           }}
           onDeleted={(specId) => {
             setEditing(null);
             if (selectedSpecId === specId) setSelectedSpecId(null);
-            toast(`${specId}를 삭제했습니다.`);
+            toast(`${specId}를 삭제했습니다.`, 'success');
             void loadSpecs();
           }}
         />
