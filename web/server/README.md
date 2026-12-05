@@ -85,6 +85,13 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | PUT | `/api/spaces/{id}/favorite` | 등록, 본문 없이 호출 → `200 {id, title}`. 같은 Space를 재등록해도 순서는 유지되며, 없는 Space는 `404` |
 | DELETE | `/api/spaces/{id}/favorite` | 내 등록 해제 → `204` (이미 해제된 경우 포함) |
 
+### Space 본문과 댓글
+
+- `GET /api/spaces/{id}`는 `blocks`, Markdown 내보내기 `body`, `title`, `roles`, `revision`을 반환한다. 블록 기본 형태는 `{id, type, text}`이며, 제목에는 `level`, 번호 목록에는 선택적인 `start`, 코드에는 `language`, SPEC 카드에는 선택적인 `label`이 추가된다(`SPEC`의 `text`는 `SPEC-n`). 블록 내 `\n`은 읽기 화면에서 같은 블록 안의 줄바꿈이다.
+- `POST /api/spaces`는 `body` 또는 `blocks` 중 하나를 받는다. `PUT /api/spaces/{id}`는 `title`, `roles`, `blocks`, `revision`을 받는다. 같은 블록의 ID는 편집하거나 옮길 때 유지하고 복제나 카드의 SPEC 교체에는 새 UUID를 쓴다. `POST /api/spaces/parse-markdown`은 `{markdown}`을 새 블록으로 변환하며 저장하지 않는다.
+- `GET /api/spaces/{id}/discussions`는 스레드와 답글을 조회한다. 같은 경로에 `POST {blockId, body}`로 스레드를 만든다(`blockId: null`이면 Space 전체). `PATCH /{discussionId}`에 `{resolved}`로 해결·다시 열기, `POST /{discussionId}/comments`에 `{body}`로 답글, `PATCH`/`DELETE /{discussionId}/comments/{commentId}`로 본인 댓글을 수정·삭제한다.
+- Flyway V7~V9는 기존 Markdown을 블록 JSON으로 전환하고, V10은 본문 revision과 독립적인 스레드·댓글 테이블을 추가한다.
+
 ## MCP와 Skill (T1-21/22)
 
 ### 로컬 연결
@@ -130,12 +137,13 @@ VS Code의 **Copilot**을 쓰는 경우, [공식 MCP 설정 형식](https://code
 | `create_spec` | `docId`, `pageNumber`, `name`, 선택 `description`, `position` | 새 SPEC의 ID와 `viewerUrl`. 페이지는 1부터, 박스는 전체 페이지 왼쪽 위 기준 `x1,y1,x2,y2`를 `0~1`로 전달 |
 | `get_spec` | `specId` | SPEC 제목, 설명, 문서·페이지, 하이라이트 위치, `viewerUrl`, 삭제 여부 |
 | `list_spaces` | 선택 `query`, `specId`, `offset` | 제목·공유 URL과 해당 SPEC의 명시적 역할. 최대 30개와 `nextOffset` |
-| `get_space` | `spaceId` | `{space, url}`. `space`는 저장된 Markdown, 역할, `revision` 포함 |
+| `get_space` | `spaceId` | `{space, url}`. `space`는 ID가 있는 `blocks`, 내보내기 `body`, 역할, `revision` 포함 |
 | `list_related_changes` | `target` (`SPEC-n` 또는 `SPACE-<UUID>`) | 해당 ID에 직접 연결된 공유 GitLab 변경, MR 상태와 브랜치 반영 여부, `configured`, `partial` |
-| `create_space` | `input: {title, body, roles}` | 생성된 `{space, url}`. `roles`는 `{specId, role: "REFERENCE" 또는 "IMPLEMENTATION"}` 배열 |
-| `update_space` | `spaceId`, `input: {title, body, roles, revision}` | 저장된 `{space, url}`. 기존 `revision`이 바뀌었으면 충돌을 반환 |
+| `create_space` | `input: {title, body 또는 blocks, roles}` | 생성된 `{space, url}`. `roles`는 `{specId, role: "REFERENCE" 또는 "IMPLEMENTATION"}` 배열 |
+| `update_space` | `spaceId`, `input: {title, blocks, roles, revision}` | 저장된 `{space, url}`. 블록 ID를 유지하고 기존 `revision`이 바뀌었으면 충돌을 반환 |
+| `parse_space_markdown` | `markdown` | 쓰기 없이 새 ID가 있는 블록 배열 생성 |
 
-Space 본문의 SPEC 참조는 `[[spec:SPEC-12|표시 이름]]` 또는 `[[spec:SPEC-12]]`로 적는다. 자동 저장 없이 쓰기 도구를 호출한 경우에만 Space 수정이 반영된다. 미푸시 커밋과 `.devpbara/changes/` 쓰기는 저장소에 접근하는 클라이언트의 역할이다.
+Space 본문의 SPEC 링크는 `[[spec:SPEC-12|표시 이름]]` 또는 `[[spec:SPEC-12]]`, 본문에 보이는 카드는 독립된 줄의 `![[spec:SPEC-12]]`로 적는다. 쓰기 도구를 호출한 경우에만 Space 수정이 반영된다. 미푸시 커밋과 `.devpbara/changes/` 쓰기는 저장소에 접근하는 클라이언트의 역할이다.
 
 문서 검색은 새로 업로드하거나 추가한 PDF에서 추출한 페이지 텍스트를 사용한다. 기존 문서는 원본 PDF가 저장되어 있지 않아 자동 색인하지 않는다. 기존 문서의 페이지 번호를 알고 있으면 검색 없이 이미지 조회와 핀 생성은 가능하다. 검색 결과가 없는 경우와 검색 가능한 텍스트가 없는 경우는 별도로 표시한다.
 
