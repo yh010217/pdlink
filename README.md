@@ -21,7 +21,7 @@
 [다이어그램 목차](tasks/diagrams/README.md)에서 DB 관계, 웹·IDE 시퀀스, GitLab 스캔과 주석 인덱스 복구 설계를 볼 수 있다.
 현재 구현과 후속 설계를 구분해 표시한다.
 
-[MCP 연결 가이드](web/server/README.md#mcp와-skill-t1-2122)와 [`devpbara-spec` Skill](skills/devpbara-spec/SKILL.md)은 코딩 에이전트가 PDF를 검색해 SPEC을 만드는 흐름을 다룬다.
+[MCP 연결 가이드](web/server/README.md#mcp와-skill-t1-2122)와 에이전트 Skill: [기획서에서 SPEC 찾기·만들기](skills/devpbara-spec/SKILL.md), [Space 작성·조회](skills/devpbara-space/SKILL.md), [커밋·MR 연결](skills/devpbara-change-links/SKILL.md).
 
 ## 작업 방식
 

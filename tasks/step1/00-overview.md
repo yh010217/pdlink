@@ -88,7 +88,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | GET | `/api/specs/{specId}` | 핀 메타데이터 (위 계약) | T1-04 |
 | PATCH | `/api/specs/{specId}` | 핀 수정 (name/description/position) | T1-04 |
 | DELETE | `/api/specs/{specId}` | 핀 삭제 (soft) | T1-04 |
-| POST | `/api/mcp` | `MCP_ENABLED=true`에서 JWT 인증 기반 Stateless Streamable HTTP: 문서 검색·이미지·SPEC 도구 | T1-21 |
+| POST | `/api/mcp` | `MCP_ENABLED=true`에서 JWT 인증 기반 Stateless Streamable HTTP: 문서 검색·이미지·SPEC, Space 조회·저장, GitLab 변경 조회 | T1-21/26 |
 | GET, POST | `/api/spaces` | Space 목록·작성 | T1-23 |
 | GET, PUT | `/api/spaces/{id}` | 제목·Markdown·역할 조회 및 revision을 사용한 갱신 | T1-23 |
 | GET | `/api/specs/{specId}/spaces` | 해당 SPEC을 참고하거나 구현 대상으로 삼는 Space | T1-23 |
@@ -103,6 +103,8 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/spaces`, `/spaces/{id}` | Space 목록·리뷰용 공유 페이지 |
 | `/embed/spaces/{id}` | IDE에서 사용하는 읽기 전용 Space |
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
+
+Space 본문에서는 `[[spec:SPEC-n|표시 이름]]`을 참조로 사용한다. 웹과 IDE 모두 링크를 Ctrl로 가리킬 때 SPEC을 미리 보며, 일반 클릭은 기획서 핀을 연다(T1-25).
 
 ## 완료 기준 (DoD)
 
