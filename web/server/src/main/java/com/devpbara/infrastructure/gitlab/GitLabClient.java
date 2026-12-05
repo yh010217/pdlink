@@ -24,10 +24,23 @@ public interface GitLabClient {
     /** ref 기준 모든 파일 경로 (검색을 쓸 수 없을 때 대체용) */
     List<String> listFilePaths(long projectId, String ref);
 
+    List<String> listDirectoryFiles(long projectId, String ref, String directory);
+
+    List<MergeRequestInfo> listOpenMergeRequests(long projectId, String targetBranch);
+
+    List<String> listMergeRequestChangedPaths(long projectId, String iid);
+
+    MergeRequestInfo getMergeRequest(long projectId, String iid);
+
+    String getCommitTitle(long projectId, String sha);
+
     /** 파일 원문. 없으면 empty */
     Optional<byte[]> getRawFile(long projectId, String filePath, String ref);
 
     record GitLabProjectInfo(long id, String pathWithNamespace, String webUrl, String defaultBranch) {
+    }
+
+    record MergeRequestInfo(String iid, String title, String state, boolean draft, Long sourceProjectId, String sha) {
     }
 
     /**

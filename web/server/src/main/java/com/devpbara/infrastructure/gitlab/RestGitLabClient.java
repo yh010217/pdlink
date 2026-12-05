@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -105,12 +106,30 @@ public class RestGitLabClient implements GitLabClient {
 
     @Override
     public List<String> listFilePaths(long projectId, String ref) {
+        return treeFiles(projectId, ref, "", true);
+    }
+
+    @Override
+    public List<String> listDirectoryFiles(long projectId, String ref, String directory) {
+        try {
+            return treeFiles(projectId, ref, directory, false);
+        } catch (GitLabException e) {
+            if (e.notFound()) return List.of();
+            throw e;
+        }
+    }
+
+    private List<String> treeFiles(long projectId, String ref, String directory, boolean recursive) {
         List<String> paths = new ArrayList<>();
         for (int page = 1; page <= MAX_TREE_PAGES; page++) {
             int currentPage = page;
             List<TreeJson> items = call(c -> c.get()
-                    .uri("/projects/{id}/repository/tree?recursive=true&ref={ref}&per_page={pp}&page={page}",
-                            projectId, ref, PER_PAGE, currentPage)
+                    .uri(uri -> {
+                        uri.path("/projects/{id}/repository/tree").queryParam("recursive", recursive)
+                                .queryParam("ref", "{ref}").queryParam("per_page", PER_PAGE).queryParam("page", currentPage);
+                        if (!directory.isEmpty()) uri.queryParam("path", "{path}");
+                        return uri.build(Map.of("id", projectId, "ref", ref, "path", directory));
+                    })
                     .retrieve().body(new ParameterizedTypeReference<List<TreeJson>>() {
                     }));
             if (items == null || items.isEmpty()) {
@@ -122,6 +141,51 @@ public class RestGitLabClient implements GitLabClient {
             }
         }
         return paths;
+    }
+
+    @Override
+    public List<MergeRequestInfo> listOpenMergeRequests(long projectId, String targetBranch) {
+        List<MergeRequestInfo> result = new ArrayList<>();
+        for (int page = 1; ; page++) {
+            int currentPage = page;
+            var items = call(c -> c.get().uri(
+                            "/projects/{id}/merge_requests?state=opened&scope=all&target_branch={branch}&per_page={pp}&page={page}",
+                            projectId, targetBranch, PER_PAGE, currentPage)
+                    .retrieve().body(new ParameterizedTypeReference<List<MergeRequestJson>>() {}));
+            if (items == null) break;
+            items.stream().map(MergeRequestJson::info).forEach(result::add);
+            if (items.size() < PER_PAGE) break;
+        }
+        return result;
+    }
+
+    @Override
+    public List<String> listMergeRequestChangedPaths(long projectId, String iid) {
+        var paths = new ArrayList<String>();
+        for (int page = 1; ; page++) {
+            int currentPage = page;
+            var diffs = call(c -> c.get().uri("/projects/{id}/merge_requests/{iid}/diffs?per_page={pp}&page={page}",
+                            projectId, iid, PER_PAGE, currentPage)
+                    .retrieve().body(new ParameterizedTypeReference<List<DiffJson>>() {}));
+            if (diffs == null) break;
+            diffs.stream().filter(diff -> !diff.deletedFile()).map(DiffJson::newPath).forEach(paths::add);
+            if (diffs.size() < PER_PAGE) break;
+        }
+        return paths;
+    }
+
+    @Override
+    public MergeRequestInfo getMergeRequest(long projectId, String iid) {
+        var result = call(c -> c.get().uri("/projects/{id}/merge_requests/{iid}", projectId, iid)
+                .retrieve().body(MergeRequestJson.class));
+        return result.info();
+    }
+
+    @Override
+    public String getCommitTitle(long projectId, String sha) {
+        var result = call(c -> c.get().uri("/projects/{id}/repository/commits/{sha}", projectId, sha)
+                .retrieve().body(CommitJson.class));
+        return result.title();
     }
 
     @Override
@@ -171,7 +235,17 @@ public class RestGitLabClient implements GitLabClient {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record CommitJson(String id) {
+    record CommitJson(String id, String title) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record MergeRequestJson(String iid, String title, String state, Boolean draft,
+                            @JsonProperty("work_in_progress") Boolean workInProgress,
+                            @JsonProperty("source_project_id") Long sourceProjectId, String sha) {
+        MergeRequestInfo info() {
+            return new MergeRequestInfo(iid, title, state, Boolean.TRUE.equals(draft) || Boolean.TRUE.equals(workInProgress),
+                    sourceProjectId, sha);
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
