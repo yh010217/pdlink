@@ -4,7 +4,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
   gap: 20px;
 }
 
@@ -15,6 +15,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
   transition:
     border-color var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
@@ -24,6 +25,7 @@
 .doc-card:hover {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
 }
 
 .doc-card-link {
@@ -33,7 +35,7 @@
 }
 
 .doc-card-thumb {
-  height: 212px;
+  height: 204px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -50,9 +52,8 @@
   max-height: 100%;
   object-fit: contain;
   background: var(--viewer-sheet-bg);
-  border: 1px solid rgba(48, 56, 61, 0.1);
-  border-radius: 3px;
-  box-shadow: var(--shadow-sm);
+  border-radius: 4px;
+  box-shadow: var(--shadow-sheet);
   transition: transform var(--duration-base) var(--ease-out);
 }
 
@@ -61,15 +62,15 @@
 }
 
 .doc-card-link:hover .doc-card-thumb img {
-  transform: translateY(-2px) scale(1.015);
+  transform: translateY(-2px) scale(1.018);
 }
 
 .doc-card-body {
-  padding: 14px 16px 16px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 7px;
 }
 
 .doc-card-heading {
@@ -81,8 +82,9 @@
 
 .doc-card-title {
   max-width: 100%;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  letter-spacing: -0.015em;
   line-height: 1.4;
   text-decoration: none;
   overflow: hidden;
@@ -93,12 +95,13 @@
 
 .doc-card-title:hover {
   color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .doc-card-meta {
-  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -106,10 +109,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 32px;
+  width: 26px;
+  height: 28px;
   color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
 }
 
 .doc-card-access:focus-visible {
@@ -121,31 +124,32 @@
   margin: auto 12px 12px;
 }
 
-/* 카드 하단 전폭 버튼 — 동심원 반경 정렬 (카드 12px - 여백 12px 감안해 8px) */
+/* 카드 하단 버튼 — 소프트 카피바라 브라운 틴트 + 동심원 반경 */
 .doc-card-code {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: var(--radius-md);
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-capy-brown) 24%, transparent);
+  border-radius: 9px;
   background: var(--color-capy-brown-soft);
   color: var(--doc-code-text);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  text-align: center;
-  line-height: 1.4;
+  line-height: 1.3;
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
 }
 
 .doc-card-code:hover:not(:disabled) {
   background: var(--color-capy-brown-soft-hover);
+  border-color: color-mix(in srgb, var(--color-capy-brown) 40%, transparent);
 }
 
 .doc-card-code:active:not(:disabled) {
@@ -153,6 +157,7 @@
 }
 
 .doc-card-code:disabled {
+  border-color: var(--color-border);
   background: var(--color-disabled-bg);
   color: var(--color-disabled-text);
   cursor: not-allowed;
@@ -163,8 +168,13 @@
   pointer-events: none;
 }
 
+.doc-card-skeleton:hover {
+  transform: none;
+  box-shadow: var(--shadow-xs);
+}
+
 .doc-card-skeleton-thumb {
-  height: 212px;
+  height: 204px;
   border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
 }
 
@@ -183,6 +193,7 @@
   flex-wrap: wrap;
   gap: 10px 12px;
   margin-bottom: 12px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -235,7 +246,7 @@
 
 .code-dialog-empty {
   margin: 6px 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
 }
 
 .code-dialog-links {
@@ -288,7 +299,7 @@
   gap: 10px;
   border: 1.5px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-subtle-bg);
   text-align: center;
   transition:
     border-color var(--duration-fast) var(--ease-out),
@@ -297,17 +308,20 @@
 }
 
 .dropzone-icon {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
-  background: var(--color-muted-bg);
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   color: var(--color-text-muted);
+  box-shadow: var(--shadow-xs);
   transition:
     background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
 .dropzone p {
@@ -328,6 +342,7 @@
 
 .dropzone--over .dropzone-icon {
   background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-interactive) 30%, transparent);
   color: var(--color-interactive);
 }
 
@@ -360,7 +375,8 @@
 .upload-file-order {
   width: 24px;
   text-align: center;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
@@ -369,8 +385,8 @@
   width: 60px;
   height: 38px;
   object-fit: contain;
-  border-radius: var(--radius-xs);
-  background: var(--color-muted-bg);
+  border-radius: 5px;
+  background: var(--color-canvas-bg);
   border: 1px solid var(--color-border);
 }
 
@@ -378,7 +394,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-xs);
+  font-size: 11px;
   font-weight: var(--weight-bold);
   color: var(--color-text-muted);
 }

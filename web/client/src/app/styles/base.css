@@ -3,14 +3,20 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--color-text);
   background: var(--color-background);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -18,13 +24,13 @@ a {
   color: inherit;
 }
 
-/* 본문 속 링크 (내비게이션용 링크는 각 부품 스타일을 따른다) */
 .link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--color-link);
   text-decoration: none;
+  font-weight: var(--weight-medium);
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -38,11 +44,11 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
 h1 {
   font-size: var(--text-xl);
-  letter-spacing: -0.015em;
   margin: 0;
 }
 
@@ -58,11 +64,12 @@ button {
 
 input:not([type='checkbox']):not([type='radio']):not([type='file']),
 textarea {
-  padding: 7px 10px;
+  padding: 8px 11px;
   border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
   background: var(--input-bg);
   color: var(--color-text);
+  box-shadow: inset 0 1px 1px rgba(25, 34, 43, 0.02);
   transition:
     border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
@@ -97,7 +104,6 @@ textarea {
   resize: vertical;
 }
 
-/* 키보드 포커스 표시 (마우스 클릭에는 안 보임) */
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible,
@@ -140,12 +146,16 @@ input[type='checkbox']:focus-visible {
 }
 
 .badge {
-  margin-left: 4px;
-  padding: 1px 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--color-info-bg);
   color: var(--color-info);
-  font-size: var(--text-xs);
+  font-size: 11px;
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -155,16 +165,41 @@ input[type='checkbox']:focus-visible {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xs);
-  background: var(--color-muted-bg);
+  background: var(--color-subtle-bg);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 
-/* 동작 줄이기 설정 존중 */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+/* 얇고 차분한 스크롤바 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
