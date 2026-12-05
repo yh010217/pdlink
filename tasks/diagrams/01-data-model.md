@@ -1,6 +1,6 @@
 # DB 관계와 데이터 소유권
 
-[목차](README.md) · **현재 main의 Flyway V1~V3 기준**. 이해에 필요한 주요 컬럼만 표시한다.
+[목차](README.md) · **Flyway V1~V4 기준**. 이해에 필요한 주요 컬럼만 표시한다.
 
 ## 1. 실제 외래 키 관계
 
@@ -11,6 +11,7 @@ erDiagram
     users o|--o{ users : "approved_by"
     documents ||--o{ pages : "document_id"
     pages ||--o{ specs : "document_id + page_number"
+    pages ||--o| page_search : "document_id + page_number"
     gitlab_projects ||--o{ spec_links : "project_id"
 
     users {
@@ -37,6 +38,11 @@ erDiagram
         varchar image_key "FileStorage key"
         int width
         int height
+    }
+    page_search {
+        bigint document_id PK, FK
+        int page_number PK, FK
+        mediumtext search_text
     }
     specs {
         bigint id PK "공개 ID는 SPEC-n"
@@ -75,6 +81,7 @@ erDiagram
 
 - `DOC-n` / `SPEC-n`의 `n`은 각 테이블의 숫자 PK다. `document_seq` / `spec_seq`로 발급하며 재사용하지 않는다.
 - `pages`의 `(document_id, page_number)`는 유일하다. `specs`는 이 조합을 참조하는 복합 FK를 가진다.
+- `page_search`는 텍스트를 추출한 PDF 페이지에만 있으며, 이미지·핀 조회와 별도로 사용한다.
 - **`spec_links.spec_id`에는 의도적으로 FK가 없다.** 존재하지 않거나 삭제된 SPEC을 코드에서 참조해도 기록할 수 있다.
 - `documents.project_id`는 예약용 컬럼이며 `gitlab_projects.id`에 대한 FK가 아니다.
 - 문서와 핀은 soft delete. 문서를 지워도 페이지 이미지·핀·코드 참조를 물리 삭제하지 않는다.
@@ -100,3 +107,4 @@ erDiagram
 - [V1: 문서·페이지·핀·회원](../../web/server/src/main/resources/db/migration/V1__init_schema.sql)
 - [V2: 회원 승인](../../web/server/src/main/resources/db/migration/V2__user_approval.sql)
 - [V3: GitLab 프로젝트·주석 위치](../../web/server/src/main/resources/db/migration/V3__gitlab_links.sql)
+- [V4: 페이지 검색 데이터](../../web/server/src/main/resources/db/migration/V4__page_search.sql)

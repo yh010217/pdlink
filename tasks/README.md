@@ -44,6 +44,8 @@
 | [T1-18](step1/T1-18-document-access.md) | 접근 권한 (사용자·그룹 / 자원 계층 / 허용·거부) | P2 | ⚪ 보류 — 최종 마무리 단계 (C-41, D-13) |
 | [T1-19](step1/T1-19-document-code-links-api.md) | 문서 단위 연결 코드 API | P2 | ⚪ 대기 |
 | [T1-20](step1/T1-20-cloudoc-sso.md) | 클라우독 SSO 연동 검토·도입 준비 | P2 | ⚪ 보류 — 계획 작성, 회사 규격·정책 확인 대기 (D-14/15) |
+| [T1-21](step1/T1-21-mcp-spec-tools.md) | Spring MCP — 문서 검색과 SPEC 생성 | P1 | ✅ 구현·빌드 완료, 실제 MCP 연결 확인 대기 |
+| [T1-22](step1/T1-22-mcp-spec-skill.md) | 기획서에서 SPEC 만드는 Skill | P1 | 🟡 Skill 작성 완료, 실제 클라이언트 검증 대기 |
 
 ## Step 2 Task 목록
 
@@ -128,6 +130,8 @@ T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 �
 
 **회사 확인 후 재개:** T1-20 클라우독 SSO는 [확장·도입 계획](sso-integration-plan.md)만 작성했다(C-42).
 실제 연동 규격·계정 정책(D-14/15) 확인 후 구현 task를 영역별로 구체화하며, 현재 로컬 로그인은 유지한다.
+
+**MCP·Skill 첫 검증:** [T1-21](step1/T1-21-mcp-spec-tools.md) → [T1-22](step1/T1-22-mcp-spec-skill.md). 검색 가능한 PDF에서 실제 에이전트가 SPEC을 만드는 흐름과 검색 품질을 확인한다(C-44/45).
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
 

@@ -79,7 +79,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | Method | Path | 설명 | Task |
 |---|---|---|---|
 | GET | `/api/documents` | 문서 목록 | T1-03 |
-| POST | `/api/documents` | 문서 생성 (이미지 N장 / PDF) | T1-03 |
+| POST | `/api/documents` | 문서 생성 (이미지 N장 / PDF). `requireSearchable=true`일 때 검색용 텍스트가 없으면 `422 OCR_REQUIRED` | T1-03/21 |
 | GET | `/api/documents/{docId}` | 문서 + 페이지 목록 | T1-03 |
 | POST | `/api/documents/{docId}/pages` | 페이지 추가 (붙여넣기 등) | T1-03 |
 | DELETE | `/api/documents/{docId}` | 문서 삭제 | T1-03 |
@@ -88,6 +88,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | GET | `/api/specs/{specId}` | 핀 메타데이터 (위 계약) | T1-04 |
 | PATCH | `/api/specs/{specId}` | 핀 수정 (name/description/position) | T1-04 |
 | DELETE | `/api/specs/{specId}` | 핀 삭제 (soft) | T1-04 |
+| POST | `/api/mcp` | `MCP_ENABLED=true`에서 JWT 인증 기반 Stateless Streamable HTTP: 문서 검색·이미지·SPEC 도구 | T1-21 |
 
 ## 화면 / 라우트 (초안)
 
