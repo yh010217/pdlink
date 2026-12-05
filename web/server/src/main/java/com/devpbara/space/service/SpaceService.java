@@ -26,6 +26,22 @@ public class SpaceService {
         return spaces.list();
     }
 
+    public List<SpaceRepository.Summary> favorites(long userId) {
+        return spaces.findFavorites(userId);
+    }
+
+    @Transactional
+    public SpaceRepository.Summary addFavorite(long userId, String id) {
+        SpaceRepository.Summary space = spaces.findSummary(id).orElseThrow(() -> notFound(id));
+        spaces.addFavorite(userId, space.id());
+        return space;
+    }
+
+    @Transactional
+    public void removeFavorite(long userId, String id) {
+        spaces.removeFavorite(userId, id);
+    }
+
     public List<SpaceRepository.Backlink> backlinks(SpecId specId) {
         return spaces.findBySpec(specId);
     }

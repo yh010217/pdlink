@@ -21,6 +21,36 @@ public class SpaceRepositoryImpl implements SpaceRepository {
     }
 
     @Override
+    public Optional<Summary> findSummary(String id) {
+        return jdbc.sql("SELECT id, title FROM spaces WHERE id = :id")
+                .param("id", id).query(Summary.class).optional();
+    }
+
+    @Override
+    public List<Summary> findFavorites(long userId) {
+        return jdbc.sql("""
+                SELECT s.id, s.title
+                FROM space_favorites f JOIN spaces s ON s.id = f.space_id
+                WHERE f.user_id = :userId
+                ORDER BY f.created_at DESC, f.space_id
+                """).param("userId", userId).query(Summary.class).list();
+    }
+
+    @Override
+    public void addFavorite(long userId, String spaceId) {
+        jdbc.sql("""
+                INSERT INTO space_favorites (user_id, space_id) VALUES (:userId, :spaceId)
+                ON DUPLICATE KEY UPDATE space_id = VALUES(space_id)
+                """).param("userId", userId).param("spaceId", spaceId).update();
+    }
+
+    @Override
+    public void removeFavorite(long userId, String spaceId) {
+        jdbc.sql("DELETE FROM space_favorites WHERE user_id = :userId AND space_id = :spaceId")
+                .param("userId", userId).param("spaceId", spaceId).update();
+    }
+
+    @Override
     public Optional<Space> find(String id) {
         return jdbc.sql("SELECT id, title, body, revision FROM spaces WHERE id = :id")
                 .param("id", id).query(Space.class).optional();

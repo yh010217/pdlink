@@ -81,6 +81,9 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | GET | `/api/admin/gitlab/projects` | (ADMIN) 스캔 대상 프로젝트·상태 |
 | POST | `/api/admin/gitlab/projects` | (ADMIN) `{path, branch?}` 등록 + 전체 스캔 |
 | POST | `/api/admin/gitlab/projects/{id}/scan` | (ADMIN) 전체 재스캔 |
+| GET | `/api/spaces/favorites` | 내 자주 쓰는 Space 목록 `[{id, title}]`, 최근 등록순 |
+| PUT | `/api/spaces/{id}/favorite` | 등록, 본문 없이 호출 → `200 {id, title}`. 같은 Space를 재등록해도 순서는 유지되며, 없는 Space는 `404` |
+| DELETE | `/api/spaces/{id}/favorite` | 내 등록 해제 → `204` (이미 해제된 경우 포함) |
 
 ## MCP와 Skill (T1-21/22)
 

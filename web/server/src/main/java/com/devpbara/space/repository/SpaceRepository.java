@@ -16,6 +16,14 @@ public interface SpaceRepository {
 
     List<Summary> list();
 
+    Optional<Summary> findSummary(String id);
+
+    List<Summary> findFavorites(long userId);
+
+    void addFavorite(long userId, String spaceId);
+
+    void removeFavorite(long userId, String spaceId);
+
     Optional<Space> find(String id);
 
     List<SpecRole> findRoles(String id);
