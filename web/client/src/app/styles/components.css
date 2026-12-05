@@ -206,9 +206,9 @@
 }
 
 .icon-btn--active {
-  background: var(--color-selected-bg);
-  border-color: color-mix(in srgb, var(--color-interactive) 22%, transparent);
-  color: var(--color-interactive);
+  background: var(--sidebar-item-active-bg);
+  border-color: var(--sidebar-item-active-border);
+  color: var(--sidebar-item-active-icon);
 }
 
 .icon-btn--active:hover:not(:disabled) {

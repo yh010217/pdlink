@@ -15,11 +15,12 @@
   --palette-gray-600: #55626e; /* 보조 텍스트 (흰 배경 대비 6.2:1, WCAG AA+) */
   --palette-gray-900: #19222b; /* 본문 잉크 */
 
-  --palette-sky-25: #f2f8fc; /* 호버 */
-  --palette-sky-50: #e7f5fc; /* 선택 배경 (로고 #B4EBFF 톤) */
+  --palette-sky-25: #f5f9fc; /* 호버 */
+  --palette-sky-50: #eef6fa; /* 은은한 선택 배경 */
   --palette-sky-200: #b4ebff; /* 로고 브랜드 하늘색 */
   --palette-sky-600: #22789d; /* 인터랙션 */
   --palette-sky-700: #196180; /* 인터랙션 호버 */
+  --palette-sky-900: #1c4a61; /* 선택 상태 진한 잉크 */
 
   --palette-brown-50: #fdf5ec; /* 소프트 캐러멜 틴트 */
   --palette-brown-100: #f8e7d2; /* 소프트 캐러멜 호버 */
@@ -157,8 +158,8 @@
   --z-toast: 200;
 
   /* 앱 레이아웃 치수 */
-  --sidebar-width: 224px;
-  --sidebar-collapsed-width: 64px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 76px;
   --page-padding-y: 28px;
   --page-padding-x: 36px;
 
@@ -181,12 +182,14 @@
   --btn-disabled-bg: var(--color-disabled-bg);
   --btn-disabled-text: var(--color-disabled-text);
 
-  /* 앱 사이드바 */
+  /* 앱 사이드바 — 은은하고 차분한 선택 표면 */
   --sidebar-bg: var(--color-background);
   --sidebar-item-text: var(--color-text-muted);
-  --sidebar-item-hover-bg: var(--color-hover);
-  --sidebar-item-active-bg: var(--color-selected-bg);
-  --sidebar-item-active-text: var(--color-interactive);
+  --sidebar-item-hover-bg: var(--palette-gray-50);
+  --sidebar-item-active-bg: #f3f7fa;
+  --sidebar-item-active-border: rgba(34, 120, 157, 0.13);
+  --sidebar-item-active-text: var(--palette-sky-900);
+  --sidebar-item-active-icon: var(--color-interactive);
 
   /* 툴팁 */
   --tooltip-bg: var(--color-inverse-bg);

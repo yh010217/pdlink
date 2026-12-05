@@ -130,14 +130,18 @@
 }
 
 .viewer-panel-btn--active {
-  background: var(--color-selected-bg);
-  border-color: color-mix(in srgb, var(--color-interactive) 24%, transparent);
-  color: var(--color-interactive);
+  background: var(--sidebar-item-active-bg);
+  border-color: var(--sidebar-item-active-border);
+  color: var(--sidebar-item-active-text);
+}
+
+.viewer-panel-btn--active svg {
+  color: var(--sidebar-item-active-icon);
 }
 
 .viewer-panel-btn--active:hover {
   background: var(--color-selected-bg);
-  color: var(--color-interactive-hover);
+  color: var(--sidebar-item-active-text);
 }
 
 /* 핀 추가 모드 상단 안내 띠 */

@@ -48,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 /**
- * 앱 좌측 내비게이션: 접힌 상태에서도 로고 마크를 유지해 브랜드 일관성을 지킨다.
+ * 앱 좌측 내비게이션: 넉넉한 여백(256px / 접힘 76px)과 은은한 활성 상태를 유지한다.
  */
 export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
   const { pathname } = useLocation();
@@ -57,32 +57,37 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
   return (
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
       <div className="sidebar-brand">
-        <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈" title="뎁피바라 홈">
-          <img
-            className="sidebar-mark"
-            src={`${import.meta.env.BASE_URL}devpbara-logo.svg`}
-            width={collapsed ? 32 : 34}
-            height={collapsed ? 32 : 34}
-            alt=""
-          />
-          <span className="sidebar-brand-text">
-            <strong>뎁피바라</strong>
-            <small>DEV-P-BARA</small>
-          </span>
-        </Link>
+        {!collapsed && (
+          <Link to="/" className="sidebar-logo" aria-label="뎁피바라 홈" title="뎁피바라 홈">
+            <img
+              className="sidebar-mark"
+              src={`${import.meta.env.BASE_URL}devpbara-logo.svg`}
+              width={38}
+              height={38}
+              alt=""
+            />
+            <span className="sidebar-brand-text">
+              <strong>뎁피바라</strong>
+              <small>DEV-P-BARA</small>
+            </span>
+          </Link>
+        )}
         <IconButton
-          size="md"
+          size="lg"
           className="sidebar-toggle"
           onClick={onToggle}
           aria-label={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
           aria-expanded={!collapsed}
           title={collapsed ? '메뉴 펼치기' : '메뉴 접기'}
         >
-          {collapsed ? <IconPanelLeftOpen size={18} /> : <IconPanelLeftClose size={18} />}
+          {collapsed ? <IconPanelLeftOpen size={19} /> : <IconPanelLeftClose size={19} />}
         </IconButton>
       </div>
 
       <nav className="sidebar-nav" aria-label="주 메뉴">
+        <span className="sidebar-section-label" aria-hidden="true">
+          MAIN
+        </span>
         {items.map(({ to, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
@@ -93,7 +98,7 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
               aria-current={active ? 'page' : undefined}
               aria-label={collapsed ? label : undefined}
             >
-              <Icon size={18} />
+              <Icon size={19} />
               <span className="sidebar-label">{label}</span>
               <span className="sidebar-tip" aria-hidden="true">
                 {label}
@@ -121,7 +126,7 @@ export function AppSidebar({ me, collapsed, onToggle }: AppSidebarProps) {
           onClick={logout}
           aria-label={collapsed ? '로그아웃' : undefined}
         >
-          <IconLogout size={18} />
+          <IconLogout size={19} />
           <span className="sidebar-label">로그아웃</span>
           <span className="sidebar-tip" aria-hidden="true">
             로그아웃
