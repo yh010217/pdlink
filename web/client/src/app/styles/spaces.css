@@ -158,6 +158,15 @@
   }
 }
 
+.space-favorite-button[aria-pressed='true'] {
+  color: var(--color-dark-brown);
+}
+
+.space-favorite-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-espresso);
+}
+
 .space-preview-hint {
   margin: 0 0 10px;
   font-size: var(--text-xs);

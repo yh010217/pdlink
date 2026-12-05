@@ -9,7 +9,7 @@ export function SpaceFavoriteButton({ space }: { space: SpaceSummary }) {
   return (
     <IconButton
       size="lg"
-      active={active}
+      className="space-favorite-button"
       disabled={!favorites}
       aria-disabled={saving || undefined}
       aria-pressed={active}
