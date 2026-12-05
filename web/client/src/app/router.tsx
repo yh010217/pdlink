@@ -6,10 +6,11 @@ import { EmbedViewerPage } from '@/pages/embed-viewer';
 import { SpecRedirectPage } from '@/pages/spec-redirect';
 import { LoginPage } from '@/pages/login';
 import { NotFoundPage } from '@/pages/not-found';
-import { NewSpacePage, SpacePage, SpacesPage } from '@/pages/spaces/SpacesPage';
 import { EmbedLayout } from './layout/EmbedLayout';
 import { RequireAuth } from './layout/RequireAuth';
 import { RootLayout } from './layout/RootLayout';
+
+const loadSpacePages = () => import('@/pages/spaces/SpacesPage');
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -23,9 +24,9 @@ export const router = createBrowserRouter([
       { path: '/', element: <DocumentListPage /> },
       { path: '/docs/:docId', element: <DocumentViewerPage /> },
       { path: '/view/:specId', element: <SpecRedirectPage /> },
-      { path: '/spaces', element: <SpacesPage /> },
-      { path: '/spaces/new', element: <NewSpacePage /> },
-      { path: '/spaces/:id', element: <SpacePage /> },
+      { path: '/spaces', lazy: async () => ({ Component: (await loadSpacePages()).SpacesPage }) },
+      { path: '/spaces/new', lazy: async () => ({ Component: (await loadSpacePages()).NewSpacePage }) },
+      { path: '/spaces/:id', lazy: async () => ({ Component: (await loadSpacePages()).SpacePage }) },
       { path: '/admin/gitlab', element: <AdminGitLabPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
     children: [
       { path: 'view/:specId', element: <SpecRedirectPage embed /> },
       { path: 'docs/:docId', element: <EmbedViewerPage /> },
+      { path: 'spaces/:id', lazy: async () => ({ Component: (await loadSpacePages()).EmbedSpacePage }) },
     ],
   },
 ]);

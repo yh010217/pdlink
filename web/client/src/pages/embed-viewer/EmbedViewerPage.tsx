@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { fetchDocument, type DocumentDetail } from '@/entities/document';
 import { fetchSpecs, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
-import { postToParent } from '@/shared/lib';
+import { postToParent, spaceReturnPath } from '@/shared/lib';
 import { PageViewer } from '@/widgets/page-viewer';
 import { SpecRelatedWork } from '@/widgets/related-changes';
 
@@ -67,6 +67,7 @@ export function EmbedViewerPage() {
   if (!document) return <p className="embed-message muted">불러오는 중…</p>;
 
   const selected = specs.find((s) => s.specId === selectedSpecId) ?? null;
+  const returnToSpace = spaceReturnPath(searchParams);
   const webUrl = selected
     ? `/docs/${docId}?page=${selected.pageNumber}&highlight=${selected.specId}`
     : `/docs/${docId}?page=${pageNumber}`;
@@ -74,6 +75,7 @@ export function EmbedViewerPage() {
   return (
     <div className="embed-viewer">
       <div className="embed-header">
+        {returnToSpace && <Link className="btn btn--small" to={returnToSpace}>← Space</Link>}
         <strong className="embed-title" title={document.title}>
           {document.title}
         </strong>
@@ -99,7 +101,7 @@ export function EmbedViewerPage() {
           <span className="spec-item-id">{selected.specId}</span>
           <strong>{selected.name}</strong>
           {selected.description && <p className="pre-wrap">{selected.description}</p>}
-          <SpecRelatedWork key={selected.specId} specId={selected.specId} />
+          <SpecRelatedWork key={selected.specId} specId={selected.specId} embed />
         </div>
       )}
     </div>

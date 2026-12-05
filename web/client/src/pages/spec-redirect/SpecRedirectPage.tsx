@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { fetchSpec, type SpecDetail } from '@/entities/spec';
 import { ApiError, errorMessage } from '@/shared/api';
+import { spaceReturnPath } from '@/shared/lib';
 
 type State =
   { kind: 'loading' } | { kind: 'found'; spec: SpecDetail } | { kind: 'error'; message: string };
@@ -14,7 +15,7 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
   const { specId = '' } = useParams();
   const [searchParams] = useSearchParams();
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const theme = searchParams.get('theme');
+  const returnToSpace = embed ? spaceReturnPath(searchParams) : undefined;
 
   useEffect(() => {
     let cancelled = false;
@@ -42,7 +43,7 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
       <section className="notice">
         <h1>스펙을 찾을 수 없습니다</h1>
         <p>{state.message}</p>
-        <Link to="/" className="link">문서 목록으로</Link>
+        <Link to={returnToSpace ?? '/'} className="link">{returnToSpace ? '← Space로 돌아가기' : '문서 목록으로'}</Link>
       </section>
     );
   }
@@ -51,10 +52,13 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
   if (!spec.deleted) {
     const { docId, pageNumber } = spec.document;
     const base = embed ? '/embed/docs' : '/docs';
-    const themeParam = embed && theme ? `&theme=${encodeURIComponent(theme)}` : '';
+    const query = new URLSearchParams({ page: String(pageNumber), highlight: spec.specId });
+    const theme = searchParams.get('theme');
+    if (embed && theme) query.set('theme', theme);
+    if (returnToSpace) query.set('returnToSpace', returnToSpace);
     return (
       <Navigate
-        to={`${base}/${docId}?page=${pageNumber}&highlight=${spec.specId}${themeParam}`}
+        to={`${base}/${docId}?${query}`}
         replace
       />
     );
@@ -76,7 +80,7 @@ export function SpecRedirectPage({ embed = false }: { embed?: boolean }) {
       {spec.document.pageImageUrl && (
         <img className="notice-image" src={spec.document.pageImageUrl} alt="" />
       )}
-      <Link to="/" className="link">문서 목록으로</Link>
+      <Link to={returnToSpace ?? '/'} className="link">{returnToSpace ? '← Space로 돌아가기' : '문서 목록으로'}</Link>
     </section>
   );
 }

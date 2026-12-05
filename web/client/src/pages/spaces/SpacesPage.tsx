@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { createSpace, fetchSpace, fetchSpaces, updateSpace, type Space, type SpaceInput, type SpaceSummary } from '@/entities/space';
 import { errorMessage } from '@/shared/api';
+import { postToParent } from '@/shared/lib';
 import { RelatedChanges } from '@/widgets/related-changes';
 import { SpaceMarkdown } from './SpaceMarkdown';
 
@@ -33,15 +34,33 @@ export function SpacesPage() {
 }
 
 export function SpacePage() {
-  const { id = '' } = useParams();
-  return <SpaceDetail key={id} id={id} />;
+  return <SpaceRoute embed={false} />;
 }
 
-function SpaceDetail({ id }: { id: string }) {
+export function EmbedSpacePage() {
+  return <SpaceRoute embed />;
+}
+
+function SpaceRoute({ embed }: { embed: boolean }) {
+  const { id = '' } = useParams();
+  return <SpaceDetail key={id} id={id} embed={embed} />;
+}
+
+function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
+  const [searchParams] = useSearchParams();
+  const fromSpec = searchParams.get('fromSpec') ?? '';
+  const previousSpec = embed && /^SPEC-\d+$/.test(fromSpec) ? fromSpec : null;
+  const webUrl = `/spaces/${encodeURIComponent(id)}`;
+  const returnToSpace = `/embed${webUrl}${previousSpec ? `?fromSpec=${previousSpec}` : ''}`;
+  const embedSpecUrl = (specId: string) => `/embed/view/${specId}?returnToSpace=${encodeURIComponent(returnToSpace)}`;
   const [space, setSpace] = useState<Space | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
+  useEffect(() => {
+    if (embed) postToParent({ type: 'spaceChanged', spaceId: id });
+  }, [embed, id]);
+
   useEffect(() => {
     const request = new AbortController();
     fetchSpace(id, request.signal).then(setSpace).catch(err => {
@@ -59,39 +78,46 @@ function SpaceDetail({ id }: { id: string }) {
     }
   }
 
-  if (editing && space) return <SpaceEditor space={space} onCancel={() => setEditing(false)} onSaved={updated => {
+  if (!embed && editing && space) return <SpaceEditor space={space} onCancel={() => setEditing(false)} onSaved={updated => {
     setSpace(updated);
     setEditing(false);
   }} />;
   return (
-    <section className="space-page">
-      <Link to="/spaces">← Spaces</Link>
+    <section className={embed ? 'space-page space-page--embed' : 'space-page'}>
+      {embed ? (
+        <div className="embed-header">
+          {previousSpec && <Link className="btn btn--small" to={`/embed/view/${previousSpec}`}>← {previousSpec}</Link>}
+          <a className="btn btn--small" href={webUrl} target="_blank" rel="noreferrer">웹에서 열기</a>
+        </div>
+      ) : <Link to="/spaces">← Spaces</Link>}
       {error && <p role="alert">{error}</p>}
       {!space && !error && <p className="muted">불러오는 중…</p>}
       {space && (
         <>
           <div className="page-head">
             <div className="page-heading"><h1>{space.title}</h1><code>{space.id}</code></div>
-            <div className="page-actions">
+            {!embed && <div className="page-actions">
               <button className="btn" onClick={() => void copy(space.id, 'ID')}>ID 복사</button>
               <button className="btn" onClick={() => void copy(window.location.href, '링크')}>링크 복사</button>
               <button className="btn" onClick={() => setEditing(true)}>수정</button>
-            </div>
+            </div>}
           </div>
-          <small role="status">{copyStatus}</small>
-          <article className="space-body"><SpaceMarkdown body={space.body} /></article>
+          {!embed && <small role="status">{copyStatus}</small>}
+          <article className="space-body"><SpaceMarkdown body={space.body} embedSpecUrl={embed ? embedSpecUrl : undefined} /></article>
           {(['IMPLEMENTATION', 'REFERENCE'] as const).map(role => {
             const specs = space.roles.filter(item => item.role === role);
             if (!specs.length) return null;
             return (
               <div className="space-roles" key={role}>
                 <strong>{role === 'IMPLEMENTATION' ? '구현 대상' : '참고 규칙'}</strong>
-                {specs.map(({ specId }) => <Link className="spec-chip" key={specId} to={`/view/${specId}`}>{specId}</Link>)}
+                {specs.map(({ specId }) => (
+                  <Link className="spec-chip" key={specId} to={embed ? embedSpecUrl(specId) : `/view/${specId}`}>{specId}</Link>
+                ))}
               </div>
             );
           })}
           <RelatedChanges target={space.id} initiallyOpen />
-          <p className="muted">MR·커밋은 IDE의 연결 명령에서 이 Space ID를 지정해 추가할 수 있습니다.</p>
+          {!embed && <p className="muted">MR·커밋은 IDE의 연결 명령에서 이 Space ID를 지정해 추가할 수 있습니다.</p>}
         </>
       )}
     </section>

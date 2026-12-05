@@ -8,6 +8,7 @@
  * 뷰어 → 부모
  *   { source: 'devpbara', type: 'ready' }
  *   { source: 'devpbara', type: 'specChanged', specId: 'SPEC-1' | null }
+ *   { source: 'devpbara', type: 'spaceChanged', spaceId: 'SPACE-…' }
  *   { source: 'devpbara', type: 'loginRequired' }
  */
 
@@ -17,7 +18,10 @@ export type HostMessage =
   | { source: 'devpbara-host'; type: 'setTheme'; theme: 'light' | 'dark' };
 
 export type EmbedMessage =
-  { type: 'ready' } | { type: 'specChanged'; specId: string | null } | { type: 'loginRequired' };
+  | { type: 'ready' }
+  | { type: 'specChanged'; specId: string | null }
+  | { type: 'spaceChanged'; spaceId: string }
+  | { type: 'loginRequired' };
 
 export function isEmbedded(): boolean {
   return window.parent !== window;
@@ -25,9 +29,17 @@ export function isEmbedded(): boolean {
 
 export function postToParent(message: EmbedMessage) {
   if (!isEmbedded()) return;
-  // 부모 출처(vscode-webview:// 등)를 미리 알 수 없어 '*' 사용. 보내는 내용은 스펙 ID뿐이고,
+  // 부모 출처(vscode-webview:// 등)를 미리 알 수 없어 '*' 사용. ID 외에 본문·토큰은 보내지 않으며,
   // 어떤 출처가 뷰어를 iframe으로 띄울 수 있는지는 서버 CSP frame-ancestors로 제한한다.
   window.parent.postMessage({ source: 'devpbara', ...message }, '*');
+}
+
+/** SPEC을 열기 전의 Space 경로만 되돌아가기 링크로 허용한다. */
+export function spaceReturnPath(search: URLSearchParams): string | undefined {
+  const path = search.get('returnToSpace');
+  if (path && /^\/embed\/spaces\/SPACE-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:\?fromSpec=SPEC-\d+)?$/.test(path)) {
+    return path;
+  }
 }
 
 /** 부모 창이 보낸 메시지만 받는다. 반환값은 구독 해제 함수. */

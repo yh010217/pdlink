@@ -1729,6 +1729,18 @@ label.btn:focus-within {
   padding: 24px;
 }
 
+.space-page--embed {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  padding: 8px;
+  overflow: auto;
+}
+
+.space-page--embed .page-head {
+  overflow-wrap: anywhere;
+}
+
 .space-body,
 .space-editor,
 .space-list {

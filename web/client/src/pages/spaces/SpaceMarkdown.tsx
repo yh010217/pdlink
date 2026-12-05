@@ -1,4 +1,5 @@
 import Markdown from 'react-markdown';
+import { Link } from 'react-router';
 
 type MarkdownNode = { type: string; value?: string; url?: string; children?: MarkdownNode[] };
 
@@ -24,6 +25,23 @@ function specMentions() {
   };
 }
 
-export function SpaceMarkdown({ body }: { body: string }) {
-  return <Markdown skipHtml remarkPlugins={[specMentions]}>{body}</Markdown>;
+export function SpaceMarkdown({ body, embedSpecUrl }: { body: string; embedSpecUrl?: (specId: string) => string }) {
+  return (
+    <Markdown
+      skipHtml
+      remarkPlugins={[specMentions]}
+      components={embedSpecUrl ? {
+        a: ({ href, children, title }) => {
+          const specId = /^\/view\/(SPEC-\d+)$/.exec(href ?? '')?.[1];
+          return specId ? (
+            <Link to={embedSpecUrl(specId)} title={title}>{children}</Link>
+          ) : (
+            <a href={href} title={title} target="_blank" rel="noreferrer">{children}</a>
+          );
+        },
+      } : undefined}
+    >
+      {body}
+    </Markdown>
+  );
 }

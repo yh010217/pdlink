@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { fetchChanges, type GitLabChanges } from '@/entities/change';
 import { fetchSpecSpaces, type SpaceBacklink } from '@/entities/space';
 
@@ -49,7 +50,7 @@ function ChangeList({ target }: { target: string }) {
   );
 }
 
-export function SpecRelatedWork({ specId }: { specId: string }) {
+export function SpecRelatedWork({ specId, embed = false }: { specId: string; embed?: boolean }) {
   const [spaces, setSpaces] = useState<SpaceBacklink[]>([]);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -69,7 +70,11 @@ export function SpecRelatedWork({ specId }: { specId: string }) {
           <ul>
             {spaces.map(space => (
               <li key={`${space.id}:${space.role}`}>
-                <a href={`/spaces/${space.id}`} target="_blank" rel="noreferrer">{space.title}</a>
+                {embed ? (
+                  <Link to={`/embed/spaces/${space.id}?fromSpec=${encodeURIComponent(specId)}`}>{space.title}</Link>
+                ) : (
+                  <a href={`/spaces/${space.id}`} target="_blank" rel="noreferrer">{space.title}</a>
+                )}
                 <small className="muted">{space.role === 'REFERENCE' ? '이 SPEC을 참고함' : '이 SPEC이 구현 대상'}</small>
               </li>
             ))}
