@@ -9,6 +9,7 @@ import com.devpbara.document.service.DocumentSearchService.SearchResult;
 import com.devpbara.document.service.DocumentService;
 import com.devpbara.file.service.FileUrlSigner;
 import com.devpbara.infrastructure.image.PagePreviewRenderer;
+import com.devpbara.spec.domain.SpecId;
 import com.devpbara.spec.domain.SpecPosition;
 import com.devpbara.spec.dto.SpecRequests;
 import com.devpbara.spec.dto.SpecResponses;
@@ -74,6 +75,13 @@ public class SpecWorkflowTools {
     public List<SpecResponses.Item> listSpecs(@McpToolParam(description = "Document ID, for example DOC-1") String docId,
                                               @McpToolParam(description = "One-based page number") int pageNumber) {
         return specs.list(DocId.parse(docId), pageNumber).stream().map(specMapper::toItem).toList();
+    }
+
+    @McpTool(name = "get_spec", description = "Read one SPEC by ID, including its title, document, page and viewer URL.",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, openWorldHint = false))
+    public SpecResponses.Detail getSpec(@McpToolParam(description = "SPEC ID, for example SPEC-12") String specId) {
+        var detail = specs.getDetail(SpecId.parse(specId));
+        return specMapper.toDetail(detail.spec(), detail.document());
     }
 
     @McpTool(name = "create_spec", description = "Create a SPEC on an inspected page and return its ID and viewer URL.",

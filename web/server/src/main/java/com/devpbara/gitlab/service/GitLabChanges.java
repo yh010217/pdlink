@@ -1,5 +1,6 @@
 package com.devpbara.gitlab.service;
 
+import com.devpbara.common.error.BusinessException;
 import com.devpbara.gitlab.domain.ChangeReference;
 import com.devpbara.gitlab.domain.GitLabProject;
 import com.devpbara.gitlab.repository.GitLabProjectRepository;
@@ -50,6 +51,9 @@ public class GitLabChanges {
     }
 
     public Result find(String target) {
+        if (target == null || !TARGET.matcher(target).matches()) {
+            throw BusinessException.invalidInput("SPEC 또는 Space ID를 입력하세요.");
+        }
         if (!gitLab.isConfigured()) return new Result(List.of(), false, false);
         var changes = new ArrayList<Change>();
         boolean partial = false;

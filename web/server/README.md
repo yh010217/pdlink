@@ -97,6 +97,8 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 3. [`devpbara-spec` Skill](../../skills/devpbara-spec/SKILL.md) 폴더를 에이전트가 읽는 Skill 경로에 둔다. 에이전트가 새 PDF를 업로드하는 경우, 같은 서버 주소와 토큰을 셸 환경(`DEVPBARA_SERVER_URL`, `DEVPBARA_ACCESS_TOKEN`)에도 전달한다. 또는 웹에서 PDF를 먼저 올리고 `DOC-n`만 알려준다.
 4. 예: “`DOC-12`에서 주문 취소 요구사항을 찾아 SPEC 찍어줘.” 웹에서 반환된 `viewerUrl`을 열어 실제 페이지와 핀 영역을 확인한다. 로컬 개발 기본값은 `PUBLIC_BASE_URL=http://localhost:5173`이므로 웹 뷰어는 해당 주소에서 실행돼 있어야 한다.
 
+Space를 읽고 작성하려면 [`devpbara-space`](../../skills/devpbara-space/SKILL.md), Git에서 변경 연결을 읽거나 갱신하려면 [`devpbara-change-links`](../../skills/devpbara-change-links/SKILL.md)도 설치한다.
+
 HTML처럼 직접 올릴 수 없는 기획서는 Skill이 변환 경로를 안내한다. 문구 검색에는 텍스트가 포함된 PDF를 사용하고, 화면 배치를 보존하려면 PNG 캡처를 웹에서 올린 뒤 `DOC-n`과 페이지 번호로 이어갈 수 있다.
 
 VS Code의 **Copilot**을 쓰는 경우, [공식 MCP 설정 형식](https://code.visualstudio.com/docs/agents/reference/mcp-configuration#_portable-configuration)에 맞춘 연결 예시는 다음과 같다. `DEVPBARA_ACCESS_TOKEN`은 Copilot이 실행되는 환경에 설정하고 실제 토큰을 설정 파일에 적지 않는다.
@@ -123,6 +125,14 @@ VS Code의 **Copilot**을 쓰는 경우, [공식 MCP 설정 형식](https://code
 | `get_page_image` | `docId`, `pageNumber` | 페이지 JPEG 미리보기와 서명된 원본 이미지 URL |
 | `list_specs` | `docId`, `pageNumber` | 해당 페이지의 기존 핀 목록. 같은 핀이 있으면 ID와 `viewerUrl` 재사용 |
 | `create_spec` | `docId`, `pageNumber`, `name`, 선택 `description`, `position` | 새 SPEC의 ID와 `viewerUrl`. 페이지는 1부터, 박스는 전체 페이지 왼쪽 위 기준 `x1,y1,x2,y2`를 `0~1`로 전달 |
+| `get_spec` | `specId` | SPEC 제목, 설명, 문서·페이지, 하이라이트 위치, `viewerUrl`, 삭제 여부 |
+| `list_spaces` | 선택 `query`, `specId`, `offset` | 제목·공유 URL과 해당 SPEC의 명시적 역할. 최대 30개와 `nextOffset` |
+| `get_space` | `spaceId` | `{space, url}`. `space`는 저장된 Markdown, 역할, `revision` 포함 |
+| `list_related_changes` | `target` (`SPEC-n` 또는 `SPACE-<UUID>`) | 해당 ID에 직접 연결된 공유 GitLab 변경, MR 상태와 브랜치 반영 여부, `configured`, `partial` |
+| `create_space` | `input: {title, body, roles}` | 생성된 `{space, url}`. `roles`는 `{specId, role: "REFERENCE" 또는 "IMPLEMENTATION"}` 배열 |
+| `update_space` | `spaceId`, `input: {title, body, roles, revision}` | 저장된 `{space, url}`. 기존 `revision`이 바뀌었으면 충돌을 반환 |
+
+Space 본문의 SPEC 참조는 `[[spec:SPEC-12|표시 이름]]` 또는 `[[spec:SPEC-12]]`로 적는다. 자동 저장 없이 쓰기 도구를 호출한 경우에만 Space 수정이 반영된다. 미푸시 커밋과 `.devpbara/changes/` 쓰기는 저장소에 접근하는 클라이언트의 역할이다.
 
 문서 검색은 새로 업로드하거나 추가한 PDF에서 추출한 페이지 텍스트를 사용한다. 기존 문서는 원본 PDF가 저장되어 있지 않아 자동 색인하지 않는다. 기존 문서의 페이지 번호를 알고 있으면 검색 없이 이미지 조회와 핀 생성은 가능하다. 검색 결과가 없는 경우와 검색 가능한 텍스트가 없는 경우는 별도로 표시한다.
 
