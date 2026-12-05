@@ -1,6 +1,7 @@
 /* ---------- 관리자 (GitLab 연동) ---------- */
 .admin-page {
-  max-width: 1080px;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
 }
 
 .admin-desc {

@@ -1,4 +1,9 @@
 /* ---------- 문서 목록 / 업로드 / 코드 확인 창 ---------- */
+.doc-list-page {
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+}
+
 .doc-grid {
   list-style: none;
   margin: 0;

@@ -160,6 +160,7 @@
   /* 앱 레이아웃 치수 */
   --sidebar-width: 256px;
   --sidebar-collapsed-width: 76px;
+  --content-max-width: 1080px;
   --page-padding-y: 28px;
   --page-padding-x: 36px;
 
