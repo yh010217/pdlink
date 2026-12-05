@@ -9,7 +9,6 @@ import {
   type SpaceInput,
   type SpaceSummary,
 } from '@/entities/space';
-import { fetchSpec } from '@/entities/spec';
 import { SpaceFavoriteButton, useSpaceFavorites } from '@/features/space-favorites';
 import { errorMessage } from '@/shared/api';
 import { copyText, postToParent } from '@/shared/lib';
@@ -31,8 +30,11 @@ import {
   toast,
 } from '@/shared/ui';
 import { RelatedChanges } from '@/widgets/related-changes';
-import { SpaceMarkdown } from './SpaceMarkdown';
+import { SpaceBlockEditor } from './SpaceBlockEditor';
+import { SpaceReview } from './SpaceReview';
 import { SpaceSpecLink, SpaceSpecPreviews } from './SpaceSpecPreview';
+import { isSpaceSpecId, newSpaceBlock, readSpecEmbed } from './spaceBlockEditing';
+import { useSpaceDiscussions } from './useSpaceDiscussions';
 
 export function SpacesPage() {
   const [spaces, setSpaces] = useState<SpaceSummary[] | null>(null);
@@ -160,7 +162,8 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
   const [space, setSpace] = useState<Space | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
-  const [copiedKey, setCopiedKey] = useState<'id' | 'link' | null>(null);
+  const discussions = useSpaceDiscussions(id, space?.revision);
+  const [copiedKey, setCopiedKey] = useState<'id' | 'link' | 'markdown' | null>(null);
   const copyTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -183,7 +186,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
     return () => request.abort();
   }, [id]);
 
-  async function copy(key: 'id' | 'link', text: string, label: string) {
+  async function copy(key: 'id' | 'link' | 'markdown', text: string, label: string) {
     const ok = await copyText(text);
     if (ok) {
       setCopiedKey(key);
@@ -199,6 +202,10 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
     return (
       <SpaceEditor
         space={space}
+        discussedBlockIds={
+          discussions.threads &&
+          new Set(discussions.threads.flatMap((thread) => (thread.blockId ? [thread.blockId] : [])))
+        }
         onCancel={() => setEditing(false)}
         onSaved={(updated) => {
           setSpace(updated);
@@ -261,18 +268,36 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
               <div className="page-actions">
                 <SpaceFavoriteButton space={space} />
                 <Button
-                  icon={<SwapIcon active={copiedKey === 'id'} base={<IconCopy size={15} />} size={15} />}
+                  icon={
+                    <SwapIcon active={copiedKey === 'id'} base={<IconCopy size={15} />} size={15} />
+                  }
                   onClick={() => void copy('id', space.id, 'Space ID')}
                 >
                   {copiedKey === 'id' ? 'ID 복사됨' : 'ID 복사'}
                 </Button>
                 <Button
                   icon={
-                    <SwapIcon active={copiedKey === 'link'} base={<IconLink size={15} />} size={15} />
+                    <SwapIcon
+                      active={copiedKey === 'link'}
+                      base={<IconLink size={15} />}
+                      size={15}
+                    />
                   }
                   onClick={() => void copy('link', window.location.href, '링크')}
                 >
                   {copiedKey === 'link' ? '링크 복사됨' : '링크 복사'}
+                </Button>
+                <Button
+                  icon={
+                    <SwapIcon
+                      active={copiedKey === 'markdown'}
+                      base={<IconCopy size={15} />}
+                      size={15}
+                    />
+                  }
+                  onClick={() => void copy('markdown', space.body, 'Markdown')}
+                >
+                  {copiedKey === 'markdown' ? 'Markdown 복사됨' : 'Markdown 복사'}
                 </Button>
                 <Button icon={<IconEdit size={15} />} onClick={() => setEditing(true)}>
                   수정
@@ -283,11 +308,14 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
 
           <SpaceSpecPreviews>
             <p className="space-preview-hint muted">
-              SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수 있습니다.
+              SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수
+              있습니다.
             </p>
-            <article className="space-body">
-              <SpaceMarkdown body={space.body} embedSpecUrl={embed ? embedSpecUrl : undefined} />
-            </article>
+            <SpaceReview
+              space={space}
+              embedSpecUrl={embed ? embedSpecUrl : undefined}
+              view={discussions}
+            />
             {roleGroups.length > 0 && (
               <div className="space-roles-wrap">
                 {roleGroups.map(({ role, specs }) => (
@@ -340,14 +368,18 @@ function SpaceEditor({
   space,
   onCancel,
   onSaved,
+  discussedBlockIds,
 }: {
   space?: Space;
   onCancel: () => void;
   onSaved: (space: Space) => void;
+  discussedBlockIds?: ReadonlySet<string>;
 }) {
   const { updateFavoriteTitle } = useSpaceFavorites();
   const [title, setTitle] = useState(space?.title ?? '');
-  const [body, setBody] = useState(space?.body ?? '');
+  const [blocks, setBlocks] = useState(() =>
+    space?.blocks.length ? space.blocks : [newSpaceBlock()],
+  );
   const [reference, setReference] = useState(
     space?.roles
       .filter((r) => r.role === 'REFERENCE')
@@ -362,63 +394,35 @@ function SpaceEditor({
   );
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const bodyField = useRef<HTMLTextAreaElement>(null);
-  const [referenceId, setReferenceId] = useState('');
-  const [referenceError, setReferenceError] = useState('');
-  const [lookingUp, setLookingUp] = useState(false);
-
-  async function insertReference() {
-    if (lookingUp || busy) return;
-    const id = referenceId.trim();
-    if (!/^SPEC-[1-9]\d{0,18}$/.test(id)) {
-      setReferenceError('올바른 SPEC ID를 입력하세요.');
-      return;
-    }
-    setLookingUp(true);
-    setReferenceError('');
-    try {
-      const spec = await fetchSpec(id);
-      if (spec.deleted) {
-        setReferenceError('삭제된 SPEC입니다.');
-        return;
-      }
-      const field = bodyField.current;
-      if (!field) return;
-      const label = /[[\]|*_~`<>\\\r\n]/.test(spec.name) ? '' : `|${spec.name}`;
-      const mention = `[[spec:${spec.specId}${label}]]`;
-      if (
-        field.value.length - (field.selectionEnd - field.selectionStart) + mention.length >
-        field.maxLength
-      ) {
-        setReferenceError('본문이 너무 길어 참조를 삽입할 수 없습니다.');
-        return;
-      }
-      field.setRangeText(mention, field.selectionStart, field.selectionEnd, 'end');
-      setBody(field.value);
-      setReferenceId('');
-      field.focus();
-    } catch (err) {
-      setReferenceError(errorMessage(err));
-    } finally {
-      setLookingUp(false);
-    }
-  }
+  const [pendingBlocks, setPendingBlocks] = useState(false);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || lookingUp) return;
+    if (busy || pendingBlocks) return;
     const input: SpaceInput = {
       title: title.trim(),
-      body,
+      blocks: blocks.map((block) =>
+        block.type === 'PARAGRAPH' ? (readSpecEmbed(block.text) ?? block) : block,
+      ),
       revision: space?.revision,
       roles: [
         ...specIds(reference).map((specId) => ({ specId, role: 'REFERENCE' as const })),
         ...specIds(implementation).map((specId) => ({ specId, role: 'IMPLEMENTATION' as const })),
       ],
     };
-    if (!input.title || input.roles.some(({ specId }) => !/^SPEC-[1-9]\d{0,18}$/.test(specId))) {
+    if (!input.title || input.roles.some(({ specId }) => !isSpaceSpecId(specId))) {
       setError('제목과 올바른 SPEC ID를 입력하세요.');
       return;
+    }
+    if (
+      input.blocks.length > 2_000 ||
+      input.blocks.reduce((size, block) => size + block.text.length, 0) > 50_000
+    ) {
+      setError('본문은 2,000개 블록, 50,000자까지 저장할 수 있습니다.');
+      return;
+    }
+    if (input.blocks.some((block, index) => block !== blocks[index])) {
+      setBlocks(input.blocks);
     }
     setBusy(true);
     setError('');
@@ -435,7 +439,12 @@ function SpaceEditor({
   return (
     <section className="space-page">
       <div className="space-back">
-        <button type="button" className="btn btn--ghost btn--small btn--has-icon" onClick={onCancel}>
+        <button
+          type="button"
+          className="btn btn--ghost btn--small btn--has-icon"
+          disabled={busy || pendingBlocks}
+          onClick={onCancel}
+        >
           <IconArrowLeft size={15} />
           돌아가기
         </button>
@@ -459,39 +468,15 @@ function SpaceEditor({
             autoFocus
           />
         </label>
-        <label className="form-field">
-          <span>본문 (Markdown)</span>
-          <textarea
-            ref={bodyField}
-            rows={12}
-            maxLength={50_000}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="[[spec:SPEC-12|취소 조건]]을 적용해 [[spec:SPEC-51]]을 구현한다."
+        <SpaceSpecPreviews>
+          <SpaceBlockEditor
+            blocks={blocks}
+            onChange={setBlocks}
+            disabled={busy}
+            onPending={setPendingBlocks}
+            discussedBlockIds={discussedBlockIds}
           />
-        </label>
-        <div className="space-reference-insert">
-          <input
-            aria-label="삽입할 SPEC ID"
-            placeholder="SPEC-12"
-            value={referenceId}
-            onChange={(event) => setReferenceId(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                void insertReference();
-              }
-            }}
-          />
-          <Button
-            size="sm"
-            disabled={busy || lookingUp}
-            onClick={() => void insertReference()}
-          >
-            {lookingUp ? '확인 중…' : '참조 삽입'}
-          </Button>
-        </div>
-        {referenceError && <FormError message={referenceError} />}
+        </SpaceSpecPreviews>
         <label className="form-field">
           <span>참고 SPEC</span>
           <input
@@ -510,10 +495,10 @@ function SpaceEditor({
         </label>
         {error && <FormError message={error} />}
         <div className="form-actions">
-          <Button disabled={busy} onClick={onCancel}>
+          <Button disabled={busy || pendingBlocks} onClick={onCancel}>
             취소
           </Button>
-          <Button type="submit" variant="brand" disabled={busy || lookingUp}>
+          <Button type="submit" variant="brand" disabled={busy || pendingBlocks}>
             {busy ? '저장 중…' : '저장'}
           </Button>
         </div>

@@ -2,6 +2,19 @@ import Markdown from 'react-markdown';
 import { SpaceSpecLink } from './SpaceSpecPreview';
 
 type MarkdownNode = { type: string; value?: string; url?: string; children?: MarkdownNode[] };
+const inlinePrefix = '\uE000';
+
+function inlineParagraph() {
+  return (node: MarkdownNode) => {
+    function removePrefixes(child: MarkdownNode) {
+      if (child.value?.includes(inlinePrefix)) {
+        child.value = child.value.replaceAll(`${inlinePrefix} `, '').replaceAll(inlinePrefix, '');
+      }
+      child.children?.forEach(removePrefixes);
+    }
+    removePrefixes(node);
+  };
+}
 
 /** 실제 텍스트 노드만 바꿔 코드 블록·인라인 코드·기존 링크를 유지한다. */
 function specMentions() {
@@ -16,7 +29,7 @@ function specMentions() {
         const parts: MarkdownNode[] = [];
         let end = 0;
         for (const match of child.value.matchAll(
-          /\[\[spec:(SPEC-[1-9]\d{0,18})(?:\|([^[\]|\r\n]+))?\]\]/g,
+          /(?<!!)\[\[spec:(SPEC-[1-9]\d{0,18})(?:\|([^[\]|\r\n]+))?\]\]/g,
         )) {
           const [reference, specId, label] = match;
           if (match.index > end)
@@ -40,15 +53,38 @@ function specMentions() {
 export function SpaceMarkdown({
   body,
   embedSpecUrl,
+  inline = false,
 }: {
   body: string;
   embedSpecUrl?: (specId: string) => string;
+  inline?: boolean;
+}) {
+  // A prefix keeps every line in the same Markdown paragraph. Strip it after parsing
+  // so inline formatting can span the explicit hard breaks in the block.
+  const source = inline
+    ? body
+        .split('\n')
+        .map((line) => `${inlinePrefix} ${line}`)
+        .join('  \n')
+    : body;
+  return <MarkdownContent body={source} embedSpecUrl={embedSpecUrl} inline={inline} />;
+}
+
+function MarkdownContent({
+  body,
+  embedSpecUrl,
+  inline = false,
+}: {
+  body: string;
+  embedSpecUrl?: (specId: string) => string;
+  inline?: boolean;
 }) {
   return (
     <Markdown
       skipHtml
-      remarkPlugins={[specMentions]}
+      remarkPlugins={inline ? [inlineParagraph, specMentions] : [specMentions]}
       components={{
+        p: inline ? ({ children }) => <>{children}</> : undefined,
         a: ({ href, children, title }) => {
           const specId = /^\/view\/(SPEC-\d+)$/.exec(href ?? '')?.[1];
           if (specId) {
