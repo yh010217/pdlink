@@ -97,6 +97,8 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 3. [`devpbara-spec` Skill](../../skills/devpbara-spec/SKILL.md) 폴더를 에이전트가 읽는 Skill 경로에 둔다. 에이전트가 새 PDF를 업로드하는 경우, 같은 서버 주소와 토큰을 셸 환경(`DEVPBARA_SERVER_URL`, `DEVPBARA_ACCESS_TOKEN`)에도 전달한다. 또는 웹에서 PDF를 먼저 올리고 `DOC-n`만 알려준다.
 4. 예: “`DOC-12`에서 주문 취소 요구사항을 찾아 SPEC 찍어줘.” 웹에서 반환된 `viewerUrl`을 열어 실제 페이지와 핀 영역을 확인한다. 로컬 개발 기본값은 `PUBLIC_BASE_URL=http://localhost:5173`이므로 웹 뷰어는 해당 주소에서 실행돼 있어야 한다.
 
+HTML처럼 직접 올릴 수 없는 기획서는 Skill이 변환 경로를 안내한다. 문구 검색에는 텍스트가 포함된 PDF를 사용하고, 화면 배치를 보존하려면 PNG 캡처를 웹에서 올린 뒤 `DOC-n`과 페이지 번호로 이어갈 수 있다.
+
 VS Code의 **Copilot**을 쓰는 경우, [공식 MCP 설정 형식](https://code.visualstudio.com/docs/agents/reference/mcp-configuration#_portable-configuration)에 맞춘 연결 예시는 다음과 같다. `DEVPBARA_ACCESS_TOKEN`은 Copilot이 실행되는 환경에 설정하고 실제 토큰을 설정 파일에 적지 않는다.
 
 ```json

@@ -45,7 +45,7 @@
 | [T1-19](step1/T1-19-document-code-links-api.md) | 문서 단위 연결 코드 API | P2 | ⚪ 대기 |
 | [T1-20](step1/T1-20-cloudoc-sso.md) | 클라우독 SSO 연동 검토·도입 준비 | P2 | ⚪ 보류 — 계획 작성, 회사 규격·정책 확인 대기 (D-14/15) |
 | [T1-21](step1/T1-21-mcp-spec-tools.md) | Spring MCP — 문서 검색과 SPEC 생성 | P1 | ✅ 구현·빌드 완료, 실제 MCP 연결 확인 대기 |
-| [T1-22](step1/T1-22-mcp-spec-skill.md) | 기획서에서 SPEC 만드는 Skill | P1 | 🟡 Skill 작성 완료, 실제 클라이언트 검증 대기 |
+| [T1-22](step1/T1-22-mcp-spec-skill.md) | 기획서에서 SPEC 만드는 Skill | P1 | 🟡 Skill 작성·변환 안내 반영 완료, 실제 클라이언트 검증 대기 |
 
 ## Step 2 Task 목록
 
