@@ -183,6 +183,126 @@
   width: 180px;
 }
 
+.space-spec-picker,
+.space-spec-picker-group {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.space-spec-picker {
+  gap: 14px;
+}
+
+.space-spec-picker h3,
+.space-spec-picker p {
+  margin: 0;
+}
+
+.space-spec-picker h3 {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.space-spec-picker-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .space-spec-picker-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.space-spec-picker-list {
+  max-height: 220px;
+  margin: 0;
+  padding: 0 3px;
+  overflow: auto;
+  list-style: none;
+}
+
+.space-spec-picker-row,
+.space-spec-picker-selection {
+  width: 100%;
+  padding: 7px 8px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.space-spec-picker-row {
+  display: grid;
+  gap: 2px 8px;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.space-spec-picker-row:hover {
+  background: var(--color-hover);
+}
+
+.space-spec-picker-row[aria-pressed='true'] {
+  background: var(--color-selected-bg);
+}
+
+.space-spec-picker-option {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.space-spec-picker-option > small {
+  grid-column: 2;
+}
+
+.space-spec-picker-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.space-related-documents {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.space-related-documents summary {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.space-related-documents-list {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+
+.space-related-documents-list small {
+  margin-inline-start: 8px;
+}
+
+.space-related-documents p {
+  margin: 8px 0 0;
+}
+
+.space-related-documents-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .space-spec-preview {
   position: fixed;
   z-index: var(--z-preview);

@@ -26,8 +26,8 @@ export interface DocumentDetail {
   updatedAt: string;
 }
 
-export function fetchDocuments(): Promise<DocumentSummary[]> {
-  return apiRequest<DocumentSummary[]>('/documents');
+export function fetchDocuments(signal?: AbortSignal): Promise<DocumentSummary[]> {
+  return apiRequest<DocumentSummary[]>('/documents', { signal });
 }
 
 export function fetchDocument(docId: string): Promise<DocumentDetail> {

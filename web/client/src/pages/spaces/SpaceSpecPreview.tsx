@@ -1,37 +1,12 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
-import { fetchSpec, type SpecDetail } from '@/entities/spec';
+import type { SpecDetail } from '@/entities/spec';
+import { createSpecLoader, SpecLoaderContext } from './spaceSpecLoader';
 
 interface ActivePreview {
   specId: string;
   anchor: DOMRect;
-}
-
-type SpecLoader = (specId: string) => Promise<SpecDetail>;
-const SpecLoaderContext = createContext<SpecLoader>(fetchSpec);
-const SPEC_CACHE_MS = 30_000;
-
-function createSpecLoader(): SpecLoader {
-  const cache = new Map<string, { promise: Promise<SpecDetail>; expires: number }>();
-  return (specId) => {
-    const cached = cache.get(specId);
-    if (cached && cached.expires > Date.now()) return cached.promise;
-    const promise = fetchSpec(specId).catch((error: unknown) => {
-      if (cache.get(specId)?.promise === promise) cache.delete(specId);
-      throw error;
-    });
-    cache.set(specId, { promise, expires: Date.now() + SPEC_CACHE_MS });
-    return promise;
-  };
 }
 
 export function SpaceSpecLink({

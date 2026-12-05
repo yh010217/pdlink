@@ -66,8 +66,8 @@ export function fetchSpecLinks(specId: string): Promise<SpecCodeLink[]> {
   return apiRequest<SpecCodeLink[]>(`/specs/${specId}/links`);
 }
 
-export function fetchSpecs(docId: string): Promise<Spec[]> {
-  return apiRequest<Spec[]>(`/documents/${docId}/specs`);
+export function fetchSpecs(docId: string, signal?: AbortSignal): Promise<Spec[]> {
+  return apiRequest<Spec[]>(`/documents/${docId}/specs`, { signal });
 }
 
 export function fetchSpec(specId: string, signal?: AbortSignal): Promise<SpecDetail> {

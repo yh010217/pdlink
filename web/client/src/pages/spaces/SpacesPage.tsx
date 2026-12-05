@@ -31,10 +31,13 @@ import {
 } from '@/shared/ui';
 import { RelatedChanges } from '@/widgets/related-changes';
 import { SpaceBlockEditor } from './SpaceBlockEditor';
+import { SpaceRelatedDocuments } from './SpaceRelatedDocuments';
 import { SpaceReview } from './SpaceReview';
 import { SpaceSpecLink, SpaceSpecPreviews } from './SpaceSpecPreview';
 import { isSpaceSpecId, newSpaceBlock, readSpecEmbed } from './spaceBlockEditing';
 import { useSpaceDiscussions } from './useSpaceDiscussions';
+
+const NO_DISCUSSIONS: ReadonlySet<string> = new Set();
 
 export function SpacesPage() {
   const [spaces, setSpaces] = useState<SpaceSummary[] | null>(null);
@@ -311,6 +314,10 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
               SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수
               있습니다.
             </p>
+            <SpaceRelatedDocuments
+              space={space}
+              embedReturnUrl={embed ? returnToSpace : undefined}
+            />
             <SpaceReview
               space={space}
               embedSpecUrl={embed ? embedSpecUrl : undefined}
@@ -474,7 +481,7 @@ function SpaceEditor({
             onChange={setBlocks}
             disabled={busy}
             onPending={setPendingBlocks}
-            discussedBlockIds={discussedBlockIds}
+            discussedBlockIds={space ? discussedBlockIds : NO_DISCUSSIONS}
           />
         </SpaceSpecPreviews>
         <label className="form-field">

@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { parseSpaceMarkdown, type SpaceBlock } from '@/entities/space';
-import { fetchSpec } from '@/entities/spec';
+import { fetchSpec, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
 import { Button, FormError } from '@/shared/ui';
+import { SpaceSpecPicker } from './SpaceSpecPicker';
 import { SpaceSpecCard } from './SpaceSpecPreview';
 import {
   formatSpaceBlock,
@@ -51,6 +52,7 @@ export function SpaceBlockEditor({
   discussedBlockIds,
 }: Props) {
   const [pending, setPending] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [specId, setSpecId] = useState('');
   const [error, setError] = useState('');
   const fields = useRef(new Map<string, HTMLTextAreaElement>());
@@ -64,7 +66,7 @@ export function SpaceBlockEditor({
   const dragged = useRef<string | null>(null);
   const locked = disabled || pending;
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!focus.current || locked) return;
     const target = fields.current.get(focus.current.id);
     if (!target) return;
@@ -225,7 +227,52 @@ export function SpaceBlockEditor({
     }
   }
 
-  async function insertSpec(card: boolean) {
+  function insertSpecs(specs: Pick<Spec, 'specId' | 'name'>[], card: boolean) {
+    const last = blocks.at(-1);
+    const selected =
+      selection.current ??
+      (last?.type === 'PARAGRAPH' && !last.text ? { id: last.id, start: 0, end: 0 } : null);
+    const index = blocks.findIndex((block) => block.id === selected?.id);
+    const current = blocks[index];
+    if (card) {
+      const next = newSpaceBlock();
+      const replaceEmpty =
+        current?.type === 'PARAGRAPH' &&
+        !current.text &&
+        discussedBlockIds?.has(current.id) === false;
+      const position = replaceEmpty ? index : index >= 0 ? index + 1 : blocks.length;
+      applyChange(position, replaceEmpty ? 1 : 0, {
+        insert: [...specs.map(({ specId: id }) => newSpaceBlock('SPEC', id)), next],
+        focusId: next.id,
+        offset: 0,
+      });
+      return;
+    }
+
+    const links = specs
+      .map(({ specId: id, name }) => {
+        const label = /[[\]|*_~`<>\\\r\n]/.test(name) ? '' : `|${name}`;
+        return `[[spec:${id}${label}]]`;
+      })
+      .join(' ');
+    if (current && selected && !['SPEC', 'CODE', 'MARKDOWN'].includes(current.type)) {
+      const text = current.text.slice(0, selected.start) + links;
+      applyChange(index, 1, {
+        insert: [{ ...current, text: text + current.text.slice(selected.end) }],
+        focusId: current.id,
+        offset: text.length,
+      });
+    } else {
+      const block = newSpaceBlock('PARAGRAPH', links);
+      applyChange(blocks.length, 0, {
+        insert: [block],
+        focusId: block.id,
+        offset: block.text.length,
+      });
+    }
+  }
+
+  async function insertSpecById(card: boolean) {
     if (locked) return;
     const id = specId.trim();
     if (!isSpaceSpecId(id)) {
@@ -241,37 +288,7 @@ export function SpaceBlockEditor({
         setError('삭제된 SPEC입니다.');
         return;
       }
-      const selected = selection.current;
-      const index = blocks.findIndex((block) => block.id === selected?.id);
-      const current = blocks[index];
-      const canInsertLink = current && !['SPEC', 'CODE', 'MARKDOWN'].includes(current.type);
-      const label = /[[\]|*_~`<>\\\r\n]/.test(spec.name) ? '' : `|${spec.name}`;
-      if (!card && canInsertLink && selected) {
-        const text = current.text.slice(0, selected.start) + `[[spec:${id}${label}]]`;
-        applyChange(index, 1, {
-          insert: [{ ...current, text: text + current.text.slice(selected.end) }],
-          focusId: current.id,
-          offset: text.length,
-        });
-      } else if (card) {
-        const embed = newSpaceBlock('SPEC', id);
-        const next = newSpaceBlock();
-        const replaceEmpty =
-          current?.type === 'PARAGRAPH' && !current.text && !discussedBlockIds?.has(current.id);
-        const position = replaceEmpty ? index : index >= 0 ? index + 1 : blocks.length;
-        applyChange(position, replaceEmpty ? 1 : 0, {
-          insert: [embed, next],
-          focusId: next.id,
-          offset: 0,
-        });
-      } else {
-        const block = newSpaceBlock('PARAGRAPH', `[[spec:${id}${label}]]`);
-        applyChange(blocks.length, 0, {
-          insert: [block],
-          focusId: block.id,
-          offset: block.text.length,
-        });
-      }
+      insertSpecs([spec], card);
       setSpecId('');
     } catch (err) {
       setError(errorMessage(err));
@@ -312,6 +329,9 @@ export function SpaceBlockEditor({
         </Button>
       </div>
       <div className="space-reference-insert">
+        <Button size="sm" aria-haspopup="dialog" onClick={() => setPicking(true)}>
+          기획서에서 SPEC 선택
+        </Button>
         <input
           aria-label="삽입할 SPEC ID"
           placeholder="SPEC-12"
@@ -320,14 +340,14 @@ export function SpaceBlockEditor({
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
               event.preventDefault();
-              void insertSpec(false);
+              void insertSpecById(false);
             }
           }}
         />
-        <Button size="sm" onClick={() => void insertSpec(false)}>
+        <Button size="sm" onClick={() => void insertSpecById(false)}>
           링크로 삽입
         </Button>
-        <Button size="sm" onClick={() => void insertSpec(true)}>
+        <Button size="sm" onClick={() => void insertSpecById(true)}>
           카드로 삽입
         </Button>
         {pending && (
@@ -336,6 +356,16 @@ export function SpaceBlockEditor({
           </small>
         )}
       </div>
+      {picking && (
+        <SpaceSpecPicker
+          onClose={() => setPicking(false)}
+          onInsert={(specs, card) => {
+            setPicking(false);
+            setError('');
+            insertSpecs(specs, card);
+          }}
+        />
+      )}
       {error && <FormError message={error} />}
       <div className="space-editor-blocks">
         {blocks.map((block, index) => (
