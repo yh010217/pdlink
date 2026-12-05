@@ -1,0 +1,61 @@
+/* ---------- Embed (iframe) 모드 ---------- */
+.embed-layout {
+  height: 100vh;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.embed-viewer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.embed-viewer .viewer {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  background: var(--viewer-stage-bg);
+}
+
+.embed-viewer .viewer-pages {
+  gap: 12px;
+  padding: 8px 8px 40px;
+}
+
+.embed-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.embed-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.embed-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  max-height: 140px;
+  overflow: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.embed-spec p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.embed-message {
+  padding: 16px;
+}
