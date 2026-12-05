@@ -121,6 +121,7 @@ function SpaceList({ spaces }: { spaces: SpaceSummary[] }) {
     <ul className="space-list">
       {spaces.map((space) => (
         <li key={space.id} className="space-list-item">
+          <SpaceFavoriteButton space={space} />
           <Link className="space-list-link" to={`/spaces/${space.id}`}>
             <span className="space-list-title">{space.title}</span>
             <span className="space-list-right">
@@ -128,7 +129,6 @@ function SpaceList({ spaces }: { spaces: SpaceSummary[] }) {
               <IconChevronRight size={16} className="space-list-chevron" />
             </span>
           </Link>
-          <SpaceFavoriteButton space={space} />
         </li>
       ))}
     </ul>
