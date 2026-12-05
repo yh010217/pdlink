@@ -32,6 +32,12 @@ const NAV_ITEMS: NavItem[] = [
     match: (p) => p === '/' || p.startsWith('/docs/') || p.startsWith('/view/'),
   },
   {
+    to: '/spaces',
+    label: 'Spaces',
+    icon: IconDocument,
+    match: (p) => p === '/spaces' || p.startsWith('/spaces/'),
+  },
+  {
     to: '/admin/gitlab',
     label: 'GitLab 연동',
     icon: IconGitBranch,

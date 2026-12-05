@@ -5,6 +5,7 @@ import { fetchSpecs, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
 import { postToParent } from '@/shared/lib';
 import { PageViewer } from '@/widgets/page-viewer';
+import { SpecRelatedWork } from '@/widgets/related-changes';
 
 /**
  * Embed(iframe) 뷰어 (T1-11) — `/embed/docs/:docId?page=N&highlight=SPEC-x&theme=dark`.
@@ -98,6 +99,7 @@ export function EmbedViewerPage() {
           <span className="spec-item-id">{selected.specId}</span>
           <strong>{selected.name}</strong>
           {selected.description && <p className="pre-wrap">{selected.description}</p>}
+          <SpecRelatedWork key={selected.specId} specId={selected.specId} />
         </div>
       )}
     </div>

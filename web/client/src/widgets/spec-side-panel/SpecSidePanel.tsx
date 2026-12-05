@@ -3,6 +3,7 @@ import type { Spec } from '@/entities/spec';
 import { CopySpecButtons } from '@/features/copy-spec';
 import { IconEdit } from '@/shared/ui';
 import { SpecCodeLinks } from './SpecCodeLinks';
+import { SpecRelatedWork } from '@/widgets/related-changes';
 
 interface SpecSidePanelProps {
   /** 문서의 모든 핀 */
@@ -103,6 +104,7 @@ export function SpecSidePanel({
                   {spec.description && <span className="spec-item-desc">{spec.description}</span>}
                 </button>
                 {selected && <SpecCodeLinks specId={spec.specId} />}
+                {selected && <SpecRelatedWork key={spec.specId} specId={spec.specId} />}
                 {selected && (
                   <div className="spec-item-actions">
                     <CopySpecButtons key={spec.specId} specId={spec.specId} name={spec.name}>
