@@ -208,7 +208,7 @@
 
 - 선택 상태: 탭·분할 버튼·핀 카드·목차 썸네일·뷰어 패널 토글 = `--color-selected-bg` + `--color-interactive`
 - 링크: 본문 링크는 `.link` (interactive + 호버 밑줄)
-- 핀(기획서 위 영역 박스): 기본 `2px` 연한 갈색 점선 + 내부 투명, 선택 시 `2px` 푸른색 점선 + 내부 투명 + 은은한 외곽 글로우 링(`pin-active-glow`) + 원형 리사이즈 핸들. 선택·패널 전환 시 내부에 잠깐 푸른 쉬머(`pin-sheen`)가 스친 뒤 다시 투명해지며 외곽 확산 링(`pin-ring`)이 1회 퍼진다. 딥링크 도착 시에는 2연속 확산 링과 은은한 스포트라이트(`pin-accent--spotlight`)를 1초간 재생한다 (`prefers-reduced-motion` 존중).
+- 핀(기획서 위 영역 박스): 기본 `3px` 연한 갈색 점선 + 내부 투명, 선택 시 `3px` 푸른색 점선 + 내부 투명 + 은은한 외곽 글로우 링(`pin-active-glow`) + 원형 리사이즈 핸들. 선택·패널 전환 시 내부에 잠깐 푸른 쉬머(`pin-sheen`)가 스친 뒤 다시 투명해지며 외곽 확산 링(`pin-ring`)이 1회 퍼진다. 딥링크 도착 시에는 2연속 확산 링과 은은한 스포트라이트(`pin-accent--spotlight`)를 1초간 재생한다 (`prefers-reduced-motion` 존중).
 - 모션: 버튼 `:active` 미세 눌림(`scale(0.975)`), 복사 버튼 컨텍스트 아이콘 전환(`SwapIcon` blur+scale), 모달·드롭다운·토스트 blur-fade 진입 애니메이션(`--ease-out`, `--ease-spring`).
 - 모달·확인창·더보기 메뉴: 모두 `createPortal`로 렌더링. `Modal`은 닫기 버튼·포커스 트랩·배경 스크롤 잠금을 제공하고, 이름 변경·삭제·페이지 추가 확인은 `PromptDialog`/`ConfirmDialog`를 사용한다(`window.prompt`/`confirm` 미사용). `DropdownMenu`와 Space Ctrl 미리보기는 뷰포트 경계에 맞춰 위치를 자동 보정한다.
 - 뷰어 바탕은 흰색, 페이지는 1px 경계선 + 최소 그림자로 구분. 헤더는 왼쪽 목차 토글 · 중앙 제목(DOC 배지) · 오른쪽 페이지 추가 + 핀 추가(켜짐 시 상단 안내 배너 표시) + 핀 목록 토글. 좁은 화면(1080px 이하)에서는 목차·핀 목록이 오버레이 드로어로 전환된다.
