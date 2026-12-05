@@ -13,8 +13,9 @@
     주석 형식: <code>// @spec: http://서버/view/SPEC-104 (이름)</code>
     ]]></description>
 
-    <!-- C-26: 언어 PSI 없이 텍스트만 보므로 모든 JetBrains IDE -->
+    <!-- C-26/C-47: 언어별 플러그인 없이 공통 플랫폼과 VCS 사용 -->
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <applicationConfigurable parentId="tools"
@@ -45,6 +46,11 @@
     </extensions>
 
     <actions>
+        <action id="com.devpbara.intellij.linkCommit"
+                class="com.devpbara.intellij.changes.ChangeActions$LinkCommit"
+                text="이 커밋을 SPEC에 연결…">
+            <add-to-group group-id="Vcs.Log.ContextMenu" anchor="last"/>
+        </action>
         <group id="com.devpbara.intellij.menu" text="DEV-P-BARA" popup="true" icon="/icons/devpbara.svg">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <action id="com.devpbara.intellij.login"
@@ -56,6 +62,12 @@
                     text="로그아웃"
                     description="저장된 DEV-P-BARA 토큰 삭제"/>
             <separator/>
+            <action id="com.devpbara.intellij.linkMergeRequest"
+                    class="com.devpbara.intellij.changes.ChangeActions$LinkMergeRequest"
+                    text="MR을 SPEC 또는 Space에 연결…"/>
+            <action id="com.devpbara.intellij.browseChanges"
+                    class="com.devpbara.intellij.changes.ChangeActions$Browse"
+                    text="로컬 관련 변경 보기…"/>
             <action id="com.devpbara.intellij.addMapping"
                     class="com.devpbara.intellij.actions.AddMappingAction"
                     text="이 위치를 SPEC에 연결…">

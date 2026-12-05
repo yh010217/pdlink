@@ -3,6 +3,7 @@ package com.devpbara.intellij.panel;
 import com.devpbara.intellij.Devpbara;
 import com.devpbara.intellij.DevpbaraListener;
 import com.devpbara.intellij.auth.LoginFlow;
+import com.devpbara.intellij.changes.ChangeActions;
 import com.devpbara.intellij.settings.DevpbaraSettings;
 import com.intellij.ide.BrowserUtil;
 import com.intellij.ide.ui.LafManagerListener;
@@ -27,6 +28,7 @@ import java.awt.BorderLayout;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import javax.swing.JComponent;
+import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -41,6 +43,7 @@ public final class SpecPanelService implements Disposable {
     private final JPanel root = new JPanel(new BorderLayout());
     private final JComponent placeholder;
     private SpecBrowser browser;
+    private String selectedSpec;
 
     public SpecPanelService(Project project) {
         this.project = project;
@@ -87,6 +90,7 @@ public final class SpecPanelService implements Disposable {
                 replaceBrowser(new SpecBrowser(settings.serverUrl(), settings.serverOrigin(), new BrowserCallbacks()));
             }
             browser.show(specId, currentTheme());
+            selectedSpec = specId;
             setTitle(toolWindow, specId);
         });
     }
@@ -113,6 +117,9 @@ public final class SpecPanelService implements Disposable {
         if (next != null) {
             Disposer.register(this, next);
             root.add(next.component(), BorderLayout.CENTER);
+            var changes = new JButton("로컬 관련 변경…");
+            changes.addActionListener(e -> ChangeActions.browse(project, selectedSpec));
+            root.add(changes, BorderLayout.SOUTH);
         } else {
             root.add(placeholder, BorderLayout.CENTER);
         }
@@ -156,6 +163,7 @@ public final class SpecPanelService implements Disposable {
             ApplicationManager.getApplication().invokeLater(() -> {
                 ToolWindow toolWindow = ToolWindowManager.getInstance(project).getToolWindow(Devpbara.TOOL_WINDOW_ID);
                 if (toolWindow != null) {
+                    selectedSpec = specId;
                     setTitle(toolWindow, specId);
                 }
             });

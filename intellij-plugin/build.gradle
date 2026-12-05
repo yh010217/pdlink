@@ -27,6 +27,7 @@ dependencies {
         } else {
             intellijIdeaCommunity(providers.gradleProperty('platformVersion').get())
         }
+        bundledModule('intellij.platform.vcs.log')
     }
 
     // API 응답(JSON) 파싱. IDE 내부 라이브러리 대신 플러그인에 포함 (IDE 버전에 따른 차이 방지)
