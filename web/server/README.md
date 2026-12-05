@@ -84,12 +84,47 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 
 ## MCP와 Skill (T1-21/22)
 
-1. MariaDB를 사용하는 프로필(`local` 또는 `prod`)에서 `MCP_ENABLED=true`로 실행한다. Flyway V4가 페이지 검색 테이블을 생성한다.
-2. `POST /api/auth/login`에서 받은 `accessToken`을 클라이언트의 비밀 설정에 넣는다. 연결 방식은 **Streamable HTTP**, URL은 `http://localhost:8085/api/mcp`, 헤더는 `Authorization: Bearer <accessToken>`이다. 기존 로그인 토큰 만료 시 다시 발급받는다. 브라우저에서 `Origin`을 보내는 직접 호출은 허용하지 않는다.
-3. [`skills/devpbara-spec`](../../skills/devpbara-spec/SKILL.md) 폴더를 에이전트가 읽는 Skill 경로에 둔다. 새 PDF를 Skill에서 업로드한다면 같은 서버 URL·토큰을 셸 환경(`DEVPBARA_SERVER_URL`, `DEVPBARA_ACCESS_TOKEN`)으로 전달한다. 웹에서 업로드한 뒤 `DOC-n`만 넘겨도 된다.
-4. 예: “`DOC-12`에서 주문 취소 요구사항을 찾아 SPEC 찍어줘.” 도구는 `get_document`, `search_document`, `get_page_image`, `list_specs`, `create_spec`이다. 이미지 도구는 이미지 콘텐츠와 원본 URL을 함께 반환한다.
+### 로컬 연결
+
+1. MariaDB를 준비하고 `web/server`에서 실행한다. Flyway V4가 `page_search` 테이블을 생성한다.
+
+   ```powershell
+   $env:MCP_ENABLED = 'true'
+   .\gradlew.bat bootRun --args='--spring.profiles.active=local'
+   ```
+
+2. `POST /api/auth/login`에 기존 계정의 `loginId`, `password`를 보내고, 응답의 `accessToken`을 MCP 클라이언트 환경에 전달한다. 연결 방식은 **Streamable HTTP**, URL은 `http://localhost:8085/api/mcp`, 헤더는 `Authorization: Bearer <accessToken>`이다. `401`이면 토큰 유무·만료 여부를 확인한다. 브라우저에서 `Origin`을 보낸 요청은 허용하지 않으므로 네이티브 클라이언트로 연결한다.
+3. [`devpbara-spec` Skill](../../skills/devpbara-spec/SKILL.md) 폴더를 에이전트가 읽는 Skill 경로에 둔다. 에이전트가 새 PDF를 업로드하는 경우, 같은 서버 주소와 토큰을 셸 환경(`DEVPBARA_SERVER_URL`, `DEVPBARA_ACCESS_TOKEN`)에도 전달한다. 또는 웹에서 PDF를 먼저 올리고 `DOC-n`만 알려준다.
+4. 예: “`DOC-12`에서 주문 취소 요구사항을 찾아 SPEC 찍어줘.” 웹에서 반환된 `viewerUrl`을 열어 실제 페이지와 핀 영역을 확인한다. 로컬 개발 기본값은 `PUBLIC_BASE_URL=http://localhost:5173`이므로 웹 뷰어는 해당 주소에서 실행돼 있어야 한다.
+
+VS Code의 **Copilot**을 쓰는 경우, [공식 MCP 설정 형식](https://code.visualstudio.com/docs/agents/reference/mcp-configuration#_portable-configuration)에 맞춘 연결 예시는 다음과 같다. `DEVPBARA_ACCESS_TOKEN`은 Copilot이 실행되는 환경에 설정하고 실제 토큰을 설정 파일에 적지 않는다.
+
+```json
+{
+  "mcpServers": {
+    "devpbara": {
+      "type": "http",
+      "url": "http://localhost:8085/api/mcp",
+      "headers": { "Authorization": "Bearer ${DEVPBARA_ACCESS_TOKEN}" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+### 도구와 검색 상태
+
+| 도구 | 입력 | 결과 |
+|---|---|---|
+| `get_document` | `docId` | 제목과 `coverage`(검색 상태, 전체 페이지 수, 검색 가능 페이지 번호) |
+| `search_document` | `docId`, `query` | `coverage`와 페이지 번호·발췌 최대 5개 |
+| `get_page_image` | `docId`, `pageNumber` | 페이지 JPEG 미리보기와 서명된 원본 이미지 URL |
+| `list_specs` | `docId`, `pageNumber` | 해당 페이지의 기존 핀 목록. 같은 핀이 있으면 ID와 `viewerUrl` 재사용 |
+| `create_spec` | `docId`, `pageNumber`, `name`, 선택 `description`, `position` | 새 SPEC의 ID와 `viewerUrl`. 페이지는 1부터, 박스는 전체 페이지 왼쪽 위 기준 `x1,y1,x2,y2`를 `0~1`로 전달 |
 
 문서 검색은 새로 업로드하거나 추가한 PDF에서 추출한 페이지 텍스트를 사용한다. 기존 문서는 원본 PDF가 저장되어 있지 않아 자동 색인하지 않는다. 기존 문서의 페이지 번호를 알고 있으면 검색 없이 이미지 조회와 핀 생성은 가능하다. 검색 결과가 없는 경우와 검색 가능한 텍스트가 없는 경우는 별도로 표시한다.
+
+실제 PDF와 MCP 클라이언트의 [수동 확인 절차](../../tasks/step1/T1-22-mcp-spec-skill.md#수동-확인-절차)는 작업 문서에 있다.
 
 ## 패키지
 
