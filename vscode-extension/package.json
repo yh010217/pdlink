@@ -30,6 +30,7 @@
       "contents": "코드와 기획서를 연결하세요.\n[이 위치를 SPEC에 연결](command:devpbara.addMapping)\n`.devpbara/java.json`, `js.json`, `ts.json`, `python.json`을 읽습니다."
     }],
     "menus": {
+      "scm/title": [{ "command": "devpbara.linkCommit", "when": "isWorkspaceTrusted", "group": "navigation" }],
       "editor/context": [{ "command": "devpbara.addMapping", "when": "resourceScheme == file", "group": "devpbara" }],
       "view/title": [
         { "command": "devpbara.addMapping", "when": "view == devpbara.mappings", "group": "navigation" },
@@ -38,6 +39,9 @@
       "view/item/context": [{ "command": "devpbara.removeMapping", "when": "view == devpbara.mappings && viewItem == devpbaraMapping", "group": "inline" }]
     },
     "commands": [
+      { "command": "devpbara.linkCommit", "title": "SPEC 연결…", "category": "DEV-P-BARA", "icon": "$(link)" },
+      { "command": "devpbara.linkMergeRequest", "title": "MR을 SPEC 또는 Space에 연결…", "category": "DEV-P-BARA" },
+      { "command": "devpbara.browseChanges", "title": "로컬 관련 변경 보기…", "category": "DEV-P-BARA" },
       { "command": "devpbara.addMapping", "title": "이 위치를 SPEC에 연결", "category": "DEV-P-BARA", "icon": "$(add)" },
       { "command": "devpbara.removeMapping", "title": "연결 삭제", "category": "DEV-P-BARA", "icon": "$(trash)" },
       { "command": "devpbara.rebuildCommentIndex", "title": "주석 인덱스 다시 만들기", "category": "DEV-P-BARA" },

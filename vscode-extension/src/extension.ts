@@ -3,6 +3,7 @@ import { DevpbaraApi, errorMessage } from './api';
 import { AuthStore } from './auth';
 import { SpecCodeLensProvider } from './codeLens';
 import { CommentIndex } from './commentIndex';
+import { registerChangeLinks } from './changeLinks';
 import { affectsDisplay, affectsServerUrl, serverUrl } from './config';
 import { SpecHoverProvider } from './hover';
 import { PageImageCache } from './imageCache';
@@ -19,6 +20,7 @@ export function activate(context: vscode.ExtensionContext) {
   const codeLens = new SpecCodeLensProvider(cache);
   const panel = new SpecPanel(auth);
   const mappings = new MappingUi(cache, api, panel);
+  registerChangeLinks(context);
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 50);
 
   const refreshAll = () => {

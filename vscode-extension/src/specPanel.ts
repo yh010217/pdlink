@@ -7,7 +7,8 @@ import { serverOrigin, serverUrl } from './config';
 type EmbedMessage =
   | { source: 'devpbara'; type: 'ready' }
   | { source: 'devpbara'; type: 'loginRequired' }
-  | { source: 'devpbara'; type: 'specChanged'; specId: string | null };
+  | { source: 'devpbara'; type: 'specChanged'; specId: string | null }
+  | { source: 'devpbara'; type: 'browseLocalChanges'; specId: string | null };
 
 /**
  * 스펙 패널 (T2-05). Webview 안 iframe으로 Step 1 embed 화면을 띄운다.
@@ -59,6 +60,9 @@ export class SpecPanel implements vscode.Disposable {
       case 'specChanged':
         if (this.panel && message.specId) this.panel.title = message.specId;
         break;
+      case 'browseLocalChanges':
+        await vscode.commands.executeCommand('devpbara.browseChanges', message.specId);
+        break;
     }
   }
 
@@ -96,21 +100,29 @@ function renderHtml(specId: string): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src ${origin}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <style>
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-  iframe { border: 0; width: 100%; height: 100vh; }
+  body { display: flex; flex-direction: column; }
+  button { align-self: flex-end; margin: 4px 8px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border: 0; padding: 4px 8px; }
+  iframe { border: 0; width: 100%; flex: 1; }
 </style>
 </head>
 <body>
+<button id="localChanges">로컬 관련 변경…</button>
 <iframe id="viewer" src="${escapeAttr(src)}"></iframe>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const frame = document.getElementById('viewer');
   const origin = ${JSON.stringify(origin)};
+  let specId = ${JSON.stringify(specId)};
+  document.getElementById('localChanges').addEventListener('click', () =>
+    vscode.postMessage({ source: 'devpbara', type: 'browseLocalChanges', specId }));
   window.addEventListener('message', (event) => {
     const data = event.data;
     if (!data) return;
     if (event.source === frame.contentWindow && data.source === 'devpbara') {
+      if (data.type === 'specChanged') specId = data.specId;
       vscode.postMessage(data);
     } else if (data.source === 'devpbara-ext') {
+      if (data.message.type === 'goto') specId = data.message.specId;
       frame.contentWindow.postMessage(Object.assign({ source: 'devpbara-host' }, data.message), origin);
     }
   });
