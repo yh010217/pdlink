@@ -9,7 +9,7 @@
 - [x] iframe 허용 헤더: X-Frame-Options 끄고 CSP `frame-ancestors` (기본 `'self' vscode-webview:`, `EMBED_FRAME_ANCESTORS`로 변경). IntelliJ JCEF는 iframe이 아니라 직접 로드 예정이라 해당 없음
 - [x] `postMessage` 규약 (`shared/lib/embedBridge.ts`)
   - 부모 → 뷰어: `goto(specId)`, `setToken(accessToken, expiresIn)`, `setTheme(light|dark)` — `source: 'devpbara-host'`
-  - 뷰어 → 부모: `ready`, `specChanged(specId)`, `loginRequired` — `source: 'devpbara'`
+  - 뷰어 → 부모: `ready`, `specChanged(specId)`, `spaceChanged(spaceId)`(T1-24), `loginRequired` — `source: 'devpbara'`
 - [x] 다크 테마 (`?theme=dark` 또는 `setTheme`) — `:root[data-theme='dark']` 변수 덮어쓰기
 - [x] 로그인(C-22): iframe 안에서 직접 로그인하거나, 익스텐션이 `setToken`으로 토큰 전달
 

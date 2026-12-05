@@ -45,6 +45,8 @@ Step 2(VS Code)와 같은 경험을 JetBrains IDE에서: 코드의 `@spec` 주�
 | [T4-09](T4-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ⚪ 대기 |
 | [T4-10](T4-10-change-links.md) | 커밋·MR 연결과 로컬 변경 조회 | P1 | ✅ (실제 IDE 확인 남음) |
 
+[T1-24](../step1/T1-24-space-embed.md): 관련 Space를 기존 SPEC Tool Window에서 읽고, Space에 연결된 로컬 변경을 같은 패널에서 확인한다.
+
 진행 순서: T4-01 → T4-02 → T4-03 → T4-04 → T4-05 → (배포 전) T4-06 · 매핑 파일(C-30): T4-07 → T4-08
 
 후속: T4-09 — 소스 저장 시 [주석 파일 인덱스](../spec-comment-index-format.md) 자동 갱신(C-39/40).

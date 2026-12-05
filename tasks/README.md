@@ -47,6 +47,7 @@
 | [T1-21](step1/T1-21-mcp-spec-tools.md) | Spring MCP — 문서 검색과 SPEC 생성 | P1 | ✅ 구현·빌드 완료, 실제 MCP 연결 확인 대기 |
 | [T1-22](step1/T1-22-mcp-spec-skill.md) | 기획서에서 SPEC 만드는 Skill | P1 | 🟡 Skill 작성·변환 안내 반영 완료, 실제 클라이언트 검증 대기 |
 | [T1-23](step1/T1-23-space.md) | Space 작성·조회와 SPEC 연결 | P1 | ✅ 구현·빌드 완료, 실제 확인 대기 |
+| [T1-24](step1/T1-24-space-embed.md) | IDE 안에서 Space 읽기 | P1 | ✅ 구현·빌드 완료, 실제 IDE 확인 대기 |
 
 ## Step 2 Task 목록
 
@@ -124,7 +125,7 @@ JSON 미등록 변경 파일도 분석하며 최초 발견·재시작 catch-up�
 
 ## Space·커밋·MR 연결
 
-[사용자 시나리오와 `.devpbara/changes/` 파일 형식](space-change-user-scenarios.md). 진행 순서: T1-23 Space → T2-10·T4-10 IDE 로컬 연결 → T3-09 GitLab 조회·리뷰 표시. 기존 주석 스캔 후속 작업(T3-06~08)과 독립적이다.
+[사용자 시나리오와 `.devpbara/changes/` 파일 형식](space-change-user-scenarios.md). 진행 순서: T1-23 Space → T2-10·T4-10 IDE 로컬 연결 → T3-09 GitLab 조회·리뷰 표시 → T1-24 두 IDE의 읽기 전용 Space. 기존 주석 스캔 후속 작업(T3-06~08)과 독립적이다.
 
 ## 권장 진행 순서 (Step 1)
 

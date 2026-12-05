@@ -101,6 +101,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/docs/{docId}?page=N&highlight=SPEC-x` | 좌측 목차 + 세로 스크롤 뷰어 + 핀 오버레이 + 우측 핀 목록 (C-35) |
 | `/view/{specId}` | 짧은 공유 URL → 위 뷰어로 리다이렉트 (FE 처리) |
 | `/spaces`, `/spaces/{id}` | Space 목록·리뷰용 공유 페이지 |
+| `/embed/spaces/{id}` | IDE에서 사용하는 읽기 전용 Space |
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
 ## 완료 기준 (DoD)

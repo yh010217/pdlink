@@ -43,6 +43,8 @@
 | [T2-09](T2-09-comment-index.md) | 주석 파일 인덱스 자동 동기화 | P1 | ✅ (실제 IDE 확인 남음) |
 | [T2-10](T2-10-change-links.md) | 커밋·MR 연결과 로컬 변경 조회 | P1 | ✅ (실제 IDE 확인 남음) |
 
+[T1-24](../step1/T1-24-space-embed.md): 관련 Space를 기존 SPEC Webview에서 읽고, Space에 연결된 로컬 변경을 같은 패널에서 확인한다.
+
 진행 순서: T2-01 → T2-02 → T2-03 → T2-04 → T2-05 (T2-06은 실사용 테스트에서 발견, 보류) → 매핑 파일(C-30): T2-07 → T2-08
 
 T2-09는 소스 저장 시 [주석 파일 인덱스](../spec-comment-index-format.md)를 자동 갱신한다(C-39/40).
