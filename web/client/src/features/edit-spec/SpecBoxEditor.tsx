@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react';
+import { useState, type PointerEvent, type ReactNode } from 'react';
 import type { SpecPosition } from '@/entities/spec';
 
 type DragMode = 'move' | 'nw' | 'ne' | 'sw' | 'se';
@@ -17,6 +17,7 @@ interface SpecBoxEditorProps {
   position: SpecPosition;
   /** 추가 클래스 (예: 딥링크 하이라이트) */
   className?: string;
+  children?: ReactNode;
   /** 놓았을 때 위치가 바뀌었으면 호출 */
   onCommit: (position: SpecPosition) => void;
 }
@@ -34,6 +35,7 @@ export function SpecBoxEditor({
   name,
   position,
   className = '',
+  children,
   onCommit,
 }: SpecBoxEditorProps) {
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -97,6 +99,7 @@ export function SpecBoxEditor({
         setDraft(null);
       }}
     >
+      {children}
       <span className="pin-label">{specId}</span>
       {HANDLES.map((handle) => (
         <span key={handle} className={`pin-handle pin-handle--${handle}`} data-handle={handle} />

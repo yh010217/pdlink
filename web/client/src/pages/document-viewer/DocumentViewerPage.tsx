@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { fetchDocument, type DocumentDetail } from '@/entities/document';
 import {
   fetchSpecs,
@@ -16,7 +16,7 @@ import { ApiError, errorMessage } from '@/shared/api';
 import { isTypingTarget, useStoredBoolean } from '@/shared/lib';
 import { IconFiles, IconPin, Modal, toast } from '@/shared/ui';
 import { PageToc } from '@/widgets/page-toc';
-import { PageViewer } from '@/widgets/page-viewer';
+import { PageViewer, type PinHighlight } from '@/widgets/page-viewer';
 import { SpecSidePanel } from '@/widgets/spec-side-panel';
 
 /**
@@ -28,15 +28,21 @@ import { SpecSidePanel } from '@/widgets/spec-side-panel';
  */
 export function DocumentViewerPage() {
   const { docId = '' } = useParams();
+  return <DocumentViewer key={docId} docId={docId} />;
+}
+
+function DocumentViewer({ docId }: { docId: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
 
   const [document, setDocument] = useState<DocumentDetail | null>(null);
-  const [specs, setSpecs] = useState<Spec[]>([]);
+  const [loadedSpecs, setSpecs] = useState<Spec[] | null>(null);
+  const specs = loadedSpecs ?? [];
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(null);
   const [hoveredSpecId, setHoveredSpecId] = useState<string | null>(null);
-  const [highlight, setHighlight] = useState<{ specId: string; nonce: number } | null>(null);
+  const [highlight, setHighlight] = useState<PinHighlight | null>(null);
   const [drawMode, setDrawMode] = useState(false);
   const [draft, setDraft] = useState<{ pageNumber: number; position: SpecPosition } | null>(null);
   const [tocOpen, setTocOpen] = useStoredBoolean('devpbara.viewer.toc', true);
@@ -64,34 +70,39 @@ export function DocumentViewerPage() {
       });
   }, [docId]);
 
-  // ---- 딥링크 highlight (T1-10): 핀 목록을 받은 뒤 URL의 highlight 대상을 선택·반짝임 ----
-  const highlightParamRef = useRef(highlightParam);
-  useEffect(() => {
-    highlightParamRef.current = highlightParam;
-  });
-  const handledHighlight = useRef<string | null>(null);
-
-  const applyHighlight = useCallback((list: Spec[]) => {
-    const specId = highlightParamRef.current;
-    if (!specId || handledHighlight.current === specId) return;
-    handledHighlight.current = specId;
-    const target = list.find((s) => s.specId === specId);
-    if (!target) {
-      toast(`${specId}는 이 문서에 없거나 삭제된 스펙입니다.`, 'error');
-      return;
+  // 핀 목록을 받은 뒤 URL의 대상을 선택한다. 이력의 각 링크에서 강조를 한 번만 시작한다.
+  const highlightEntry = highlightParam ? location.key : null;
+  const [handledLink, setHandledLink] = useState<{
+    entry: string | null;
+    missingSpecId: string | null;
+  }>({ entry: null, missingSpecId: null });
+  if (loadedSpecs && handledLink.entry !== highlightEntry) {
+    const linkedSpec = loadedSpecs.find((spec) => spec.specId === highlightParam);
+    setHandledLink({ entry: highlightEntry, missingSpecId: linkedSpec ? null : highlightParam });
+    if (linkedSpec) {
+      const source = location.state?.viewerPinSelection ? 'panel' : 'link';
+      setSelectedSpecId(linkedSpec.specId);
+      const alreadySelected =
+        source === 'panel' &&
+        selectedSpecId === linkedSpec.specId &&
+        highlight?.source === source &&
+        highlight.specId === linkedSpec.specId;
+      if (!alreadySelected) {
+        setHighlight({ specId: linkedSpec.specId, nonce: (highlight?.nonce ?? 0) + 1, source });
+      }
     }
-    setSelectedSpecId(target.specId);
-    setHighlight({ specId: target.specId, nonce: Date.now() });
-  }, []);
+  }
+  useEffect(() => {
+    if (handledLink.missingSpecId) {
+      toast(`${handledLink.missingSpecId}는 이 문서에 없거나 삭제된 스펙입니다.`, 'error');
+    }
+  }, [handledLink]);
 
   const loadSpecs = useCallback(() => {
     return fetchSpecs(docId)
-      .then((list) => {
-        setSpecs(list);
-        applyHighlight(list);
-      })
+      .then(setSpecs)
       .catch(() => setSpecs([]));
-  }, [docId, applyHighlight]);
+  }, [docId]);
 
   useEffect(() => {
     void loadDocument();
@@ -112,7 +123,7 @@ export function DocumentViewerPage() {
       const next = new URLSearchParams();
       next.set('page', String(n));
       if (highlightSpecId) next.set('highlight', highlightSpecId);
-      setSearchParams(next);
+      setSearchParams(next, { state: highlightSpecId ? { viewerPinSelection: true } : null });
     },
     [setSearchParams],
   );
@@ -125,11 +136,18 @@ export function DocumentViewerPage() {
     [setSearchParams],
   );
 
-  const handleSelectSpec = (spec: Spec) => {
+  const handleSelectSpec = (spec: Spec, source: 'canvas' | 'panel' = 'canvas') => {
     setSelectedSpecId(spec.specId);
-    setHighlight({ specId: spec.specId, nonce: Date.now() });
+    setHighlight((previous) => ({
+      specId: spec.specId,
+      nonce: (previous?.nonce ?? 0) + 1,
+      source,
+    }));
+  };
+
+  const handleSelectFromPanel = (spec: Spec) => {
+    handleSelectSpec(spec, 'panel');
     if (spec.pageNumber !== pageNumber) {
-      handledHighlight.current = spec.specId;
       goToPage(spec.pageNumber, spec.specId);
     }
   };
@@ -148,7 +166,7 @@ export function DocumentViewerPage() {
 
   /** 박스 이동/리사이즈 저장 (T1-07 P1). 화면은 먼저 바꾸고, 실패하면 다시 불러온다. */
   const handleMoveSpec = (specId: string, position: SpecPosition) => {
-    setSpecs((prev) => prev.map((s) => (s.specId === specId ? { ...s, position } : s)));
+    setSpecs((prev) => prev?.map((s) => (s.specId === specId ? { ...s, position } : s)) ?? null);
     updateSpec(specId, { position })
       .then(() => toast(`${specId} 위치를 저장했습니다.`))
       .catch((err) => {
@@ -242,7 +260,7 @@ export function DocumentViewerPage() {
             selectedSpecId={selectedSpecId}
             hoveredSpecId={hoveredSpecId}
             highlight={highlight}
-            onSelectSpec={(spec) => setSelectedSpecId(spec.specId)}
+            onSelectSpec={handleSelectSpec}
             drawMode={drawMode && !dialogOpen}
             onDrawn={(n, position) => setDraft({ pageNumber: n, position })}
             onMoveSpec={handleMoveSpec}
@@ -261,7 +279,7 @@ export function DocumentViewerPage() {
                   specs={specs}
                   currentPage={pageNumber}
                   selectedSpecId={selectedSpecId}
-                  onSelect={handleSelectSpec}
+                  onSelect={handleSelectFromPanel}
                   onHover={setHoveredSpecId}
                   onEdit={setEditing}
                 />

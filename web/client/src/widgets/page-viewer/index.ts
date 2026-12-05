@@ -1,1 +1,1 @@
-export { PageViewer } from './PageViewer';
+export { PageViewer, type PinHighlight } from './PageViewer';

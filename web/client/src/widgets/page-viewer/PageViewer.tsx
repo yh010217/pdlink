@@ -1,9 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import type { DocumentDetail, DocumentPage } from '@/entities/document';
 import type { Spec, SpecPosition } from '@/entities/spec';
 import { BoxDrawLayer } from '@/features/create-spec';
 import { SpecBoxEditor } from '@/features/edit-spec';
 import { isTypingTarget } from '@/shared/lib';
+
+export interface PinHighlight {
+  specId: string;
+  nonce: number;
+  source: 'canvas' | 'panel' | 'link';
+}
 
 interface PageViewerProps {
   document: DocumentDetail;
@@ -17,8 +31,8 @@ interface PageViewerProps {
   specs: Spec[];
   selectedSpecId: string | null;
   hoveredSpecId: string | null;
-  /** 반짝임 대상 (딥링크 highlight, T1-10). 값이 바뀌면 애니메이션 재시작 + 화면 밖이면 스크롤 */
-  highlight: { specId: string; nonce: number } | null;
+  /** 선택할 때 모서리를 강조한다. 링크로 열면 주변도 잠시 어둡게 한다. */
+  highlight: PinHighlight | null;
   /** 뷰어에서 핀 클릭 (핀이 있는 페이지는 이미 화면에 보이므로 스크롤하지 않는다) */
   onSelectSpec: (spec: Spec) => void;
   /** 핀 추가 모드 (없으면 읽기 전용) */
@@ -64,6 +78,7 @@ export function PageViewer({
   /** 코드로 스크롤한 위치 — 이 위치에서 난 scroll 이벤트는 현재 페이지 계산에서 무시 */
   const programmaticTop = useRef<number | null>(null);
   const frame = useRef(0);
+  const [playedHighlight, setPlayedHighlight] = useState<PinHighlight | null>(null);
 
   const specsByPage = useMemo(() => {
     const map = new Map<number, Spec[]>();
@@ -124,7 +139,7 @@ export function PageViewer({
   };
 
   // URL 페이지가 화면 페이지와 다르면 그 페이지 맨 위로 이동
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (visiblePage.current === pageNumber) return;
     const stage = stageRef.current;
     const sheet = sheetRefs.current.get(pageNumber);
@@ -133,19 +148,25 @@ export function PageViewer({
     scrollStageTo(offsetInStage(stage, sheet) - SCROLL_MARGIN);
   }, [pageNumber, scrollStageTo]);
 
-  // 하이라이트 대상 박스가 화면 밖이면 가운데로 (핀 목록이 늦게 와도 동작하도록 존재 여부도 의존)
-  const highlightReady =
-    highlight !== null && specs.some((s) => s.specId === highlight.specId);
-  useEffect(() => {
-    if (!highlightReady) return;
+  // 화면을 그리기 전에 스크롤을 마쳐 새 강조 효과가 도착한 위치에서 시작되도록 한다.
+  const highlightPage =
+    highlight && highlight.source !== 'canvas' && highlight.specId === selectedSpecId
+      ? specs.find((spec) => spec.specId === highlight.specId)?.pageNumber
+      : undefined;
+  useLayoutEffect(() => {
+    if (highlightPage === undefined) return;
     const stage = stageRef.current;
     const pin = stage?.querySelector<HTMLElement>('.pin--highlight');
     if (!stage || !pin) return;
     const s = stage.getBoundingClientRect();
     const p = pin.getBoundingClientRect();
-    if (p.top >= s.top && p.bottom <= s.bottom) return;
+    visiblePage.current = highlightPage;
+    if (p.top >= s.top && p.bottom <= s.bottom) {
+      saveAnchor();
+      return;
+    }
     scrollStageTo(stage.scrollTop + (p.top + p.height / 2) - (s.top + s.height / 2));
-  }, [highlight, highlightReady, scrollStageTo]);
+  }, [highlight, highlightPage, saveAnchor, scrollStageTo]);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -181,25 +202,46 @@ export function PageViewer({
   }
 
   const renderPin = (spec: Spec) => {
-    const isHighlight = highlight?.specId === spec.specId;
-    const pinKey = isHighlight ? `${spec.specId}-${highlight.nonce}` : spec.specId;
-    if (onMoveSpec && !drawMode && spec.specId === selectedSpecId) {
+    const selected = spec.specId === selectedSpecId;
+    const emphasis = selected && highlight?.specId === spec.specId ? highlight : null;
+    // 효과만 다시 마운트해 같은 핀을 재선택해도 버튼 포커스와 편집 상태를 보존한다.
+    const accent = emphasis && emphasis !== playedHighlight && (
+      <span
+        key={emphasis.nonce}
+        className={`pin-accent${emphasis.source === 'link' ? ' pin-accent--spotlight' : ''}`}
+        aria-hidden="true"
+        onAnimationEnd={(event) => {
+          // 링크는 모서리보다 늦게 끝나는 주변 강조까지 기다린다.
+          if (emphasis.source !== 'link' || event.target === event.currentTarget) {
+            setPlayedHighlight(emphasis);
+          }
+        }}
+      >
+        <span className="pin-corner pin-corner--nw" />
+        <span className="pin-corner pin-corner--ne" />
+        <span className="pin-corner pin-corner--sw" />
+        <span className="pin-corner pin-corner--se" />
+      </span>
+    );
+    if (onMoveSpec && !drawMode && selected) {
       return (
         <SpecBoxEditor
-          key={pinKey}
+          key={spec.specId}
           specId={spec.specId}
           name={spec.name}
           position={spec.position}
-          className={isHighlight ? 'pin--highlight' : ''}
+          className={emphasis ? 'pin--highlight' : ''}
           onCommit={(position) => onMoveSpec(spec.specId, position)}
-        />
+        >
+          {accent}
+        </SpecBoxEditor>
       );
     }
     const classNames = [
       'pin',
-      spec.specId === selectedSpecId && 'pin--selected',
+      selected && 'pin--selected',
       spec.specId === hoveredSpecId && 'pin--hovered',
-      isHighlight && 'pin--highlight',
+      emphasis && 'pin--highlight',
       drawMode && 'pin--passive',
     ]
       .filter(Boolean)
@@ -208,7 +250,7 @@ export function PageViewer({
     return (
       <button
         type="button"
-        key={pinKey}
+        key={spec.specId}
         className={classNames}
         style={{
           left: `${x1 * 100}%`,
@@ -217,11 +259,13 @@ export function PageViewer({
           height: `${(y2 - y1) * 100}%`,
         }}
         title={`${spec.specId} · ${spec.name}`}
+        aria-pressed={selected}
         onClick={() => {
           adoptPage(spec.pageNumber);
           onSelectSpec(spec);
         }}
       >
+        {accent}
         <span className="pin-label">{spec.specId}</span>
       </button>
     );

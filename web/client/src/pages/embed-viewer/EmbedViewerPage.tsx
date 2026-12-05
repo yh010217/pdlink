@@ -4,7 +4,7 @@ import { fetchDocument, type DocumentDetail } from '@/entities/document';
 import { fetchSpecs, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
 import { postToParent, spaceReturnPath } from '@/shared/lib';
-import { PageViewer } from '@/widgets/page-viewer';
+import { PageViewer, type PinHighlight } from '@/widgets/page-viewer';
 import { SpecRelatedWork } from '@/widgets/related-changes';
 
 /**
@@ -20,9 +20,9 @@ export function EmbedViewerPage() {
   const [selectedSpecId, setSelectedSpecId] = useState<string | null>(
     searchParams.get('highlight'),
   );
-  const [highlight, setHighlight] = useState<{ specId: string; nonce: number } | null>(() => {
+  const [highlight, setHighlight] = useState<PinHighlight | null>(() => {
     const specId = searchParams.get('highlight');
-    return specId ? { specId, nonce: 1 } : null;
+    return specId ? { specId, nonce: 1, source: 'link' } : null;
   });
 
   const total = document?.totalPages ?? 0;
@@ -40,7 +40,7 @@ export function EmbedViewerPage() {
 
   useEffect(load, [load]);
 
-  // 부모가 goto로 다른 스펙을 열면 URL의 highlight가 바뀐다 → 선택·반짝임 갱신
+  // 부모가 goto로 다른 스펙을 열면 URL의 highlight가 바뀐다 → 링크 강조 갱신
   // (렌더 중 이전 값과 비교해 상태 조정 — React 권장 패턴, effect 연쇄 렌더 방지)
   const highlightParam = searchParams.get('highlight');
   const [prevParam, setPrevParam] = useState(highlightParam);
@@ -48,7 +48,7 @@ export function EmbedViewerPage() {
     setPrevParam(highlightParam);
     if (highlightParam) {
       setSelectedSpecId(highlightParam);
-      setHighlight({ specId: highlightParam, nonce: (highlight?.nonce ?? 0) + 1 });
+      setHighlight({ specId: highlightParam, nonce: (highlight?.nonce ?? 0) + 1, source: 'link' });
     }
   }
 
@@ -92,7 +92,14 @@ export function EmbedViewerPage() {
         selectedSpecId={selectedSpecId}
         hoveredSpecId={null}
         highlight={highlight}
-        onSelectSpec={(spec) => setSelectedSpecId(spec.specId)}
+        onSelectSpec={(spec) => {
+          setSelectedSpecId(spec.specId);
+          setHighlight((previous) => ({
+            specId: spec.specId,
+            nonce: (previous?.nonce ?? 0) + 1,
+            source: 'canvas',
+          }));
+        }}
         keyboardEnabled
         onImageError={load}
       />
