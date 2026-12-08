@@ -52,7 +52,7 @@
 | [T1-26](step1/T1-26-mcp-space-workflow.md) | Space·변경 조회 MCP와 에이전트 Skill | P1 | ✅ 구현·빌드 완료, 실제 MCP 확인 대기 |
 | [T1-27](step1/T1-27-space-favorites.md) | 자주 쓰는 Space 사이드바·계정별 별표 등록 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 | [T1-28](step1/T1-28-space-block-review.md) | Space 블록 편집·SPEC 임베드·댓글 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
-| [T1-29](step1/T1-29-space-spec-picker.md) | 여러 기획서의 SPEC 선택 및 관련 기획서 목록 | P1 | ✅ 구현·빌드 완료, 실제 UI 확인 대기 |
+| [T1-29](step1/T1-29-space-spec-picker.md) | 여러 기획서의 SPEC 선택 및 상단 DOC·SPEC 칩 | P1 | ✅ 구현·빌드 완료, 실제 UI 확인 대기 |
 
 ## Step 2 Task 목록
 
