@@ -457,10 +457,17 @@
 }
 
 .space-block--active {
-  border-radius: var(--radius-sm);
+  isolation: isolate;
+}
+
+.space-block--active::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3px -10px;
+  border-radius: var(--radius-xs);
   background: var(--color-selected-bg);
-  outline: 1px solid var(--color-border);
-  outline-offset: 3px;
+  pointer-events: none;
+  content: '';
 }
 
 .space-block-comment {
