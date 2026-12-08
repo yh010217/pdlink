@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   deleteDocument,
   fetchDocuments,
+  isDocumentProcessing,
   renameDocument,
+  useDocumentPolling,
   type DocumentSummary,
 } from '@/entities/document';
 import { UploadDocumentForm } from '@/features/upload-document';
@@ -44,17 +46,28 @@ export function DocumentListPage() {
   const [renamingDoc, setRenamingDoc] = useState<DocumentSummary | null>(null);
   const [deletingDoc, setDeletingDoc] = useState<DocumentSummary | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const requestId = useRef(0);
 
-  const load = useCallback(() => {
-    fetchDocuments()
-      .then((list) => {
-        setDocuments(list);
-        setError(null);
-      })
-      .catch((err) => setError(errorMessage(err)));
+  const load = useCallback(async (signal: AbortSignal) => {
+    const id = ++requestId.current;
+    try {
+      const list = await fetchDocuments(signal);
+      if (signal.aborted || id !== requestId.current) return;
+      setDocuments(list);
+      setError(null);
+    } catch (err) {
+      if (!signal.aborted && id === requestId.current) setError(errorMessage(err));
+    }
   }, []);
 
-  useEffect(load, [load]);
+  useEffect(() => {
+    const request = new AbortController();
+    void load(request.signal);
+    return () => request.abort();
+  }, [load, revision]);
+  const processing = documents?.some((doc) => isDocumentProcessing(doc.processingStatus)) ?? false;
+  useDocumentPolling(processing, load);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -74,7 +87,7 @@ export function DocumentListPage() {
       await renameDocument(renamingDoc.docId, title);
       setRenamingDoc(null);
       toast('문서 이름을 변경했습니다.', 'success');
-      load();
+      setRevision((value) => value + 1);
     } catch (err) {
       toast(errorMessage(err), 'error');
     } finally {
@@ -89,7 +102,7 @@ export function DocumentListPage() {
       await deleteDocument(deletingDoc.docId);
       setDeletingDoc(null);
       toast('문서를 삭제했습니다.', 'success');
-      load();
+      setRevision((value) => value + 1);
     } catch (err) {
       toast(errorMessage(err), 'error');
     } finally {
@@ -188,8 +201,10 @@ export function DocumentListPage() {
                 <div className="doc-card-thumb">
                   {doc.thumbnailUrl ? (
                     <img src={doc.thumbnailUrl} alt="" loading="lazy" />
-                  ) : (
+                  ) : doc.processingStatus === 'READY' ? (
                     <span>페이지 없음</span>
+                  ) : (
+                    <IconDocument size={24} aria-hidden="true" />
                   )}
                 </div>
               </Link>
@@ -229,8 +244,12 @@ export function DocumentListPage() {
                 <Link to={`/docs/${doc.docId}`} className="doc-card-title" title={doc.title}>
                   {doc.title}
                 </Link>
-                <span className="muted doc-card-meta">
-                  {doc.totalPages}페이지 · 핀 {doc.specCount}
+                <span className="muted doc-card-meta" aria-live="polite">
+                  {doc.processingStatus === 'FAILED'
+                    ? '페이지 준비 실패'
+                    : isDocumentProcessing(doc.processingStatus)
+                      ? '페이지 준비 중…'
+                      : `${doc.totalPages}페이지 · 핀 ${doc.specCount}`}
                 </span>
               </div>
               <div className="doc-card-actions">

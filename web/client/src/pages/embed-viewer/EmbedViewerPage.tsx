@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { fetchDocument, type DocumentDetail } from '@/entities/document';
+import {
+  fetchDocument,
+  isDocumentProcessing,
+  useDocumentPolling,
+  type DocumentDetail,
+} from '@/entities/document';
 import { fetchSpecs, type Spec } from '@/entities/spec';
-import { errorMessage } from '@/shared/api';
+import { ApiError, errorMessage } from '@/shared/api';
 import { postToParent, spaceReturnPath } from '@/shared/lib';
 import { PageViewer, type PinHighlight } from '@/widgets/page-viewer';
 import { SpecRelatedWork } from '@/widgets/related-changes';
@@ -13,6 +18,10 @@ import { SpecRelatedWork } from '@/widgets/related-changes';
  */
 export function EmbedViewerPage() {
   const { docId = '' } = useParams();
+  return <EmbedViewer key={docId} docId={docId} />;
+}
+
+function EmbedViewer({ docId }: { docId: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [document, setDocument] = useState<DocumentDetail | null>(null);
   const [specs, setSpecs] = useState<Spec[]>([]);
@@ -28,17 +37,38 @@ export function EmbedViewerPage() {
   const total = document?.totalPages ?? 0;
   const requested = Number(searchParams.get('page') ?? '1');
   const pageNumber = total === 0 ? 1 : Math.min(total, Math.max(1, Math.trunc(requested) || 1));
+  const processing = isDocumentProcessing(document?.processingStatus);
+  const ready = document?.processingStatus === 'READY';
 
-  const load = useCallback(() => {
-    fetchDocument(docId)
-      .then(setDocument)
-      .catch((err) => setError(errorMessage(err)));
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const detail = await fetchDocument(docId, signal);
+        if (signal?.aborted) return;
+        setDocument(detail);
+        setError(null);
+      } catch (err) {
+        if (signal?.aborted) return;
+        if (err instanceof ApiError && (err.status === 400 || err.status === 404)) setDocument(null);
+        setError(errorMessage(err));
+      }
+    },
+    [docId],
+  );
+
+  useEffect(() => {
+    const request = new AbortController();
+    void load(request.signal);
+    return () => request.abort();
+  }, [load]);
+  useDocumentPolling(processing, load);
+
+  useEffect(() => {
+    if (!ready) return;
     fetchSpecs(docId)
       .then(setSpecs)
       .catch(() => setSpecs([]));
-  }, [docId]);
-
-  useEffect(load, [load]);
+  }, [docId, ready]);
 
   // 부모가 goto로 다른 스펙을 열면 URL의 highlight가 바뀐다 → 링크 강조 갱신
   // (렌더 중 이전 값과 비교해 상태 조정 — React 권장 패턴, effect 연쇄 렌더 방지)
@@ -63,8 +93,12 @@ export function EmbedViewerPage() {
     setSearchParams(next, { replace: true });
   };
 
+  if (processing) {
+    return <p className="embed-message muted" role="status">페이지 준비 중…</p>;
+  }
   if (error) return <p className="embed-message">{error}</p>;
   if (!document) return <p className="embed-message muted">불러오는 중…</p>;
+  if (!ready) return <p className="embed-message">{document.processingError ?? '페이지 준비 실패'}</p>;
 
   const selected = specs.find((s) => s.specId === selectedSpecId) ?? null;
   const returnToSpace = spaceReturnPath(searchParams);
@@ -101,7 +135,7 @@ export function EmbedViewerPage() {
           }));
         }}
         keyboardEnabled
-        onImageError={load}
+        onImageError={() => void load()}
       />
       {selected && (
         <div className="embed-spec">

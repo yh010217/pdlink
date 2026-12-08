@@ -38,7 +38,9 @@ export function SpaceSpecPicker({
   const visible =
     documents && 'items' in documents
       ? documents.items.filter(
-          (doc) => doc.title.toLowerCase().includes(term) || doc.docId.toLowerCase() === term,
+          (doc) =>
+            doc.processingStatus === 'READY' &&
+            (doc.title.toLowerCase().includes(term) || doc.docId.toLowerCase() === term),
         )
       : [];
 

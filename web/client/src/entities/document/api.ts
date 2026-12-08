@@ -1,5 +1,7 @@
 import { apiJson, apiRequest, apiUpload } from '@/shared/api';
 
+export type DocumentProcessingStatus = 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
+
 export interface DocumentSummary {
   docId: string;
   title: string;
@@ -7,6 +9,7 @@ export interface DocumentSummary {
   specCount: number;
   thumbnailUrl: string | null;
   updatedAt: string;
+  processingStatus: DocumentProcessingStatus;
 }
 
 export interface DocumentPage {
@@ -24,6 +27,13 @@ export interface DocumentDetail {
   pages: DocumentPage[];
   createdAt: string;
   updatedAt: string;
+  processingStatus: DocumentProcessingStatus;
+  processingError: string | null;
+}
+
+export interface DocumentUploadReceipt {
+  docId: string;
+  processingStatus: 'PENDING';
 }
 
 export function fetchDocuments(signal?: AbortSignal): Promise<DocumentSummary[]> {
@@ -34,16 +44,16 @@ export function fetchDocument(docId: string, signal?: AbortSignal): Promise<Docu
   return apiRequest<DocumentDetail>(`/documents/${docId}`, { signal });
 }
 
-/** 파일 순서 = 페이지 순서. 이미지·PDF 섞어도 된다. */
-export function createDocument(
+/** 원본만 먼저 업로드한다. 파일 순서대로 페이지를 준비한다. */
+export function uploadDocument(
   title: string,
   files: File[],
   onProgress?: (ratio: number) => void,
-): Promise<DocumentDetail> {
+): Promise<DocumentUploadReceipt> {
   const form = new FormData();
   form.append('title', title);
   files.forEach((file) => form.append('files', file));
-  return apiUpload<DocumentDetail>('/documents', form, onProgress);
+  return apiUpload<DocumentUploadReceipt>('/documents/uploads', form, onProgress);
 }
 
 /** 맨 뒤에 페이지 추가. */

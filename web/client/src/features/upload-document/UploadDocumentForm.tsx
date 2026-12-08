@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
-import { createDocument, type DocumentDetail } from '@/entities/document';
+import { uploadDocument, type DocumentUploadReceipt } from '@/entities/document';
 import { errorMessage } from '@/shared/api';
 import { stripExtension, usePasteFiles } from '@/shared/lib';
 import {
@@ -21,7 +21,7 @@ interface SelectedFile {
 }
 
 interface UploadDocumentFormProps {
-  onCreated: (document: DocumentDetail) => void;
+  onCreated: (document: DocumentUploadReceipt) => void;
 }
 
 /**
@@ -81,6 +81,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragOver(false);
+    if (progress !== null) return;
     addFiles(Array.from(e.dataTransfer.files));
   };
 
@@ -93,7 +94,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
     setError(null);
     setProgress(0);
     try {
-      const created = await createDocument(
+      const created = await uploadDocument(
         title.trim() || stripExtension(files[0].file.name),
         files.map((f) => f.file),
         setProgress,
@@ -219,9 +220,7 @@ export function UploadDocumentForm({ onCreated }: UploadDocumentFormProps) {
           </div>
           <div className="upload-progress-meta">
             <span>
-              {progress === 1
-                ? '서버에서 페이지를 처리하는 중… (PDF는 시간이 걸릴 수 있음)'
-                : '파일을 전송하는 중…'}
+              {progress === 1 ? '업로드 접수를 확인하는 중…' : '파일을 전송하는 중…'}
             </span>
             <span>{percent}%</span>
           </div>

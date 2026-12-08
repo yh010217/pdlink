@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
-import { fetchDocument, type DocumentDetail } from '@/entities/document';
+import {
+  fetchDocument,
+  isDocumentProcessing,
+  useDocumentPolling,
+  type DocumentDetail,
+} from '@/entities/document';
 import {
   fetchSpecs,
   updateSpec,
@@ -55,6 +60,8 @@ function DocumentViewer({ docId }: { docId: string }) {
   const [issued, setIssued] = useState<SpecDetail | null>(null);
   const [editing, setEditing] = useState<Spec | null>(null);
 
+  const ready = document?.processingStatus === 'READY';
+  const processing = isDocumentProcessing(document?.processingStatus);
   const total = document?.totalPages ?? 0;
   const requestedPage = Number(searchParams.get('page') ?? '1');
   const pageNumber =
@@ -62,17 +69,23 @@ function DocumentViewer({ docId }: { docId: string }) {
   const highlightParam = searchParams.get('highlight');
   const dialogOpen = draft !== null || issued !== null || editing !== null;
 
-  const loadDocument = useCallback(() => {
-    return fetchDocument(docId)
-      .then((doc) => {
+  const loadDocument = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const doc = await fetchDocument(docId, signal);
+        if (signal?.aborted) return;
         setDocument(doc);
         setLoadError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
+        if (signal?.aborted) return;
         const notFound = err instanceof ApiError && (err.status === 404 || err.status === 400);
+        if (notFound) setDocument(null);
         setLoadError(notFound ? `${docId} 문서가 없거나 삭제됐습니다.` : errorMessage(err));
-      });
-  }, [docId]);
+      }
+    },
+    [docId],
+  );
+  useDocumentPolling(processing, loadDocument);
 
   const highlightEntry = highlightParam ? location.key : null;
   const [handledLink, setHandledLink] = useState<{
@@ -108,9 +121,14 @@ function DocumentViewer({ docId }: { docId: string }) {
   }, [docId]);
 
   useEffect(() => {
-    void loadDocument();
-    void loadSpecs();
-  }, [loadDocument, loadSpecs]);
+    const request = new AbortController();
+    void loadDocument(request.signal);
+    return () => request.abort();
+  }, [loadDocument]);
+
+  useEffect(() => {
+    if (ready) void loadSpecs();
+  }, [ready, loadSpecs]);
 
   const lastReload = useRef(0);
   const handleImageError = useCallback(() => {
@@ -153,7 +171,7 @@ function DocumentViewer({ docId }: { docId: string }) {
   };
 
   useEffect(() => {
-    if (dialogOpen) return;
+    if (!ready || dialogOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (isTypingTarget(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'p' || e.key === 'P') setDrawMode((v) => !v);
@@ -161,7 +179,7 @@ function DocumentViewer({ docId }: { docId: string }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [dialogOpen]);
+  }, [ready, dialogOpen]);
 
   const handleMoveSpec = (specId: string, position: SpecPosition) => {
     setSpecs((prev) => prev?.map((s) => (s.specId === specId ? { ...s, position } : s)) ?? null);
@@ -173,7 +191,7 @@ function DocumentViewer({ docId }: { docId: string }) {
       });
   };
 
-  if (loadError) {
+  if (loadError && !processing) {
     return (
       <section className="notice">
         <h1>문서를 열 수 없습니다</h1>
@@ -189,6 +207,36 @@ function DocumentViewer({ docId }: { docId: string }) {
   }
   if (!document) {
     return <LoadingState label="문서를 불러오는 중…" centered />;
+  }
+  if (!ready) {
+    return (
+      <section className="notice">
+        <span className="doc-id">{document.docId}</span>
+        <h1>{document.title}</h1>
+        {processing ? (
+          <>
+            <LoadingState label="페이지 준비 중…" />
+            <p className="muted" role="status">
+              {loadError
+                ? '처리 상태를 다시 확인하는 중입니다.'
+                : '문서 목록으로 돌아가도 서버에서 계속 처리합니다.'}
+            </p>
+          </>
+        ) : (
+          <>
+            <h2>페이지를 준비하지 못했습니다</h2>
+            {document.processingError && <p className="muted">{document.processingError}</p>}
+            <p className="muted">파일을 확인한 뒤 다시 올려 주세요.</p>
+          </>
+        )}
+        <div>
+          <Link to="/" className="link">
+            <IconArrowLeft size={16} />
+            문서 목록으로
+          </Link>
+        </div>
+      </section>
+    );
   }
 
   const workspaceClass = [
