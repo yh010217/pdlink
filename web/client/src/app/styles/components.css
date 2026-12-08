@@ -272,6 +272,8 @@
   z-index: var(--z-menu);
   width: 232px;
   max-width: calc(100vw - 24px);
+  max-height: min(24rem, calc(100dvh - 24px));
+  overflow: auto;
   padding: 5px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
@@ -283,6 +285,14 @@
 
 .menu-pop--above {
   transform-origin: bottom right;
+}
+
+.menu-pop[data-align='start'] {
+  transform-origin: top left;
+}
+
+.menu-pop--above[data-align='start'] {
+  transform-origin: bottom left;
 }
 
 @keyframes pop-in {

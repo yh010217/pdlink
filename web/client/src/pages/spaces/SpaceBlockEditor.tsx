@@ -1,8 +1,32 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { GripVertical, Redo2, Undo2 } from 'lucide-react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { parseSpaceMarkdown, type SpaceBlock } from '@/entities/space';
 import { fetchSpec, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
-import { Button, FormError } from '@/shared/ui';
+import {
+  Button,
+  DropdownMenu,
+  FormError,
+  IconArrowDown,
+  IconArrowUp,
+  IconCheck,
+  IconChevronDown,
+  IconCopy,
+  IconLink,
+  IconPlus,
+  IconTrash,
+  MenuDivider,
+  MenuItem,
+  MenuInfo,
+} from '@/shared/ui';
+import { SpaceBlockContent } from './SpaceBlocks';
 import { SpaceSpecPicker } from './SpaceSpecPicker';
 import { SpaceSpecCard } from './SpaceSpecPreview';
 import {
@@ -11,6 +35,7 @@ import {
   joinSpaceBlocks,
   newSpaceBlock,
   readSpecEmbed,
+  spaceBlockListMarkers,
   splitSpaceBlock,
   type BlockChange,
 } from './spaceBlockEditing';
@@ -21,6 +46,7 @@ interface Props {
   disabled: boolean;
   onPending: (pending: boolean) => void;
   discussedBlockIds?: ReadonlySet<string>;
+  actions: ReactNode;
 }
 
 interface Selection {
@@ -50,12 +76,18 @@ export function SpaceBlockEditor({
   disabled,
   onPending,
   discussedBlockIds,
+  actions,
 }: Props) {
   const [pending, setPending] = useState(false);
   const [picking, setPicking] = useState(false);
   const [specId, setSpecId] = useState('');
+  const [specError, setSpecError] = useState('');
   const [error, setError] = useState('');
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [dropIndex, setDropIndex] = useState<number | null>(null);
   const fields = useRef(new Map<string, HTMLTextAreaElement>());
+  const rows = useRef(new Map<string, HTMLDivElement>());
+  const referenceTools = useRef<HTMLDetailsElement>(null);
   const selection = useRef<Selection | null>(null);
   const focus = useRef<Selection | null>(null);
   const [history, setHistory] = useState<{ past: Snapshot[]; future: Snapshot[] }>({
@@ -66,32 +98,59 @@ export function SpaceBlockEditor({
   const dragged = useRef<string | null>(null);
   const locked = disabled || pending;
 
-  useEffect(() => {
-    if (!focus.current || locked) return;
-    const target = fields.current.get(focus.current.id);
-    if (!target) return;
-    const { start, end } = focus.current;
+  useLayoutEffect(() => {
+    const requested = focus.current;
+    if (!requested || locked) return;
+    const target = fields.current.get(requested.id);
     focus.current = null;
+    if (!target) {
+      rows.current.get(requested.id)?.querySelector('button')?.focus();
+      return;
+    }
     target.focus();
-    target.setSelectionRange(start, end);
-    rememberSelection(target.dataset.blockId!, target);
-  }, [blocks, locked]);
+    target.setSelectionRange(requested.start, requested.end);
+    selection.current = {
+      id: requested.id,
+      start: target.selectionStart,
+      end: target.selectionEnd,
+    };
+  }, [activeId, blocks, locked]);
+
+  function focusBlock(next: Selection | null, isSpec = false) {
+    focus.current = next;
+    setActiveId(isSpec ? null : (next?.id ?? null));
+  }
+
+  function clearDrag() {
+    dragged.current = null;
+    setDropIndex(null);
+  }
 
   function rememberSelection(id: string, field: HTMLTextAreaElement) {
     selection.current = { id, start: field.selectionStart, end: field.selectionEnd };
   }
 
-  function commit(next: SpaceBlock[], nextFocus?: Selection, typingId?: string) {
-    const now = Date.now();
+  function commit(
+    next: SpaceBlock[],
+    nextFocus?: Selection,
+    typing?: { id: string; time: number },
+  ) {
     const continuesTyping =
-      typingId && lastTyping.current?.id === typingId && now - lastTyping.current.time <= 700;
+      typing &&
+      lastTyping.current?.id === typing.id &&
+      typing.time - lastTyping.current.time <= 700;
     const snapshot = { blocks, selection: selection.current };
     setHistory(({ past }) => ({
       past: continuesTyping ? past : [...past.slice(1 - MAX_HISTORY), snapshot],
       future: [],
     }));
-    lastTyping.current = typingId ? { id: typingId, time: now } : null;
-    if (nextFocus) focus.current = nextFocus;
+    lastTyping.current = typing ?? null;
+    if (nextFocus) {
+      focusBlock(
+        nextFocus,
+        next.some((block) => block.id === nextFocus.id && block.type === 'SPEC'),
+      );
+    }
     onChange(next);
   }
 
@@ -106,7 +165,8 @@ export function SpaceBlockEditor({
         : { past: past.slice(0, -1), future: [...future, current] },
     );
     lastTyping.current = null;
-    focus.current = snapshot.selection;
+    const next = snapshot.blocks.find((block) => block.id === snapshot.selection?.id);
+    focusBlock(next ? snapshot.selection : null, next?.type === 'SPEC');
     onChange(snapshot.blocks);
   }
 
@@ -118,17 +178,26 @@ export function SpaceBlockEditor({
     });
   }
 
-  function update(block: SpaceBlock, typing = false) {
+  function update(block: SpaceBlock, time?: number) {
     commit(
       blocks.map((item) => (item.id === block.id ? block : item)),
       undefined,
-      typing ? block.id : undefined,
+      time === undefined ? undefined : { id: block.id, time },
     );
   }
 
-  function addBlock() {
-    const block = newSpaceBlock();
-    applyChange(blocks.length, 0, { insert: [block], focusId: block.id, offset: 0 });
+  function addBlock(index: number, format = 'PARAGRAPH') {
+    const block = formatSpaceBlock(newSpaceBlock(), format);
+    applyChange(index, 0, { insert: [block], focusId: block.id, offset: 0 });
+  }
+
+  function formatBlock(index: number, format: string) {
+    const block = formatSpaceBlock(blocks[index], format);
+    const offset = Math.min(
+      selection.current?.id === block.id ? selection.current.end : block.text.length,
+      block.text.length,
+    );
+    applyChange(index, 1, { insert: [block], focusId: block.id, offset });
   }
 
   function deleteBlock(index: number) {
@@ -220,7 +289,7 @@ export function SpaceBlockEditor({
       }
     } catch (err) {
       setError(errorMessage(err));
-      focus.current = selection.current;
+      focusBlock(selection.current);
     } finally {
       setPending(false);
       onPending(false);
@@ -228,6 +297,7 @@ export function SpaceBlockEditor({
   }
 
   function insertSpecs(specs: Pick<Spec, 'specId' | 'name'>[], card: boolean) {
+    if (referenceTools.current) referenceTools.current.open = false;
     const last = blocks.at(-1);
     const selected =
       selection.current ??
@@ -276,31 +346,34 @@ export function SpaceBlockEditor({
     if (locked) return;
     const id = specId.trim();
     if (!isSpaceSpecId(id)) {
-      setError('올바른 SPEC ID를 입력하세요.');
+      setSpecError('올바른 SPEC ID를 입력하세요.');
       return;
     }
-    setError('');
+    setSpecError('');
     setPending(true);
     onPending(true);
     try {
       const spec = await fetchSpec(id);
       if (spec.deleted) {
-        setError('삭제된 SPEC입니다.');
+        setSpecError('삭제된 SPEC입니다.');
         return;
       }
       insertSpecs([spec], card);
       setSpecId('');
     } catch (err) {
-      setError(errorMessage(err));
+      setSpecError(errorMessage(err));
     } finally {
       setPending(false);
       onPending(false);
     }
   }
 
+  const markers = spaceBlockListMarkers(blocks);
+
   return (
     <fieldset
       className="space-block-editor"
+      aria-label="본문"
       disabled={locked}
       onKeyDown={(event) => {
         if (event.nativeEvent.isComposing || !(event.ctrlKey || event.metaKey) || event.altKey)
@@ -312,177 +385,302 @@ export function SpaceBlockEditor({
         restore(key === 'y' || event.shiftKey);
       }}
     >
-      <legend>본문</legend>
-      <p className="muted small space-editor-help">
-        Enter는 새 블록, Shift+Enter는 블록 안 줄바꿈입니다. <code>![[spec:SPEC-12]]</code>를 독립된
-        블록에 입력하고 Enter를 누르면 카드가 됩니다.
+      <p className="space-preview-hint muted">
+        블록을 눌러 편집하세요. Enter는 새 블록, Shift+Enter는 블록 안 줄바꿈입니다.
       </p>
-      <div className="space-block-toolbar">
-        <Button size="sm" onClick={addBlock}>
-          블록 추가
-        </Button>
-        <Button size="sm" disabled={!history.past.length} onClick={() => restore(false)}>
-          실행 취소
-        </Button>
-        <Button size="sm" disabled={!history.future.length} onClick={() => restore(true)}>
-          다시 실행
-        </Button>
+      <div className="space-review-toolbar space-editor-toolbar">
+        <div className="space-editor-tools">
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Undo2 size={15} aria-hidden />}
+            className="space-history-button"
+            aria-label="실행 취소"
+            title="실행 취소"
+            disabled={!history.past.length}
+            onClick={() => restore(false)}
+          >
+            <span className="space-history-label">실행 취소</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Redo2 size={15} aria-hidden />}
+            className="space-history-button"
+            aria-label="다시 실행"
+            title="다시 실행"
+            disabled={!history.future.length}
+            onClick={() => restore(true)}
+          >
+            <span className="space-history-label">다시 실행</span>
+          </Button>
+          <details
+            className="space-reference-tools"
+            ref={referenceTools}
+            onBlur={(event) => {
+              if (!picking && !locked && !event.currentTarget.contains(event.relatedTarget)) {
+                event.currentTarget.open = false;
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && event.currentTarget.open) {
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector('summary')?.focus();
+              }
+            }}
+          >
+            <summary className="btn btn--ghost btn--small btn--has-icon">
+              <IconLink size={15} /> SPEC 삽입 <IconChevronDown size={14} />
+            </summary>
+            <div className="space-reference-insert">
+              <Button size="sm" aria-haspopup="dialog" onClick={() => setPicking(true)}>
+                기획서에서 SPEC 선택
+              </Button>
+              <label className="form-field">
+                <span>SPEC ID</span>
+                <input
+                  placeholder="SPEC-12"
+                  aria-invalid={Boolean(specError)}
+                  value={specId}
+                  onChange={(event) => {
+                    setSpecId(event.target.value);
+                    setSpecError('');
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      void insertSpecById(false);
+                    }
+                  }}
+                />
+              </label>
+              <div className="space-block-toolbar">
+                <Button size="sm" onClick={() => void insertSpecById(false)}>
+                  링크로 삽입
+                </Button>
+                <Button size="sm" onClick={() => void insertSpecById(true)}>
+                  카드로 삽입
+                </Button>
+              </div>
+              {specError && <FormError message={specError} />}
+            </div>
+          </details>
+        </div>
+        <div className="space-editor-tools">{actions}</div>
       </div>
-      <div className="space-reference-insert">
-        <Button size="sm" aria-haspopup="dialog" onClick={() => setPicking(true)}>
-          기획서에서 SPEC 선택
-        </Button>
-        <input
-          aria-label="삽입할 SPEC ID"
-          placeholder="SPEC-12"
-          value={specId}
-          onChange={(event) => setSpecId(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void insertSpecById(false);
-            }
-          }}
-        />
-        <Button size="sm" onClick={() => void insertSpecById(false)}>
-          링크로 삽입
-        </Button>
-        <Button size="sm" onClick={() => void insertSpecById(true)}>
-          카드로 삽입
-        </Button>
-        {pending && (
-          <small className="muted" role="status">
-            처리 중…
-          </small>
-        )}
-      </div>
+      {pending && (
+        <p className="muted small" role="status">
+          처리 중…
+        </p>
+      )}
       {picking && (
         <SpaceSpecPicker
           onClose={() => setPicking(false)}
           onInsert={(specs, card) => {
             setPicking(false);
-            setError('');
+            setSpecError('');
             insertSpecs(specs, card);
           }}
         />
       )}
       {error && <FormError message={error} />}
-      <div className="space-editor-blocks">
-        {blocks.map((block, index) => (
-          <div
-            className="space-editor-block"
-            key={block.id}
-            onDragOver={(event) => {
-              if (dragged.current && !locked) {
+      <div className="space-body space-editor-blocks">
+        {blocks.map((block, index) => {
+          const marker = markers[index];
+          const format = block.type === 'HEADING' ? `HEADING:${block.level ?? 2}` : block.type;
+          const isActive = activeId === block.id;
+          const isSource = block.type === 'CODE' || block.type === 'MARKDOWN';
+          const heading = block.type === 'HEADING' ? (block.level ?? 2) : undefined;
+
+          return (
+            <div
+              className="space-editor-block"
+              data-block-type={block.type}
+              data-list-item={marker !== null ? block.type : undefined}
+              data-drop-before={dropIndex === index || undefined}
+              data-drop-after={
+                (index === blocks.length - 1 && dropIndex === blocks.length) || undefined
+              }
+              key={block.id}
+              ref={(row) => {
+                if (row) rows.current.set(block.id, row);
+                else rows.current.delete(block.id);
+              }}
+              onDragOver={(event) => {
+                if (!dragged.current || locked) return;
                 event.preventDefault();
                 event.dataTransfer.dropEffect = 'move';
-              }
-            }}
-            onDrop={(event) => {
-              if (!dragged.current || locked) return;
-              event.preventDefault();
-              move(
-                blocks.findIndex((item) => item.id === dragged.current),
-                index,
-              );
-              dragged.current = null;
-            }}
-          >
-            <div className="space-block-toolbar">
-              <button
-                type="button"
-                draggable={!locked}
-                className="space-block-drag"
-                aria-label={`${index + 1}번 블록 드래그로 이동`}
-                title="드래그로 이동"
-                onDragStart={(event) => {
-                  dragged.current = block.id;
-                  event.dataTransfer.effectAllowed = 'move';
-                  event.dataTransfer.setData('application/x-devpbara-block', block.id);
-                }}
-                onDragEnd={() => {
-                  dragged.current = null;
-                }}
-              >
-                ⋮⋮
-              </button>
-              {block.type === 'SPEC' ? (
-                <strong className="small">SPEC 카드</strong>
-              ) : (
-                <select
-                  aria-label={`${index + 1}번 블록 유형`}
-                  value={block.type === 'HEADING' ? `HEADING:${block.level}` : block.type}
-                  onChange={(event) => update(formatSpaceBlock(block, event.target.value))}
+                const rect = event.currentTarget.getBoundingClientRect();
+                const insertion = event.clientY < rect.top + rect.height / 2 ? index : index + 1;
+                const from = blocks.findIndex((item) => item.id === dragged.current);
+                setDropIndex(insertion === from || insertion === from + 1 ? null : insertion);
+              }}
+              onDrop={(event) => {
+                if (!dragged.current || locked) return;
+                event.preventDefault();
+                const from = blocks.findIndex((item) => item.id === dragged.current);
+                if (dropIndex !== null) move(from, dropIndex > from ? dropIndex - 1 : dropIndex);
+                clearDrag();
+              }}
+            >
+              <div className="space-block-controls">
+                <DropdownMenu
+                  label={`${index + 1}번 블록 아래에 추가`}
+                  icon={<IconPlus size={16} />}
+                  align="start"
                 >
                   {formats.map(([value, label]) => (
-                    <option value={value} key={value}>
+                    <MenuItem key={value} onSelect={() => addBlock(index + 1, value)}>
                       {label}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              )}
-              <Button size="sm" disabled={index === 0} onClick={() => move(index, index - 1)}>
-                위로
-              </Button>
-              <Button
-                size="sm"
-                disabled={index === blocks.length - 1}
-                onClick={() => move(index, index + 1)}
-              >
-                아래로
-              </Button>
-              <Button size="sm" onClick={() => duplicate(index)}>
-                복제
-              </Button>
-              <Button size="sm" onClick={() => deleteBlock(index)}>
-                삭제
-              </Button>
-            </div>
-            {block.type === 'SPEC' ? (
-              <SpecBlockEditor
-                block={block}
-                update={update}
-                replace={(replacement) =>
-                  commit(blocks.map((item) => (item.id === block.id ? replacement : item)))
-                }
-              />
-            ) : (
-              <>
-                {block.type === 'CODE' && (
-                  <input
-                    aria-label={`${index + 1}번 코드 언어`}
-                    placeholder="언어 (선택)"
-                    value={block.language ?? ''}
-                    maxLength={100}
-                    onChange={(event) => update({ ...block, language: event.target.value }, true)}
-                  />
-                )}
-                <textarea
-                  aria-label={`${index + 1}번 블록 본문`}
-                  data-block-id={block.id}
-                  className={
-                    block.type === 'CODE' || block.type === 'MARKDOWN'
-                      ? 'space-block-source'
-                      : undefined
-                  }
-                  ref={(field) => {
-                    if (field) fields.current.set(block.id, field);
-                    else fields.current.delete(block.id);
+                </DropdownMenu>
+                <DropdownMenu
+                  label={`${index + 1}번 블록 메뉴 (끌어서 이동)`}
+                  icon={<GripVertical size={16} aria-hidden />}
+                  align="start"
+                  trigger={{
+                    draggable: !locked,
+                    onDragStart: (event) => {
+                      dragged.current = block.id;
+                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.setData('application/x-devpbara-block', block.id);
+                      const row = event.currentTarget.closest('.space-editor-block');
+                      if (row) event.dataTransfer.setDragImage(row, 16, 12);
+                    },
+                    onDragEnd: clearDrag,
                   }}
-                  rows={Math.max(1, Math.min(12, block.text.split('\n').length))}
-                  maxLength={50_000}
-                  placeholder={block.type === 'PARAGRAPH' ? '본문을 입력하세요.' : undefined}
-                  value={block.text}
-                  onFocus={(event) => rememberSelection(block.id, event.currentTarget)}
-                  onSelect={(event) => rememberSelection(block.id, event.currentTarget)}
-                  onChange={(event) => update({ ...block, text: event.target.value }, true)}
-                  onKeyDown={(event) => onBlockKey(event, index)}
-                  onPaste={(event) => void onBlockPaste(event, index)}
+                >
+                  {index > 0 && (
+                    <MenuItem
+                      icon={<IconArrowUp size={15} />}
+                      onSelect={() => move(index, index - 1)}
+                    >
+                      위로 이동
+                    </MenuItem>
+                  )}
+                  {index < blocks.length - 1 && (
+                    <MenuItem
+                      icon={<IconArrowDown size={15} />}
+                      onSelect={() => move(index, index + 1)}
+                    >
+                      아래로 이동
+                    </MenuItem>
+                  )}
+                  <MenuItem icon={<IconCopy size={15} />} onSelect={() => duplicate(index)}>
+                    복제
+                  </MenuItem>
+                  <MenuItem
+                    icon={<IconTrash size={15} />}
+                    danger
+                    onSelect={() => deleteBlock(index)}
+                  >
+                    삭제
+                  </MenuItem>
+                  {block.type !== 'SPEC' && (
+                    <>
+                      <MenuDivider />
+                      <MenuInfo>블록 유형</MenuInfo>
+                      {formats.map(([value, label]) => (
+                        <MenuItem
+                          key={value}
+                          icon={format === value ? <IconCheck size={15} /> : undefined}
+                          onSelect={() => formatBlock(index, value)}
+                        >
+                          {label}
+                        </MenuItem>
+                      ))}
+                    </>
+                  )}
+                </DropdownMenu>
+              </div>
+              {marker && (
+                <span className="space-editor-list-marker" aria-hidden="true">
+                  {marker}
+                </span>
+              )}
+              {block.type === 'SPEC' ? (
+                <SpecBlockEditor
+                  block={block}
+                  update={update}
+                  replace={(replacement) =>
+                    commit(blocks.map((item) => (item.id === block.id ? replacement : item)))
+                  }
                 />
-              </>
-            )}
-          </div>
-        ))}
+              ) : isActive ? (
+                <div
+                  className="space-editor-field"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setActiveId((active) => (active === block.id ? null : active));
+                    }
+                  }}
+                >
+                  {block.type === 'CODE' && (
+                    <input
+                      aria-label={`${index + 1}번 코드 언어`}
+                      placeholder="언어 (선택)"
+                      value={block.language ?? ''}
+                      maxLength={100}
+                      onChange={(event) =>
+                        update({ ...block, language: event.target.value }, event.timeStamp)
+                      }
+                    />
+                  )}
+                  <textarea
+                    aria-label={`${index + 1}번 블록 본문`}
+                    data-block-id={block.id}
+                    data-heading={heading}
+                    className={isSource ? 'space-block-source' : undefined}
+                    ref={(field) => {
+                      if (field) fields.current.set(block.id, field);
+                      else fields.current.delete(block.id);
+                    }}
+                    rows={Math.max(1, Math.min(12, block.text.split('\n').length))}
+                    maxLength={50_000}
+                    placeholder="본문을 입력하세요"
+                    value={block.text}
+                    onFocus={(event) => rememberSelection(block.id, event.currentTarget)}
+                    onSelect={(event) => rememberSelection(block.id, event.currentTarget)}
+                    onChange={(event) =>
+                      update({ ...block, text: event.target.value }, event.timeStamp)
+                    }
+                    onKeyDown={(event) => onBlockKey(event, index)}
+                    onPaste={(event) => void onBlockPaste(event, index)}
+                  />
+                </div>
+              ) : (
+                <div className="space-editor-preview">
+                  <div inert>
+                    {block.text ? (
+                      <SpaceBlockContent block={block} />
+                    ) : (
+                      <span className="muted">본문을 입력하세요</span>
+                    )}
+                  </div>
+                  <button
+                    className="space-edit-block-target"
+                    type="button"
+                    aria-label={`${index + 1}번 블록 편집: ${block.text.slice(0, 80) || '빈 블록'}`}
+                    onClick={() => {
+                      const offset = block.text.length;
+                      focusBlock({ id: block.id, start: offset, end: offset });
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <Button
+          size="sm"
+          variant="ghost"
+          className="space-add-last"
+          icon={<IconPlus size={16} />}
+          onClick={() => addBlock(blocks.length)}
+        >
+          블록 추가
+        </Button>
       </div>
     </fieldset>
   );
@@ -494,7 +692,7 @@ function SpecBlockEditor({
   replace,
 }: {
   block: SpaceBlock;
-  update: (block: SpaceBlock, typing?: boolean) => void;
+  update: (block: SpaceBlock, time?: number) => void;
   replace: (block: SpaceBlock) => void;
 }) {
   const [target, setTarget] = useState(block.text);
@@ -508,31 +706,37 @@ function SpecBlockEditor({
   return (
     <>
       <SpaceSpecCard key={block.text} specId={block.text} label={block.label} />
-      <div className="space-block-toolbar">
-        <input
-          aria-label="카드 표시 이름"
-          placeholder="표시 이름 (선택)"
-          maxLength={100}
-          value={block.label ?? ''}
-          onChange={(event) =>
-            update({ ...block, label: event.target.value.replace(/[[\]|]/g, '') }, true)
-          }
-        />
-        <input
-          aria-label="교체할 SPEC ID"
-          value={target}
-          onChange={(event) => setTarget(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              replaceTarget();
+      <details className="space-spec-settings">
+        <summary>카드 설정</summary>
+        <div className="space-block-toolbar">
+          <input
+            aria-label="카드 표시 이름"
+            placeholder="표시 이름 (선택)"
+            maxLength={100}
+            value={block.label ?? ''}
+            onChange={(event) =>
+              update(
+                { ...block, label: event.target.value.replace(/[[\]|]/g, '') },
+                event.timeStamp,
+              )
             }
-          }}
-        />
-        <Button size="sm" disabled={!canReplace} onClick={replaceTarget}>
-          SPEC 교체
-        </Button>
-      </div>
+          />
+          <input
+            aria-label="교체할 SPEC ID"
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                replaceTarget();
+              }
+            }}
+          />
+          <Button size="sm" disabled={!canReplace} onClick={replaceTarget}>
+            SPEC 교체
+          </Button>
+        </div>
+      </details>
     </>
   );
 }

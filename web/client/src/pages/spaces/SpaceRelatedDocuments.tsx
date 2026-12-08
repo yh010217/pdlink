@@ -40,9 +40,11 @@ async function loadDocuments(
 export function SpaceRelatedDocuments({
   space,
   embedReturnUrl,
+  editing = false,
 }: {
   space: Space;
   embedReturnUrl?: string;
+  editing?: boolean;
 }) {
   const specIds = useMemo(() => spaceLinkedSpecIds(space), [space]);
   const [attempt, setAttempt] = useState(0);
@@ -70,6 +72,13 @@ export function SpaceRelatedDocuments({
           </span>
         )}
         {result?.documents.map(({ docId, title }) => {
+          if (editing) {
+            return (
+              <span className="spec-chip" key={docId} title={title}>
+                {docId}
+              </span>
+            );
+          }
           const path = `/docs/${docId}`;
           return (
             <Link

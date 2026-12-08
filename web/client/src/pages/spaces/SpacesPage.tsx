@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   createSpace,
@@ -164,9 +164,22 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
   const [space, setSpace] = useState<Space | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
+  const editAction = useRef<HTMLButtonElement>(null);
+  const restoreEditFocus = useRef(false);
   const discussions = useSpaceDiscussions(id, space?.revision);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const copyTimer = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (editing || !restoreEditFocus.current) return;
+    restoreEditFocus.current = false;
+    editAction.current?.focus();
+  }, [editing]);
+
+  function closeEditor() {
+    restoreEditFocus.current = true;
+    setEditing(false);
+  }
 
   useEffect(() => {
     if (embed) postToParent({ type: 'spaceChanged', spaceId: id });
@@ -207,10 +220,10 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
           discussions.threads &&
           new Set(discussions.threads.flatMap((thread) => (thread.blockId ? [thread.blockId] : [])))
         }
-        onCancel={() => setEditing(false)}
+        onCancel={closeEditor}
         onSaved={(updated) => {
           setSpace(updated);
-          setEditing(false);
+          closeEditor();
           toast('Space를 저장했습니다.', 'success');
         }}
       />
@@ -225,7 +238,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
     .filter((group) => group.specs.length > 0);
 
   return (
-    <section className={embed ? 'space-page space-page--embed' : 'space-page'}>
+    <section className={embed ? 'space-page space-page--embed' : 'space-page space-page--document'}>
       {embed ? (
         <div className="embed-header">
           {previousSpec && (
@@ -260,7 +273,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
         <>
           <div className="page-head">
             <div className="page-heading">
-              <h1>{space.title}</h1>
+              <h1 className="space-document-title">{space.title}</h1>
             </div>
             {!embed && (
               <div className="page-actions">
@@ -319,6 +332,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
                     <Button
                       size="sm"
                       variant="ghost"
+                      ref={editAction}
                       icon={<IconEdit size={15} />}
                       onClick={() => setEditing(true)}
                     >
@@ -386,6 +400,11 @@ function SpaceEditor({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pendingBlocks, setPendingBlocks] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+
+  useLayoutEffect(() => {
+    if (space) form.current?.focus({ preventScroll: true });
+  }, [space]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -428,71 +447,80 @@ function SpaceEditor({
   }
 
   return (
-    <section className="space-page">
+    <section className="space-page space-page--document">
       <div className="space-back">
         <button
           type="button"
-          className="btn btn--ghost btn--small btn--has-icon"
+          className="link space-back-button"
           disabled={busy || pendingBlocks}
           onClick={onCancel}
         >
           <IconArrowLeft size={15} />
-          돌아가기
+          {space ? '조회로 돌아가기' : 'Spaces 목록'}
         </button>
       </div>
-      <div className="page-head">
-        <div className="page-heading">
-          <h1>{space ? 'Space 수정' : '새 Space'}</h1>
-        </div>
-      </div>
 
-      <form className="space-editor" onSubmit={save}>
-        <label className="form-field">
-          <span className="form-field-label">
-            제목 <small>필수</small>
-          </span>
-          <input
-            required
-            maxLength={200}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            autoFocus
-          />
-        </label>
+      <form ref={form} className="space-editor" tabIndex={-1} onSubmit={save}>
+        <div className="page-head">
+          <div className="page-heading space-editor-heading">
+            <h1>
+              <textarea
+                className="space-document-title space-title-field"
+                aria-label={space ? 'Space 제목 수정' : '새 Space 제목'}
+                placeholder="새 Space 제목"
+                required
+                rows={1}
+                maxLength={200}
+                value={title}
+                onChange={(event) => setTitle(event.target.value.replace(/[\r\n]+/g, ' '))}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing)
+                    event.preventDefault();
+                }}
+                autoFocus={!space}
+              />
+            </h1>
+          </div>
+        </div>
         <SpaceSpecPreviews>
+          <div className="space-roles-wrap space-editor-roles" aria-label="관련 기획서 및 SPEC">
+            {space && <SpaceRelatedDocuments space={space} editing />}
+            <label className="space-roles">
+              <span className="space-roles-label">구현 대상</span>
+              <input
+                value={implementation}
+                onChange={(event) => setImplementation(event.target.value)}
+                placeholder="SPEC-51"
+              />
+            </label>
+            <label className="space-roles">
+              <span className="space-roles-label">참고 규칙</span>
+              <input
+                value={reference}
+                onChange={(event) => setReference(event.target.value)}
+                placeholder="SPEC-12, SPEC-37"
+              />
+            </label>
+          </div>
+          {error && <FormError message={error} />}
           <SpaceBlockEditor
             blocks={blocks}
             onChange={setBlocks}
             disabled={busy}
             onPending={setPendingBlocks}
             discussedBlockIds={space ? discussedBlockIds : NO_DISCUSSIONS}
+            actions={
+              <>
+                <Button size="sm" variant="ghost" onClick={onCancel}>
+                  취소
+                </Button>
+                <Button size="sm" type="submit" variant="brand">
+                  {busy ? '저장 중…' : '저장'}
+                </Button>
+              </>
+            }
           />
         </SpaceSpecPreviews>
-        <label className="form-field">
-          <span>참고 SPEC</span>
-          <input
-            value={reference}
-            onChange={(e) => setReference(e.target.value)}
-            placeholder="SPEC-12, SPEC-37"
-          />
-        </label>
-        <label className="form-field">
-          <span>구현 대상 SPEC</span>
-          <input
-            value={implementation}
-            onChange={(e) => setImplementation(e.target.value)}
-            placeholder="SPEC-51"
-          />
-        </label>
-        {error && <FormError message={error} />}
-        <div className="form-actions">
-          <Button disabled={busy || pendingBlocks} onClick={onCancel}>
-            취소
-          </Button>
-          <Button type="submit" variant="brand" disabled={busy || pendingBlocks}>
-            {busy ? '저장 중…' : '저장'}
-          </Button>
-        </div>
       </form>
     </section>
   );

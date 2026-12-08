@@ -12,7 +12,8 @@ import {
 } from '@/entities/space';
 import { errorMessage } from '@/shared/api';
 import { Button, FormError, IconButton } from '@/shared/ui';
-import { SpaceBlocks, spaceBlockElementId } from './SpaceBlocks';
+import { SpaceBlocks } from './SpaceBlocks';
+import { spaceBlockElementId } from './spaceBlockEditing';
 import type { useSpaceDiscussions } from './useSpaceDiscussions';
 
 type Filter = 'open' | 'resolved' | 'all';

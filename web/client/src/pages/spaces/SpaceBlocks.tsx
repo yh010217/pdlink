@@ -1,11 +1,8 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import type { SpaceBlock } from '@/entities/space';
+import { spaceBlockElementId } from './spaceBlockEditing';
 import { SpaceMarkdown } from './SpaceMarkdown';
 import { SpaceSpecCard } from './SpaceSpecPreview';
-
-export function spaceBlockElementId(id: string) {
-  return `space-block-${id}`;
-}
 
 interface SpaceBlocksProps {
   blocks: SpaceBlock[];
@@ -36,11 +33,12 @@ export function SpaceBlocks({
     return (
       <Element
         key={block.id}
+        data-block-type={block.type}
         id={spaceBlockElementId(block.id)}
         tabIndex={-1}
         className={`space-block${activeBlockId === block.id ? ' space-block--active' : ''}`}
       >
-        <BlockContent block={block} embedSpecUrl={embedSpecUrl} />
+        <SpaceBlockContent block={block} embedSpecUrl={embedSpecUrl} />
         {renderDiscussion?.(block)}
       </Element>
     );
@@ -65,7 +63,7 @@ export function SpaceBlocks({
   );
 }
 
-function BlockContent({
+export const SpaceBlockContent = memo(function SpaceBlockContent({
   block,
   embedSpecUrl,
 }: {
@@ -99,4 +97,4 @@ function BlockContent({
     return <Heading>{content}</Heading>;
   }
   return block.type === 'PARAGRAPH' ? <p>{content}</p> : content;
-}
+});

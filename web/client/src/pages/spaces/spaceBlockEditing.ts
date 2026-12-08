@@ -27,6 +27,20 @@ export function newSpaceBlock(type: SpaceBlockType = 'PARAGRAPH', text = ''): Sp
   return { id: uuid(), type, text };
 }
 
+export function spaceBlockElementId(id: string) {
+  return `space-block-${id}`;
+}
+
+export function spaceBlockListMarkers(blocks: SpaceBlock[]) {
+  const markers: (string | null)[] = [];
+  let number = 0;
+  for (const block of blocks) {
+    number = block.type === 'NUMBERED' ? (block.start ?? number + 1) : 0;
+    markers.push(block.type === 'BULLET' ? '•' : block.type === 'NUMBERED' ? `${number}.` : null);
+  }
+  return markers;
+}
+
 export function readSpecEmbed(text: string): SpaceBlock | null {
   const match = embedPattern.exec(text.trim());
   return match && isSpaceSpecId(match[1])

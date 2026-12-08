@@ -161,6 +161,9 @@
   --sidebar-width: 256px;
   --sidebar-collapsed-width: 76px;
   --content-max-width: 1080px;
+  --layout-section-gap: 28px;
+  --layout-group-gap: 16px;
+  --layout-item-gap: 8px;
   --page-padding-y: 28px;
   --page-padding-x: 36px;
 

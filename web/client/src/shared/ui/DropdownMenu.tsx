@@ -1,4 +1,12 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { IconMore } from './icons';
 
@@ -6,6 +14,12 @@ interface DropdownMenuProps {
   /** 버튼의 접근 가능한 이름 (예: "문서 메뉴") */
   label: string;
   children: ReactNode;
+  icon?: ReactNode;
+  align?: 'start' | 'end';
+  trigger?: Pick<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'draggable' | 'onDragStart' | 'onDragEnd'
+  >;
 }
 
 interface MenuCoords {
@@ -22,7 +36,7 @@ const TRIGGER_GAP = 6;
  * `⋯` 버튼 + 펼침 메뉴 (Portal 렌더링 + 뷰포트 경계 자동 보정).
  * 바깥 클릭·Esc·스크롤·항목 선택 시 닫히며, 화살표/Home/End 키보드 탐색을 지원한다.
  */
-export function DropdownMenu({ label, children }: DropdownMenuProps) {
+export function DropdownMenu({ label, children, icon, align = 'end', trigger }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<MenuCoords | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -44,12 +58,18 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
       const spaceAbove = rect.top - VIEWPORT_MARGIN;
       const above = spaceBelow < popHeight && spaceAbove > spaceBelow;
 
-      const top = above
-        ? Math.max(VIEWPORT_MARGIN, rect.top - TRIGGER_GAP - popHeight)
-        : Math.min(window.innerHeight - VIEWPORT_MARGIN - popHeight, rect.bottom + TRIGGER_GAP);
+      const top = Math.max(
+        VIEWPORT_MARGIN,
+        above
+          ? rect.top - TRIGGER_GAP - popHeight
+          : Math.min(window.innerHeight - VIEWPORT_MARGIN - popHeight, rect.bottom + TRIGGER_GAP),
+      );
       const left = Math.max(
         VIEWPORT_MARGIN,
-        Math.min(rect.right - popWidth, window.innerWidth - VIEWPORT_MARGIN - popWidth),
+        Math.min(
+          align === 'start' ? rect.left : rect.right - popWidth,
+          window.innerWidth - VIEWPORT_MARGIN - popWidth,
+        ),
       );
       setCoords({ top, left, above });
     };
@@ -61,7 +81,7 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [open]);
+  }, [align, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -91,6 +111,7 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
   return (
     <div className="menu">
       <button
+        {...trigger}
         type="button"
         ref={triggerRef}
         className={`icon-btn${open ? ' icon-btn--active' : ''}`}
@@ -107,7 +128,7 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
           }
         }}
       >
-        <IconMore size={20} />
+        {icon ?? <IconMore size={20} />}
       </button>
       {open &&
         createPortal(
@@ -115,6 +136,7 @@ export function DropdownMenu({ label, children }: DropdownMenuProps) {
             ref={popRef}
             id={menuId}
             className={`menu-pop${coords?.above ? ' menu-pop--above' : ''}`}
+            data-align={align}
             style={
               coords
                 ? { top: `${coords.top}px`, left: `${coords.left}px` }
