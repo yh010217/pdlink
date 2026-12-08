@@ -8,6 +8,9 @@ import java.util.Optional;
 
 public interface SpecRepository {
 
+    record SearchHit(SpecId specId, String name, String documentTitle) {
+    }
+
     /** 새 스펙 ID 발급. 한 번 발급된 번호는 저장되지 않아도 재사용하지 않는다. */
     SpecId nextId();
 
@@ -19,6 +22,8 @@ public interface SpecRepository {
 
     /** 문서 특정 페이지의 삭제되지 않은 스펙, ID 순. */
     List<Spec> findActiveByPage(DocId docId, int pageNumber);
+
+    List<SearchHit> searchActive(String query, int limit);
 
     /** 신규면 생성, 기존이면 변경 사항을 반영한다. */
     Spec save(Spec spec);

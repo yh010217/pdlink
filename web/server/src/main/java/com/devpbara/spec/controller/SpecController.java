@@ -49,6 +49,13 @@ public class SpecController {
         return specService.list(DocId.parse(docId), page).stream().map(specMapper::toItem).toList();
     }
 
+    @GetMapping("/api/specs/search")
+    public List<SpecResponses.SearchItem> search(@RequestParam(name = "query", defaultValue = "") String query) {
+        return specService.search(query).stream()
+                .map(hit -> new SpecResponses.SearchItem(hit.specId().toString(), hit.name(), hit.documentTitle()))
+                .toList();
+    }
+
     /** Step 2/3 공용 계약 (C-04). */
     @GetMapping("/api/specs/{specId}")
     public SpecResponses.Detail get(@PathVariable String specId) {

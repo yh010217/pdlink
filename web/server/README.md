@@ -73,6 +73,7 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | GET | `/api/documents/{DOC-n}/specs?page=N` | 핀 목록 |
 | POST | `/api/documents/{DOC-n}/specs` | `{pageNumber, name, description, position{x1,y1,x2,y2}}` → 핀 |
 | GET | `/api/specs/{SPEC-n}` | 핀 메타데이터 (**Step 2/3 계약**, 삭제돼도 `deleted: true`로 응답) |
+| GET | `/api/specs/search?query=…` | SPEC 이름·ID 자동 완성. 삭제되지 않은 문서와 SPEC만 최대 12개 (`specId`, `name`, `documentTitle`) |
 | PATCH | `/api/specs/{SPEC-n}` | 보낸 필드만 수정 (`description: ""`이면 지움) |
 | DELETE | `/api/specs/{SPEC-n}` | soft delete |
 | GET | `/api/files/{key}?exp&sig` | 페이지 이미지. 헤더 대신 **URL 서명**으로 보호 (API 응답의 imageUrl 사용) |

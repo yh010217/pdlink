@@ -9,6 +9,7 @@ import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ public class SpecRepositoryImpl implements SpecRepository {
     private final SpecJpaRepository jpaRepository;
     private final SpecMapper mapper;
     private final EntityManager entityManager;
+    private final JdbcClient jdbc;
 
     @Override
     public SpecId nextId() {
@@ -43,6 +45,31 @@ public class SpecRepositoryImpl implements SpecRepository {
     public List<Spec> findActiveByPage(DocId docId, int pageNumber) {
         return jpaRepository.findByDocumentIdAndPageNumberAndDeletedAtIsNullOrderByIdAsc(docId.value(), pageNumber)
                 .stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<SearchHit> searchActive(String query, int limit) {
+        String literal = query.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        return jdbc.sql("""
+                SELECT s.id, s.name, d.title AS document_title
+                FROM specs s JOIN documents d ON d.id = s.document_id
+                WHERE s.deleted_at IS NULL AND d.deleted_at IS NULL
+                  AND (s.name LIKE :contains ESCAPE '!'
+                       OR CONCAT('SPEC-', s.id) LIKE UPPER(:prefix) ESCAPE '!'
+                       OR CAST(s.id AS CHAR) LIKE :prefix ESCAPE '!')
+                ORDER BY CASE
+                    WHEN CONCAT('SPEC-', s.id) = UPPER(:query) OR CAST(s.id AS CHAR) = :query THEN 0
+                    WHEN s.name LIKE :prefix ESCAPE '!' THEN 1
+                    ELSE 2 END, s.id DESC
+                LIMIT :limit
+                """)
+                .param("query", query)
+                .param("prefix", literal + "%")
+                .param("contains", "%" + literal + "%")
+                .param("limit", limit)
+                .query((rs, rowNum) -> new SearchHit(
+                        SpecId.of(rs.getLong("id")), rs.getString("name"), rs.getString("document_title")))
+                .list();
     }
 
     @Override

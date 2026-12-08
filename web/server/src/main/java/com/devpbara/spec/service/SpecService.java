@@ -54,6 +54,15 @@ public class SpecService {
                 : specRepository.findActiveByPage(docId, pageNumber);
     }
 
+    @Transactional(readOnly = true)
+    public List<SpecRepository.SearchHit> search(String query) {
+        String term = query.strip();
+        if (term.length() > 100) {
+            throw BusinessException.invalidInput("SPEC 검색어는 100자까지 입력할 수 있습니다.");
+        }
+        return specRepository.searchActive(term, 12);
+    }
+
     /** 삭제된 핀·문서도 조회한다 (C-11: 코드 주석이 참조할 수 있음). */
     @Transactional(readOnly = true)
     public SpecWithDocument getDetail(SpecId specId) {

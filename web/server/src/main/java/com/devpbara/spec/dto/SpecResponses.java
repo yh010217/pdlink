@@ -11,6 +11,9 @@ public final class SpecResponses {
     public record Position(double x1, double y1, double x2, double y2) {
     }
 
+    public record SearchItem(String specId, String name, String documentTitle) {
+    }
+
     /**
      * {@code GET /api/specs/{specId}} 응답 — Step 2/3 공용 계약 (C-04, tasks/step1/00-overview.md).
      *
