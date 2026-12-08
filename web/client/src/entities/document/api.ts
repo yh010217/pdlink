@@ -30,8 +30,8 @@ export function fetchDocuments(signal?: AbortSignal): Promise<DocumentSummary[]>
   return apiRequest<DocumentSummary[]>('/documents', { signal });
 }
 
-export function fetchDocument(docId: string): Promise<DocumentDetail> {
-  return apiRequest<DocumentDetail>(`/documents/${docId}`);
+export function fetchDocument(docId: string, signal?: AbortSignal): Promise<DocumentDetail> {
+  return apiRequest<DocumentDetail>(`/documents/${docId}`, { signal });
 }
 
 /** 파일 순서 = 페이지 순서. 이미지·PDF 섞어도 된다. */

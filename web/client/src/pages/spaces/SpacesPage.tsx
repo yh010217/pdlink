@@ -310,26 +310,17 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
           </div>
 
           <SpaceSpecPreviews>
-            <p className="space-preview-hint muted">
-              SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수
-              있습니다.
-            </p>
-            <SpaceRelatedDocuments
-              space={space}
-              embedReturnUrl={embed ? returnToSpace : undefined}
-            />
-            <SpaceReview
-              space={space}
-              embedSpecUrl={embed ? embedSpecUrl : undefined}
-              view={discussions}
-            />
-            {roleGroups.length > 0 && (
-              <div className="space-roles-wrap">
-                {roleGroups.map(({ role, specs }) => (
-                  <div className="space-roles" key={role}>
-                    <span className="space-roles-label">
-                      {role === 'IMPLEMENTATION' ? '구현 대상' : '참고 규칙'}
-                    </span>
+            <div className="space-roles-wrap" aria-label="관련 기획서 및 SPEC">
+              <SpaceRelatedDocuments
+                space={space}
+                embedReturnUrl={embed ? returnToSpace : undefined}
+              />
+              {roleGroups.map(({ role, specs }) => (
+                <div className="space-roles" key={role}>
+                  <span className="space-roles-label">
+                    {role === 'IMPLEMENTATION' ? '구현 대상' : '참고 규칙'}
+                  </span>
+                  <div className="space-role-chips">
                     {specs.map(({ specId }) => (
                       <SpaceSpecLink
                         className="spec-chip"
@@ -341,9 +332,18 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
                       </SpaceSpecLink>
                     ))}
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              ))}
+            </div>
+            <p className="space-preview-hint muted">
+              DOC·SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수
+              있습니다.
+            </p>
+            <SpaceReview
+              space={space}
+              embedSpecUrl={embed ? embedSpecUrl : undefined}
+              view={discussions}
+            />
           </SpaceSpecPreviews>
 
           <RelatedChanges target={space.id} initiallyOpen />

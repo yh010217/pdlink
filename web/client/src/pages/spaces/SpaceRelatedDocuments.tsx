@@ -45,75 +45,62 @@ export function SpaceRelatedDocuments({
   embedReturnUrl?: string;
 }) {
   const specIds = useMemo(() => spaceLinkedSpecIds(space), [space]);
-  const [opened, setOpened] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<DocumentResult | null>(null);
   const loadSpec = useContext(SpecLoaderContext);
 
   useEffect(() => {
-    if (!opened || !specIds.length) return;
+    if (!specIds.length) return;
     const request = new AbortController();
     void loadDocuments(specIds, loadSpec, request.signal).then((data) => {
       if (!request.signal.aborted) setResult(data);
     });
     return () => request.abort();
-  }, [opened, specIds, loadSpec, attempt]);
+  }, [specIds, loadSpec, attempt]);
 
   if (!specIds.length) return null;
 
   return (
-    <details
-      className="space-related-documents"
-      onToggle={(event) => {
-        if (event.currentTarget.open) setOpened(true);
-      }}
-    >
-      <summary>
-        관련 기획서{result?.documents.length ? ` (${result.documents.length})` : ''}
-      </summary>
-      {opened && !result && (
-        <p className="muted small" role="status">
-          관련 기획서를 불러오는 중…
-        </p>
-      )}
-      {result && result.documents.length > 0 && (
-        <ul className="space-related-documents-list">
-          {result.documents.map(({ docId, title }) => {
-            const path = `/docs/${docId}`;
-            return (
-              <li key={docId}>
-                <Link
-                  className="link"
-                  to={
-                    embedReturnUrl
-                      ? `/embed${path}?${new URLSearchParams({ returnToSpace: embedReturnUrl })}`
-                      : path
-                  }
-                >
-                  {title}
-                </Link>
-                <small className="muted">{docId}</small>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {!!result?.failed && (
-        <div className="space-related-documents-status">
-          <p className="muted small" role="status">
-            SPEC {result.failed}개의 원본 기획서를 확인하지 못했습니다.
-          </p>
+    <div className="space-roles">
+      <span className="space-roles-label">관련 기획서</span>
+      <div className="space-role-chips">
+        {!result && (
+          <span className="muted small" role="status">
+            불러오는 중…
+          </span>
+        )}
+        {result?.documents.map(({ docId, title }) => {
+          const path = `/docs/${docId}`;
+          return (
+            <Link
+              key={docId}
+              className="spec-chip"
+              data-preview-doc={docId}
+              aria-label={`${docId} ${title}`}
+              to={
+                embedReturnUrl
+                  ? `/embed${path}?${new URLSearchParams({ returnToSpace: embedReturnUrl })}`
+                  : path
+              }
+            >
+              {docId}
+            </Link>
+          );
+        })}
+        {!!result?.failed && (
           <Button
             size="sm"
+            variant="ghost"
+            title={`${result.failed}개 SPEC의 원본 기획서를 확인하지 못했습니다.`}
             onClick={() => {
               setResult(null);
               setAttempt((value) => value + 1);
             }}
           >
-            다시 시도
+            다시 조회
           </Button>
-        </div>
-      )}
-    </details>
+        )}
+      </div>
+    </div>
   );
 }
