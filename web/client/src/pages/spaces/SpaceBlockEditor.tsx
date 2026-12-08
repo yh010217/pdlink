@@ -16,6 +16,7 @@ import {
   FormError,
   IconArrowDown,
   IconArrowUp,
+  IconButton,
   IconCheck,
   IconChevronDown,
   IconCopy,
@@ -186,8 +187,8 @@ export function SpaceBlockEditor({
     );
   }
 
-  function addBlock(index: number, format = 'PARAGRAPH') {
-    const block = formatSpaceBlock(newSpaceBlock(), format);
+  function addBlock(index: number) {
+    const block = newSpaceBlock();
     applyChange(index, 0, { insert: [block], focusId: block.id, offset: 0 });
   }
 
@@ -524,17 +525,13 @@ export function SpaceBlockEditor({
               }}
             >
               <div className="space-block-controls">
-                <DropdownMenu
-                  label={`${index + 1}번 블록 아래에 추가`}
-                  icon={<IconPlus size={16} />}
-                  align="start"
+                <IconButton
+                  aria-label={`${index + 1}번 블록 아래에 추가`}
+                  title="아래에 블록 추가"
+                  onClick={() => addBlock(index + 1)}
                 >
-                  {formats.map(([value, label]) => (
-                    <MenuItem key={value} onSelect={() => addBlock(index + 1, value)}>
-                      {label}
-                    </MenuItem>
-                  ))}
-                </DropdownMenu>
+                  <IconPlus size={16} />
+                </IconButton>
                 <DropdownMenu
                   label={`${index + 1}번 블록 메뉴 (끌어서 이동)`}
                   icon={<GripVertical size={16} aria-hidden />}
