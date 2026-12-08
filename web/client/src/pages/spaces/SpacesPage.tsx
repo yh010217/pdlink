@@ -22,7 +22,6 @@ import {
   IconEdit,
   IconExternal,
   IconLayers,
-  IconLink,
   IconPlus,
   IconStar,
   LoadingState,
@@ -166,7 +165,7 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(false);
   const discussions = useSpaceDiscussions(id, space?.revision);
-  const [copiedKey, setCopiedKey] = useState<'id' | 'link' | 'markdown' | null>(null);
+  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const copyTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -189,16 +188,15 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
     return () => request.abort();
   }, [id]);
 
-  async function copy(key: 'id' | 'link' | 'markdown', text: string, label: string) {
-    const ok = await copyText(text);
-    if (ok) {
-      setCopiedKey(key);
-      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
-      copyTimer.current = window.setTimeout(() => setCopiedKey(null), 1600);
-      toast(`${label}를 복사했습니다.`, 'success');
-    } else {
-      toast('복사하지 못했습니다. 화면에서 값을 선택해 복사하세요.', 'error');
+  async function copyMarkdown(body: string) {
+    if (!(await copyText(body))) {
+      toast('Markdown을 복사하지 못했습니다.', 'error');
+      return;
     }
+    setCopiedMarkdown(true);
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopiedMarkdown(false), 1600);
+    toast('Markdown을 복사했습니다.', 'success');
   }
 
   if (!embed && editing && space) {
@@ -263,48 +261,10 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
           <div className="page-head">
             <div className="page-heading">
               <h1>{space.title}</h1>
-              <div className="space-detail-meta">
-                <code className="doc-id">{space.id}</code>
-              </div>
             </div>
             {!embed && (
               <div className="page-actions">
                 <SpaceFavoriteButton space={space} />
-                <Button
-                  icon={
-                    <SwapIcon active={copiedKey === 'id'} base={<IconCopy size={15} />} size={15} />
-                  }
-                  onClick={() => void copy('id', space.id, 'Space ID')}
-                >
-                  {copiedKey === 'id' ? 'ID 복사됨' : 'ID 복사'}
-                </Button>
-                <Button
-                  icon={
-                    <SwapIcon
-                      active={copiedKey === 'link'}
-                      base={<IconLink size={15} />}
-                      size={15}
-                    />
-                  }
-                  onClick={() => void copy('link', window.location.href, '링크')}
-                >
-                  {copiedKey === 'link' ? '링크 복사됨' : '링크 복사'}
-                </Button>
-                <Button
-                  icon={
-                    <SwapIcon
-                      active={copiedKey === 'markdown'}
-                      base={<IconCopy size={15} />}
-                      size={15}
-                    />
-                  }
-                  onClick={() => void copy('markdown', space.body, 'Markdown')}
-                >
-                  {copiedKey === 'markdown' ? 'Markdown 복사됨' : 'Markdown 복사'}
-                </Button>
-                <Button icon={<IconEdit size={15} />} onClick={() => setEditing(true)}>
-                  수정
-                </Button>
               </div>
             )}
           </div>
@@ -343,6 +303,30 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
               space={space}
               embedSpecUrl={embed ? embedSpecUrl : undefined}
               view={discussions}
+              actions={
+                !embed && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={
+                        <SwapIcon active={copiedMarkdown} base={<IconCopy size={15} />} size={15} />
+                      }
+                      onClick={() => void copyMarkdown(space.body)}
+                    >
+                      {copiedMarkdown ? 'Markdown 복사됨' : 'Markdown 복사'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      icon={<IconEdit size={15} />}
+                      onClick={() => setEditing(true)}
+                    >
+                      수정
+                    </Button>
+                  </>
+                )
+              }
             />
           </SpaceSpecPreviews>
 

@@ -1,5 +1,5 @@
 import { Check, MessageSquare, Pencil, Plus, RotateCcw, Send, Trash2, X } from 'lucide-react';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   createSpaceDiscussion,
@@ -25,9 +25,10 @@ interface Props {
   space: Space;
   embedSpecUrl?: (specId: string) => string;
   view: ReturnType<typeof useSpaceDiscussions>;
+  actions?: ReactNode;
 }
 
-export function SpaceReview({ space, embedSpecUrl, view }: Props) {
+export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
   const readOnly = Boolean(embedSpecUrl);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [filter, setFilter] = useState<Filter>('open');
@@ -154,6 +155,7 @@ export function SpaceReview({ space, embedSpecUrl, view }: Props) {
   return (
     <>
       <div className="space-review-toolbar">
+        {actions}
         <Button
           size="sm"
           variant="ghost"

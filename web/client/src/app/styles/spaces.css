@@ -23,13 +23,6 @@
   font-weight: var(--weight-medium);
 }
 
-.space-detail-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-}
-
 .space-body,
 .space-editor {
   padding: 20px 22px;
@@ -447,7 +440,9 @@
 
 .space-review-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 6px;
   margin-bottom: 8px;
 }
 
