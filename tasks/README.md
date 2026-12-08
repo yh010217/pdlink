@@ -53,6 +53,7 @@
 | [T1-27](step1/T1-27-space-favorites.md) | 자주 쓰는 Space 사이드바·계정별 별표 등록 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 | [T1-28](step1/T1-28-space-block-review.md) | Space 블록 편집·SPEC 임베드·댓글 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 | [T1-29](step1/T1-29-space-spec-picker.md) | 여러 기획서의 SPEC 선택 및 상단 DOC·SPEC 칩 | P1 | ✅ 구현·빌드 완료, 실제 UI 확인 대기 |
+| [T1-30](step1/T1-30-space-block-shortcuts.md) | Space 블록 키보드 입력과 공유 링크 | P1 | ✅ 구현·빌드 완료, 실제 UI 및 검색 확인 대기 |
 
 ## Step 2 Task 목록
 
@@ -135,6 +136,7 @@ JSON 미등록 변경 파일도 분석하며 최초 발견·재시작 catch-up�
 사이드바의 자주 쓰는 Space(T1-27)는 T1-23의 Space와 T1-17의 앱 사이드바를 사용한다.
 Space 블록 편집·SPEC 카드·댓글(T1-28)은 T1-23~26의 작성·IDE 읽기·미리보기·MCP 흐름을 확장한다.
 T1-28 이후 T1-29에서 기획서별 SPEC 선택과 원본 문서 탐색을 추가한다.
+T1-30은 T1-28~29를 기반으로 입력 단축키와 SPEC 자동 완성, 블록 공유 링크를 추가한다.
 
 ## 권장 진행 순서 (Step 1)
 

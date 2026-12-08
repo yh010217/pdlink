@@ -96,6 +96,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | PATCH | `/api/spaces/{id}/discussions/{discussionId}` | 해결·다시 열기 | T1-28 |
 | POST, PATCH, DELETE | `/api/spaces/{id}/discussions/{discussionId}/comments…` | 답글 및 본인 댓글 수정·삭제 | T1-28 |
 | GET | `/api/specs/{specId}/spaces` | 해당 SPEC을 참고하거나 구현 대상으로 삼는 Space | T1-23 |
+| GET | `/api/specs/search?query=…` | SPEC 이름 부분 일치·ID 접두어로 활성 SPEC 검색, 최대 12개 (`specId`, `name`, `documentTitle`). 빈 검색어는 최신 ID 순 | T1-30 |
 | GET | `/api/spaces/favorites` | 로그인 계정의 자주 쓰는 Space 목록 `[{id, title}]`, 최근 등록순 | T1-27 |
 | PUT, DELETE | `/api/spaces/{id}/favorite` | 내 Space 즐겨찾기 등록·해제 (재호출 가능) | T1-27 |
 
@@ -113,6 +114,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 
 Space 본문에서는 `[[spec:SPEC-n|표시 이름]]`을 링크로, 독립된 줄의 `![[spec:SPEC-n]]`을 보이는 카드로 사용한다. 웹과 IDE 모두 링크를 Ctrl로 가리킬 때 SPEC을 미리 보며, 링크·카드 클릭은 기획서 핀을 연다. 댓글 조회는 웹·IDE, 댓글 작성과 본문 편집은 웹에서 제공한다([T1-28](T1-28-space-block-review.md)).
 웹 편집기의 **기획서에서 SPEC 선택**에서 여러 문서의 SPEC을 골라 일괄 삽입할 수 있다. 웹·IDE 읽기 화면은 **관련 기획서**, **구현 대상**, **참고 규칙**을 본문 위 ID 칩으로 표시하며 DOC·SPEC 칩 모두 Ctrl 미리보기를 제공한다([T1-29](T1-29-space-spec-picker.md)).
+편집 중 `[[`·`![[`로 SPEC을 검색하거나 빈 문단에서 `/`로 유형을 고를 수 있다. 웹에서 블록 메뉴로 복사한 `/spaces/{id}?block={uuid}` 링크는 해당 블록으로 이동한다([T1-30](T1-30-space-block-shortcuts.md)).
 
 ## 완료 기준 (DoD)
 
