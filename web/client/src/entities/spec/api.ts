@@ -37,6 +37,12 @@ export interface SpecDetail {
   deleted: boolean;
 }
 
+export interface SpecSearchHit {
+  specId: string;
+  name: string;
+  documentTitle: string;
+}
+
 export interface CreateSpecInput {
   pageNumber: number;
   name: string;
@@ -72,6 +78,10 @@ export function fetchSpecs(docId: string, signal?: AbortSignal): Promise<Spec[]>
 
 export function fetchSpec(specId: string, signal?: AbortSignal): Promise<SpecDetail> {
   return apiRequest<SpecDetail>(`/specs/${specId}`, { signal });
+}
+
+export function searchSpecs(query: string, signal: AbortSignal): Promise<SpecSearchHit[]> {
+  return apiRequest<SpecSearchHit[]>(`/specs/search?${new URLSearchParams({ query })}`, { signal });
 }
 
 export function createSpec(docId: string, input: CreateSpecInput): Promise<SpecDetail> {

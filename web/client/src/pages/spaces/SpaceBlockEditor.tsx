@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { parseSpaceMarkdown, type SpaceBlock } from '@/entities/space';
+import { parseSpaceMarkdown, type Space, type SpaceBlock } from '@/entities/space';
 import { fetchSpec, type Spec } from '@/entities/spec';
 import { errorMessage } from '@/shared/api';
 import {
@@ -28,15 +28,20 @@ import {
   MenuInfo,
 } from '@/shared/ui';
 import { SpaceBlockContent } from './SpaceBlocks';
+import { SpaceBlockCommandMenu } from './SpaceBlockCommandMenu';
 import { SpaceSpecPicker } from './SpaceSpecPicker';
 import { SpaceSpecCard } from './SpaceSpecPreview';
+import { useSpaceBlockCommands, type CommandChoice } from './spaceBlockCommands';
+import { copySpaceBlockLink } from './spaceBlockLink';
 import {
   formatSpaceBlock,
+  formatSpaceBlockOnSpace,
   isSpaceSpecId,
   joinSpaceBlocks,
   newSpaceBlock,
   readSpecEmbed,
   spaceBlockListMarkers,
+  spaceSpecReference,
   splitSpaceBlock,
   type BlockChange,
 } from './spaceBlockEditing';
@@ -48,6 +53,7 @@ interface Props {
   onPending: (pending: boolean) => void;
   discussedBlockIds?: ReadonlySet<string>;
   actions: ReactNode;
+  savedSpace?: Space;
 }
 
 interface Selection {
@@ -78,6 +84,7 @@ export function SpaceBlockEditor({
   onPending,
   discussedBlockIds,
   actions,
+  savedSpace,
 }: Props) {
   const [pending, setPending] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -86,6 +93,7 @@ export function SpaceBlockEditor({
   const [error, setError] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const commands = useSpaceBlockCommands();
   const fields = useRef(new Map<string, HTMLTextAreaElement>());
   const rows = useRef(new Map<string, HTMLDivElement>());
   const referenceTools = useRef<HTMLDetailsElement>(null);
@@ -98,6 +106,7 @@ export function SpaceBlockEditor({
   const lastTyping = useRef<{ id: string; time: number } | null>(null);
   const dragged = useRef<string | null>(null);
   const locked = disabled || pending;
+  const savedBlockIds = new Set(savedSpace?.blocks.map(({ id }) => id));
 
   useLayoutEffect(() => {
     const requested = focus.current;
@@ -159,6 +168,7 @@ export function SpaceBlockEditor({
     const { past, future } = history;
     const snapshot = (redo ? future : past).at(-1);
     if (!snapshot) return;
+    commands.close();
     const current = { blocks, selection: selection.current };
     setHistory(
       redo
@@ -222,15 +232,72 @@ export function SpaceBlockEditor({
     commit(next);
   }
 
+  function chooseCommand(index: number, choice: CommandChoice) {
+    const block = blocks[index];
+    const command = commands.match;
+    if (!command || command.blockId !== block.id || locked) return;
+    commands.close();
+    const before = block.text.slice(0, command.start);
+    const rest = block.text.slice(command.end);
+
+    if (choice.kind === 'slash') {
+      if (choice.id === 'spec-card') {
+        const text = '![[';
+        applyChange(index, 1, {
+          insert: [{ ...block, text: text + rest }],
+          focusId: block.id,
+          offset: text.length,
+        });
+        commands.open({ blockId: block.id, kind: 'card', start: 0, end: text.length, query: '' });
+      } else {
+        const updated = formatSpaceBlock({ ...block, text: rest }, choice.id);
+        applyChange(index, 1, { insert: [updated], focusId: updated.id, offset: 0 });
+      }
+    } else if (command.kind === 'card') {
+      const card = newSpaceBlock('SPEC', choice.spec.specId);
+      const next = newSpaceBlock();
+      applyChange(index, 1, { insert: [card, next], focusId: next.id, offset: 0 });
+    } else {
+      const text = before + spaceSpecReference(choice.spec);
+      applyChange(index, 1, {
+        insert: [{ ...block, text: text + rest }],
+        focusId: block.id,
+        offset: text.length,
+      });
+    }
+  }
+
   function onBlockKey(event: KeyboardEvent<HTMLTextAreaElement>, index: number) {
     if (event.nativeEvent.isComposing) return;
     const block = blocks[index];
     if (block.type === 'CODE' || block.type === 'MARKDOWN') return;
+    if (
+      commands.match?.blockId === block.id &&
+      commands.handleKey(event, (choice) => chooseCommand(index, choice))
+    )
+      return;
     const field = event.currentTarget;
     const before = field.value.slice(0, field.selectionStart);
     const after = field.value.slice(field.selectionEnd);
+    if (
+      event.key === ' ' &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      field.selectionStart === field.selectionEnd
+    ) {
+      const formatted = formatSpaceBlockOnSpace(block, before, after);
+      if (formatted) {
+        event.preventDefault();
+        commands.close();
+        rememberSelection(block.id, field);
+        applyChange(index, 1, { insert: [formatted], focusId: block.id, offset: 0 });
+        return;
+      }
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
+      commands.close();
       rememberSelection(block.id, field);
       const card = block.type === 'PARAGRAPH' ? readSpecEmbed(field.value) : null;
       if (card) {
@@ -244,6 +311,7 @@ export function SpaceBlockEditor({
       const change = joinSpaceBlocks(previous, block, discussedBlockIds?.has(previous.id) ?? true);
       if (change) {
         event.preventDefault();
+        commands.close();
         rememberSelection(block.id, field);
         applyChange(index - 1, 2, change);
       }
@@ -256,6 +324,7 @@ export function SpaceBlockEditor({
     const markdown = event.clipboardData.getData('text/plain');
     if (!/[\r\n]/.test(markdown) && !readSpecEmbed(markdown)) return;
     event.preventDefault();
+    commands.close();
     const field = event.currentTarget;
     rememberSelection(original.id, field);
     const before = field.value.slice(0, field.selectionStart);
@@ -320,12 +389,7 @@ export function SpaceBlockEditor({
       return;
     }
 
-    const links = specs
-      .map(({ specId: id, name }) => {
-        const label = /[[\]|*_~`<>\\\r\n]/.test(name) ? '' : `|${name}`;
-        return `[[spec:${id}${label}]]`;
-      })
-      .join(' ');
+    const links = specs.map(spaceSpecReference).join(' ');
     if (current && selected && !['SPEC', 'CODE', 'MARKDOWN'].includes(current.type)) {
       const text = current.text.slice(0, selected.start) + links;
       applyChange(index, 1, {
@@ -387,7 +451,8 @@ export function SpaceBlockEditor({
       }}
     >
       <p className="space-preview-hint muted">
-        블록을 눌러 편집하세요. Enter는 새 블록, Shift+Enter는 블록 안 줄바꿈입니다.
+        Enter는 새 블록, Shift+Enter는 줄바꿈입니다. 빈 문단에서 /로 유형을 고르거나 [[로 SPEC을
+        찾을 수 있습니다.
       </p>
       <div className="space-review-toolbar space-editor-toolbar">
         <div className="space-editor-tools">
@@ -492,6 +557,7 @@ export function SpaceBlockEditor({
           const isActive = activeId === block.id;
           const isSource = block.type === 'CODE' || block.type === 'MARKDOWN';
           const heading = block.type === 'HEADING' ? (block.level ?? 2) : undefined;
+          const showCommands = isActive && commands.match?.blockId === block.id;
 
           return (
             <div
@@ -567,6 +633,14 @@ export function SpaceBlockEditor({
                   <MenuItem icon={<IconCopy size={15} />} onSelect={() => duplicate(index)}>
                     복제
                   </MenuItem>
+                  {savedSpace && savedBlockIds.has(block.id) && (
+                    <MenuItem
+                      icon={<IconLink size={15} />}
+                      onSelect={() => void copySpaceBlockLink(savedSpace.id, block.id)}
+                    >
+                      블록 링크 복사
+                    </MenuItem>
+                  )}
                   <MenuItem
                     icon={<IconTrash size={15} />}
                     danger
@@ -609,6 +683,7 @@ export function SpaceBlockEditor({
                   className="space-editor-field"
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) {
+                      commands.close();
                       setActiveId((active) => (active === block.id ? null : active));
                     }
                   }}
@@ -626,6 +701,13 @@ export function SpaceBlockEditor({
                   )}
                   <textarea
                     aria-label={`${index + 1}번 블록 본문`}
+                    aria-autocomplete={showCommands ? 'list' : undefined}
+                    aria-controls={showCommands ? commands.listId : undefined}
+                    aria-activedescendant={
+                      showCommands && commands.choices.length
+                        ? `${commands.listId}-${commands.selectedIndex}`
+                        : undefined
+                    }
                     data-block-id={block.id}
                     data-heading={heading}
                     className={isSource ? 'space-block-source' : undefined}
@@ -638,13 +720,23 @@ export function SpaceBlockEditor({
                     placeholder="본문을 입력하세요"
                     value={block.text}
                     onFocus={(event) => rememberSelection(block.id, event.currentTarget)}
-                    onSelect={(event) => rememberSelection(block.id, event.currentTarget)}
-                    onChange={(event) =>
-                      update({ ...block, text: event.target.value }, event.timeStamp)
-                    }
+                    onSelect={(event) => {
+                      rememberSelection(block.id, event.currentTarget);
+                      commands.sync(block, event.currentTarget, false);
+                    }}
+                    onChange={(event) => {
+                      update({ ...block, text: event.target.value }, event.timeStamp);
+                      commands.sync(block, event.currentTarget, true);
+                    }}
                     onKeyDown={(event) => onBlockKey(event, index)}
                     onPaste={(event) => void onBlockPaste(event, index)}
                   />
+                  {showCommands && (
+                    <SpaceBlockCommandMenu
+                      menu={commands}
+                      onChoose={(choice) => chooseCommand(index, choice)}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="space-editor-preview">

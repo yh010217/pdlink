@@ -33,7 +33,12 @@ import { SpaceBlockEditor } from './SpaceBlockEditor';
 import { SpaceRelatedDocuments } from './SpaceRelatedDocuments';
 import { SpaceReview } from './SpaceReview';
 import { SpaceSpecLink, SpaceSpecPreviews } from './SpaceSpecPreview';
-import { isSpaceSpecId, newSpaceBlock, readSpecEmbed } from './spaceBlockEditing';
+import {
+  isSpaceSpecId,
+  newSpaceBlock,
+  readSpecEmbed,
+  spaceBlockElementId,
+} from './spaceBlockEditing';
 import { useSpaceDiscussions } from './useSpaceDiscussions';
 
 const NO_DISCUSSIONS: ReadonlySet<string> = new Set();
@@ -154,6 +159,7 @@ function SpaceRoute({ embed }: { embed: boolean }) {
 
 function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
   const [searchParams] = useSearchParams();
+  const requestedBlock = searchParams.get('block');
   const fromSpec = searchParams.get('fromSpec') ?? '';
   const previousSpec = embed && /^SPEC-\d+$/.test(fromSpec) ? fromSpec : null;
   const webUrl = `/spaces/${encodeURIComponent(id)}`;
@@ -169,6 +175,14 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
   const discussions = useSpaceDiscussions(id, space?.revision);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const copyTimer = useRef<number | null>(null);
+  const linkedBlockId = space?.blocks.find(({ id: blockId }) => blockId === requestedBlock)?.id;
+
+  useEffect(() => {
+    if (editing || !linkedBlockId) return;
+    const block = document.getElementById(spaceBlockElementId(linkedBlockId));
+    block?.focus({ preventScroll: true });
+    block?.scrollIntoView({ block: 'center' });
+  }, [editing, linkedBlockId]);
 
   useLayoutEffect(() => {
     if (editing || !restoreEditFocus.current) return;
@@ -312,10 +326,16 @@ function SpaceDetail({ id, embed }: { id: string; embed: boolean }) {
               DOC·SPEC 링크에 마우스를 올리거나 Tab으로 포커스를 둔 뒤 Ctrl을 누르면 미리 볼 수
               있습니다.
             </p>
+            {requestedBlock && !linkedBlockId && (
+              <p className="muted small" role="status">
+                링크가 가리키는 블록이 이 Space에 없습니다.
+              </p>
+            )}
             <SpaceReview
               space={space}
               embedSpecUrl={embed ? embedSpecUrl : undefined}
               view={discussions}
+              linkedBlockId={linkedBlockId}
               actions={
                 !embed && (
                   <>
@@ -505,6 +525,7 @@ function SpaceEditor({
           {error && <FormError message={error} />}
           <SpaceBlockEditor
             blocks={blocks}
+            savedSpace={space}
             onChange={setBlocks}
             disabled={busy}
             onPending={setPendingBlocks}

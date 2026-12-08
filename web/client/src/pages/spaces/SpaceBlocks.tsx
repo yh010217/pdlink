@@ -1,6 +1,8 @@
 import { memo, type ReactNode } from 'react';
 import type { SpaceBlock } from '@/entities/space';
+import { DropdownMenu, IconLink, MenuItem } from '@/shared/ui';
 import { spaceBlockElementId } from './spaceBlockEditing';
+import { copySpaceBlockLink } from './spaceBlockLink';
 import { SpaceMarkdown } from './SpaceMarkdown';
 import { SpaceSpecCard } from './SpaceSpecPreview';
 
@@ -9,6 +11,8 @@ interface SpaceBlocksProps {
   embedSpecUrl?: (specId: string) => string;
   renderDiscussion?: (block: SpaceBlock) => ReactNode;
   activeBlockId?: string | null;
+  linkedBlockId?: string;
+  shareSpaceId?: string;
 }
 
 export function SpaceBlocks({
@@ -16,6 +20,8 @@ export function SpaceBlocks({
   embedSpecUrl,
   renderDiscussion,
   activeBlockId,
+  linkedBlockId,
+  shareSpaceId,
 }: SpaceBlocksProps) {
   const groups: SpaceBlock[][] = [];
   for (const block of blocks) {
@@ -36,9 +42,25 @@ export function SpaceBlocks({
         data-block-type={block.type}
         id={spaceBlockElementId(block.id)}
         tabIndex={-1}
+        data-linked={linkedBlockId === block.id || undefined}
         className={`space-block${activeBlockId === block.id ? ' space-block--active' : ''}`}
       >
         <SpaceBlockContent block={block} embedSpecUrl={embedSpecUrl} />
+        {shareSpaceId && (
+          <div className="space-block-share-menu">
+            <DropdownMenu
+              label={`${block.type === 'SPEC' ? block.text : '본문 블록'} 공유 메뉴`}
+              align="start"
+            >
+              <MenuItem
+                icon={<IconLink size={15} />}
+                onSelect={() => void copySpaceBlockLink(shareSpaceId, block.id)}
+              >
+                블록 링크 복사
+              </MenuItem>
+            </DropdownMenu>
+          </div>
+        )}
         {renderDiscussion?.(block)}
       </Element>
     );

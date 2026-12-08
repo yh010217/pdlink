@@ -27,9 +27,10 @@ interface Props {
   embedSpecUrl?: (specId: string) => string;
   view: ReturnType<typeof useSpaceDiscussions>;
   actions?: ReactNode;
+  linkedBlockId?: string;
 }
 
-export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
+export function SpaceReview({ space, embedSpecUrl, view, actions, linkedBlockId }: Props) {
   const readOnly = Boolean(embedSpecUrl);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const [filter, setFilter] = useState<Filter>('open');
@@ -176,6 +177,8 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
           blocks={space.blocks}
           embedSpecUrl={embedSpecUrl}
           activeBlockId={anchor ? activeBlock : null}
+          linkedBlockId={linkedBlockId}
+          shareSpaceId={readOnly ? undefined : space.id}
           renderDiscussion={(block) => {
             const count = counts.get(block.id);
             const selected = Boolean(anchor) && activeBlock === block.id;

@@ -638,6 +638,94 @@
   outline: 2px solid var(--color-interactive);
 }
 
+.space-block-share-menu {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + 8px);
+}
+
+li > .space-block-share-menu {
+  inset-inline-end: calc(100% + 24px);
+}
+
+.space-block-share-menu .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .space-block-share-menu {
+    opacity: 0;
+  }
+
+  .space-block:hover > .space-block-share-menu,
+  .space-block:focus-within > .space-block-share-menu,
+  .space-block-share-menu:has([aria-expanded='true']) {
+    opacity: 1;
+  }
+}
+
+.space-block[data-linked]:not(.space-block--active) {
+  border-radius: var(--radius-xs);
+  background: var(--color-selected-bg);
+}
+
+.space-block-commands {
+  position: absolute;
+  z-index: var(--z-menu);
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  display: grid;
+  gap: 4px;
+  width: min(336px, 100%);
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.space-block-command-heading,
+.space-block-commands > p {
+  margin: 0;
+  padding: 3px 6px;
+}
+
+.space-block-command-heading {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.space-block-command-list {
+  max-height: min(15rem, 40vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.space-block-command-list:empty {
+  display: none;
+}
+
+.space-block-command-list > button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.space-block-command-list > button:hover,
+.space-block-command-list > button[aria-selected='true'] {
+  background: var(--color-selected-bg);
+}
+
 .space-editor-field {
   display: grid;
   justify-items: start;

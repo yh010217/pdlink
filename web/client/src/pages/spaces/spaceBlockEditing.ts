@@ -64,6 +64,29 @@ export function formatSpaceBlock(block: SpaceBlock, format: string): SpaceBlock 
   };
 }
 
+export function formatSpaceBlockOnSpace(
+  block: SpaceBlock,
+  prefix: string,
+  rest: string,
+): SpaceBlock | null {
+  if (block.type !== 'PARAGRAPH') return null;
+  const content = { ...block, text: rest };
+  if (/^#{1,6}$/.test(prefix)) return formatSpaceBlock(content, `HEADING:${prefix.length}`);
+  if (/^[*+-]$/.test(prefix)) return formatSpaceBlock(content, 'BULLET');
+  const number = /^([1-9]\d{0,8})\.$/.exec(prefix);
+  if (!number) return null;
+  // Without an explicit start, a new "1." can continue an adjacent numbered list.
+  return {
+    ...formatSpaceBlock(content, 'NUMBERED'),
+    start: number[1] === '1' ? undefined : Number(number[1]),
+  };
+}
+
+export function spaceSpecReference({ specId, name }: { specId: string; name: string }) {
+  const label = /[[\]|*_~`<>\\\r\n]/.test(name) ? '' : `|${name}`;
+  return `[[spec:${specId}${label}]]`;
+}
+
 export interface BlockChange {
   insert: SpaceBlock[];
   focusId: string;

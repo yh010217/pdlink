@@ -1,7 +1,16 @@
-export { fetchSpecs, fetchSpec, fetchSpecLinks, createSpec, updateSpec, deleteSpec } from './api';
+export {
+  fetchSpecs,
+  fetchSpec,
+  fetchSpecLinks,
+  searchSpecs,
+  createSpec,
+  updateSpec,
+  deleteSpec,
+} from './api';
 export type {
   Spec,
   SpecDetail,
+  SpecSearchHit,
   SpecPosition,
   SpecCodeLink,
   CreateSpecInput,
