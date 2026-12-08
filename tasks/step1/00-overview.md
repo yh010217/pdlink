@@ -78,9 +78,10 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 
 | Method | Path | 설명 | Task |
 |---|---|---|---|
-| GET | `/api/documents` | 문서 목록 | T1-03 |
+| GET | `/api/documents` | 문서 목록 + `processingStatus` | T1-03/31 |
 | POST | `/api/documents` | 문서 생성 (이미지 N장 / PDF). `requireSearchable=true`일 때 검색용 텍스트가 없으면 `422 OCR_REQUIRED` | T1-03/21 |
-| GET | `/api/documents/{docId}` | 문서 + 페이지 목록 | T1-03 |
+| POST | `/api/documents/uploads` | 웹 신규 문서의 원본 업로드·접수 → `202`, 문서 ID와 상태 반환 | T1-31 |
+| GET | `/api/documents/{docId}` | 문서 + 페이지 목록 + 처리 상태·실패 이유 | T1-03/31 |
 | POST | `/api/documents/{docId}/pages` | 페이지 추가 (붙여넣기 등) | T1-03 |
 | DELETE | `/api/documents/{docId}` | 문서 삭제 | T1-03 |
 | GET | `/api/documents/{docId}/specs` | 문서 내 핀 목록 | T1-04 |
@@ -112,6 +113,7 @@ User:     loginId, passwordHash, displayName, role   ※ 코드는 T1-14
 | `/login?redirect=…` | 로그인 / 회원가입. 모든 화면은 로그인 필요 (C-22) |
 
 Space 본문에서는 `[[spec:SPEC-n|표시 이름]]`을 링크로, 독립된 줄의 `![[spec:SPEC-n]]`을 보이는 카드로 사용한다. 웹과 IDE 모두 링크를 Ctrl로 가리킬 때 SPEC을 미리 보며, 링크·카드 클릭은 기획서 핀을 연다. 댓글 조회는 웹·IDE, 댓글 작성과 본문 편집은 웹에서 제공한다([T1-28](T1-28-space-block-review.md)).
+웹 신규 문서 업로드는 접수 직후 상세로 이동한다. 상세와 문서 목록은 준비 중일 때만 폴링하며, 상세에서는 `READY`부터 페이지를 표시한다([T1-31](T1-31-async-document-upload.md)).
 웹 편집기의 **기획서에서 SPEC 선택**에서 여러 문서의 SPEC을 골라 일괄 삽입할 수 있다. 웹·IDE 읽기 화면은 **관련 기획서**, **구현 대상**, **참고 규칙**을 본문 위 ID 칩으로 표시하며 DOC·SPEC 칩 모두 Ctrl 미리보기를 제공한다([T1-29](T1-29-space-spec-picker.md)).
 
 ## 완료 기준 (DoD)

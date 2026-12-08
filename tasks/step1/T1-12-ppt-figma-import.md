@@ -7,7 +7,7 @@
 ## PPT / Word
 - [x] 서버에서 PPTX → 슬라이드 이미지 (Apache POI XSLF, 가로 1920px PNG) — 기존 업로드 API(`files`)에 그대로 섞어서 올리면 됨. LibreOffice 대신 순수 Java (J-12-01)
 - [ ] DOCX, 구형 PPT(.ppt) — 미지원. 필요하면 PDF로 저장해서 업로드 (POI는 DOCX 렌더링 불가, LibreOffice 설치 필요)
-- [ ] 비동기 작업 + 상태 표시 — 안 함. PDF와 같이 동기 처리, FE는 "서버 처리 중" 표시 (J-12-02)
+- [x] 웹의 신규 문서에서는 PDF와 같이 비동기 작업 + 상태 표시 ([T1-31](T1-31-async-document-upload.md)). 기존 동기 생성과 페이지 추가 API도 계속 제공한다.
 
 ## Figma — 보류 (D-12: Figma 토큰 사용 여부)
 - [ ] Figma 링크 입력 → Figma REST API(`GET /v1/images/{fileKey}?ids=...`)로 프레임 PNG export

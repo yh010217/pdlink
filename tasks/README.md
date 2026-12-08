@@ -53,6 +53,7 @@
 | [T1-27](step1/T1-27-space-favorites.md) | 자주 쓰는 Space 사이드바·계정별 별표 등록 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 | [T1-28](step1/T1-28-space-block-review.md) | Space 블록 편집·SPEC 임베드·댓글 | P1 | ✅ 구현·빌드 완료, 실제 사용 확인 대기 |
 | [T1-29](step1/T1-29-space-spec-picker.md) | 여러 기획서의 SPEC 선택 및 상단 DOC·SPEC 칩 | P1 | ✅ 구현·빌드 완료, 실제 UI 확인 대기 |
+| [T1-31](step1/T1-31-async-document-upload.md) | 웹 신규 문서 업로드와 페이지 준비 분리 | P1 | ✅ 구현·빌드 완료, 실제 동작 확인 대기 |
 
 ## Step 2 Task 목록
 
@@ -150,6 +151,8 @@ T1-01 → T1-02 → (T1-14, T1-03, T1-04 병행) → T1-05 → T1-06 → T1-07 �
 실제 연동 규격·계정 정책(D-14/15) 확인 후 구현 task를 영역별로 구체화하며, 현재 로컬 로그인은 유지한다.
 
 **MCP·Skill 첫 검증:** [T1-21](step1/T1-21-mcp-spec-tools.md) → [T1-22](step1/T1-22-mcp-spec-skill.md). 검색 가능한 PDF에서 실제 에이전트가 SPEC을 만드는 흐름과 검색 품질을 확인한다(C-44/45).
+
+**웹 신규 문서 업로드 분리:** [T1-31](step1/T1-31-async-document-upload.md)은 T1-03/05/12의 웹 업로드를 백그라운드 처리로 확장한다(C-58).
 
 **MVP 완료 기준**: 이미지/PDF 올림 → 뷰어로 봄 → 박스 드래그로 핀 생성 → `SPEC-xxx` 복사 → 그 URL로 접속 시 해당 페이지 이동 + 박스 하이라이트.
 

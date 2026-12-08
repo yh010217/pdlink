@@ -39,35 +39,41 @@ IDE도 같은 로그인 API를 사용하지만 VS Code는 SecretStorage, Intelli
 ```mermaid
 sequenceDiagram
     actor U as 기획자
-    participant W as 웹 업로드 화면
-    participant D as DocumentService
+    participant W as 웹 화면
+    participant D as DocumentUploadService
+    participant R as 문서 조회 API
+    participant B as DocumentUploadWorker
     participant C as PageImageConverter
     participant F as FileStorage
     participant DB as MariaDB
-    participant M as 응답 Mapper / URL 서명기
 
     U->>W: 이미지 / PDF / PPTX 선택
-    W->>D: POST /api/documents (title, files)
-    D->>C: 파일 내용을 판별하고 페이지 이미지로 변환
-    C-->>D: 이미지 바이트와 크기 목록
-    D->>DB: document_seq로 DOC 번호 발급
-    loop 각 페이지
-        D->>F: UUID 기반 image_key로 이미지 저장
-        D->>D: 문서에 페이지 번호와 image_key 추가
-    end
-    D->>DB: documents와 pages 저장 (저장소 트랜잭션)
-    alt DB 저장 성공
-        DB-->>D: 저장된 문서
-        D-->>M: 문서와 페이지 정보
-        M->>M: 만료되는 서명 이미지 URL 생성
-        M-->>W: 201 문서 상세 응답
-    else 파일 또는 DB 저장 중 실패
-        D->>F: 이번 요청에서 저장한 파일 정리
-        D-->>W: 오류 응답
+    W->>D: POST /api/documents/uploads (title, files)
+    D->>C: 파일 헤더 검증
+    D->>F: 원본 저장
+    D->>DB: DOC 번호로 문서와 처리 대기 상태 저장
+    D-->>W: 202 (docId, PENDING)
+    par 백그라운드 변환
+        B->>DB: 작업 점유 (PROCESSING)
+        B->>F: 원본 읽기
+        B->>C: 페이지 이미지 변환·텍스트 추출
+        B->>F: 페이지 이미지 저장
+        alt 성공
+            B->>DB: 페이지·검색 텍스트와 READY를 함께 커밋
+        else 실패
+            B->>DB: FAILED와 이유 저장
+        end
+        B->>F: 원본 정리
+    and 웹에서 상태 확인
+        loop 처리 중일 때만
+            W->>R: 문서 상세 또는 목록 조회
+            R->>DB: 현재 문서와 처리 상태 조회
+            R-->>W: 처리 상태, 준비 완료 시 페이지
+        end
     end
 ```
 
-변환과 파일 저장 전체를 DB 트랜잭션으로 묶지 않는다. 기존 문서에 페이지를 추가할 때도 같은 저장 흐름을 쓴다.
+변환과 파일 저장 전체를 DB 트랜잭션으로 묶지 않는다. 기존 동기 생성(`POST /api/documents`)과 페이지 추가는 응답 전에 변환·저장을 마친다.
 DB에는 이미지 URL 대신 저장소 key를 보관한다.
 
 ## 3. 박스 드래그에서 SPEC 발급까지
