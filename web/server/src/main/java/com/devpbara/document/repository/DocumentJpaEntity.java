@@ -1,7 +1,11 @@
 package com.devpbara.document.repository;
 
+import com.devpbara.document.domain.DocumentProcessingStatus;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
@@ -13,6 +17,8 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "documents")
@@ -30,6 +36,15 @@ public class DocumentJpaEntity {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
+
+    // 처리 상태 갱신은 DocumentUploadRepository가 맡는다. 제목 변경 등에서 덮어쓰지 않는다.
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(insertable = false, updatable = false, length = 16)
+    private DocumentProcessingStatus processingStatus = DocumentProcessingStatus.READY;
+
+    @Column(insertable = false, updatable = false, columnDefinition = "TEXT")
+    private String processingError;
 
     /** 낙관적 락. null이면 신규 엔티티로 판단된다 (Spring Data isNew). */
     @Version

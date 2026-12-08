@@ -29,10 +29,12 @@ public class Document {
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
     private final List<Page> pages;
+    private final DocumentProcessingStatus processingStatus;
+    private final String processingError;
 
     private Document(DocId id, String title, Long projectId, Long createdBy,
                      LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime deletedAt,
-                     List<Page> pages) {
+                     List<Page> pages, DocumentProcessingStatus processingStatus, String processingError) {
         this.id = Objects.requireNonNull(id, "id");
         this.title = validateTitle(title);
         this.projectId = projectId;
@@ -41,23 +43,36 @@ public class Document {
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
         this.deletedAt = deletedAt;
         this.pages = new ArrayList<>(pages);
+        this.processingStatus = processingStatus;
+        this.processingError = processingError;
     }
 
     /** 새 문서. 페이지는 {@link #addPage}로 추가한다. */
     public static Document create(DocId id, String title, Long createdBy, LocalDateTime now) {
-        return new Document(id, title, null, createdBy, now, now, null, List.of());
+        return new Document(id, title, null, createdBy, now, now, null, List.of(),
+                DocumentProcessingStatus.READY, null);
     }
 
     /** 저장된 상태로 복원한다 (Repository/Mapper 전용). pages는 페이지 번호 순이어야 한다. */
     public static Document restore(DocId id, String title, Long projectId, Long createdBy,
                                    LocalDateTime createdAt, LocalDateTime updatedAt, LocalDateTime deletedAt,
-                                   List<Page> pages) {
+                                   List<Page> pages, DocumentProcessingStatus processingStatus, String processingError) {
         for (int i = 0; i < pages.size(); i++) {
             if (pages.get(i).pageNumber() != i + 1) {
                 throw new IllegalStateException(id + "의 페이지 번호가 연속되지 않습니다.");
             }
         }
-        return new Document(id, title, projectId, createdBy, createdAt, updatedAt, deletedAt, pages);
+        return new Document(id, title, projectId, createdBy, createdAt, updatedAt, deletedAt, pages,
+                processingStatus, processingError);
+    }
+
+    public void ensureReady() {
+        if (processingStatus == DocumentProcessingStatus.FAILED) {
+            throw new BusinessException(ErrorCode.CONFLICT, "페이지 준비에 실패한 문서입니다: " + id);
+        }
+        if (processingStatus != DocumentProcessingStatus.READY) {
+            throw new BusinessException(ErrorCode.CONFLICT, "아직 페이지를 준비하고 있습니다: " + id);
+        }
     }
 
     public void rename(String title, LocalDateTime now) {
@@ -146,5 +161,13 @@ public class Document {
 
     public List<Page> getPages() {
         return Collections.unmodifiableList(pages);
+    }
+
+    public DocumentProcessingStatus getProcessingStatus() {
+        return processingStatus;
+    }
+
+    public String getProcessingError() {
+        return processingError;
     }
 }

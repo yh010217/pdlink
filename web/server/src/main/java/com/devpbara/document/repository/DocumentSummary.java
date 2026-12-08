@@ -1,6 +1,7 @@
 package com.devpbara.document.repository;
 
 import com.devpbara.document.domain.DocId;
+import com.devpbara.document.domain.DocumentProcessingStatus;
 import java.time.LocalDateTime;
 
 /**
@@ -14,5 +15,6 @@ public record DocumentSummary(
         int totalPages,
         int specCount,
         String thumbnailKey,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        DocumentProcessingStatus processingStatus) {
 }

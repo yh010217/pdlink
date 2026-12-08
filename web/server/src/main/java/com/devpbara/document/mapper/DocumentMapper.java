@@ -28,7 +28,8 @@ public class DocumentMapper {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt(),
                 entity.getDeletedAt(),
-                entity.getPages().stream().map(this::toDomain).toList());
+                entity.getPages().stream().map(this::toDomain).toList(),
+                entity.getProcessingStatus(), entity.getProcessingError());
     }
 
     public Page toDomain(PageJpaEntity entity) {
@@ -62,7 +63,9 @@ public class DocumentMapper {
                 document.totalPages(),
                 document.getPages().stream().map(this::toPageResponse).toList(),
                 document.getCreatedAt(),
-                document.getUpdatedAt());
+                document.getUpdatedAt(),
+                document.getProcessingStatus(),
+                document.getProcessingError());
     }
 
     public DocumentResponses.Page toPageResponse(Page page) {
@@ -77,6 +80,7 @@ public class DocumentMapper {
                 summary.totalPages(),
                 summary.specCount(),
                 summary.thumbnailKey() == null ? null : fileUrlSigner.signedUrl(summary.thumbnailKey()),
-                summary.updatedAt());
+                summary.updatedAt(),
+                summary.processingStatus());
     }
 }

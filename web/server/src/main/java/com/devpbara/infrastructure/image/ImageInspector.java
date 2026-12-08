@@ -2,13 +2,14 @@ package com.devpbara.infrastructure.image;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
-import javax.imageio.stream.ImageInputStream;
+import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.springframework.stereotype.Component;
 
 /**
@@ -31,10 +32,11 @@ public class ImageInspector {
 
     /** 지원하는 이미지면 형식·크기, 아니면 empty. */
     public Optional<ImageInfo> inspect(byte[] content) {
-        try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(content))) {
-            if (in == null) {
-                return Optional.empty();
-            }
+        return inspect(new ByteArrayInputStream(content));
+    }
+
+    public Optional<ImageInfo> inspect(InputStream content) {
+        try (var in = new MemoryCacheImageInputStream(content)) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
             while (readers.hasNext()) {
                 ImageReader reader = readers.next();

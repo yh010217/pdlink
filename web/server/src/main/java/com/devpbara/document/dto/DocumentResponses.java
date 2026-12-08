@@ -1,5 +1,6 @@
 package com.devpbara.document.dto;
 
+import com.devpbara.document.domain.DocumentProcessingStatus;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,7 +17,8 @@ public final class DocumentResponses {
             int totalPages,
             int specCount,
             String thumbnailUrl,
-            LocalDateTime updatedAt) {
+            LocalDateTime updatedAt,
+            DocumentProcessingStatus processingStatus) {
     }
 
     /** 문서 상세 (페이지 포함). */
@@ -26,7 +28,12 @@ public final class DocumentResponses {
             int totalPages,
             List<Page> pages,
             LocalDateTime createdAt,
-            LocalDateTime updatedAt) {
+            LocalDateTime updatedAt,
+            DocumentProcessingStatus processingStatus,
+            String processingError) {
+    }
+
+    public record UploadReceipt(String docId, DocumentProcessingStatus processingStatus) {
     }
 
     public record Page(int pageNumber, String imageUrl, int width, int height) {

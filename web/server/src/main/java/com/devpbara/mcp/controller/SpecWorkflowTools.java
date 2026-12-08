@@ -60,6 +60,7 @@ public class SpecWorkflowTools {
     public CallToolResult getPageImage(@McpToolParam(description = "Document ID, for example DOC-1") String docId,
                                       @McpToolParam(description = "One-based page number") int pageNumber) {
         var document = documents.get(DocId.parse(docId));
+        document.ensureReady();
         var page = document.findPage(pageNumber)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PAGE_NOT_FOUND, "페이지가 없습니다: " + pageNumber));
         String imageData = Base64.getEncoder().encodeToString(previews.renderJpeg(page.imageKey()));

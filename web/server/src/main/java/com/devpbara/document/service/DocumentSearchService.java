@@ -26,6 +26,7 @@ public class DocumentSearchService {
     private final DocumentRepository documentRepository;
 
     public Coverage coverage(Document document) {
+        document.ensureReady();
         return coverage(document.totalPages(), documentRepository.findSearchablePages(document.getId()));
     }
 
@@ -33,7 +34,9 @@ public class DocumentSearchService {
         if (query == null || query.length() > 150 || WHITESPACE.matcher(query).replaceAll("").isEmpty()) {
             throw BusinessException.invalidInput("검색어는 1~150자로 입력해 주세요.");
         }
-        int totalPages = documentService.get(id).totalPages();
+        Document document = documentService.get(id);
+        document.ensureReady();
+        int totalPages = document.totalPages();
         String phrase = WHITESPACE.matcher(query).replaceAll(" ").strip();
         Pattern phrasePattern = literal(phrase);
         List<Pattern> words = Arrays.stream(phrase.split(" ")).distinct().map(DocumentSearchService::literal).toList();

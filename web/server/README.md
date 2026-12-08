@@ -64,9 +64,10 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | GET | `/api/auth/me` | 내 정보 |
 | GET | `/api/admin/users?status=PENDING` | (ADMIN) 회원 목록 |
 | POST | `/api/admin/users/{id}/approve` | (ADMIN) 승인 |
-| GET | `/api/documents` | 문서 목록 (핀 개수, 썸네일) |
-| POST | `/api/documents` | multipart `title` + `files`(이미지/PDF 여러 개, 순서 = 페이지 순서). 선택 `?requireSearchable=true`: 추출한 텍스트가 없으면 `422 OCR_REQUIRED`, 문서 미등록 |
-| GET | `/api/documents/{DOC-n}` | 문서 + 페이지 |
+| GET | `/api/documents` | 문서 목록 (핀 개수, 썸네일, 처리 상태) |
+| POST | `/api/documents/uploads` | 웹 신규 문서 비동기 접수: multipart `title` + `files`(이미지/PDF/PPTX 혼합, 순서 = 페이지 순서) → `202 {docId, processingStatus: "PENDING"}` |
+| POST | `/api/documents` | 동기 문서 생성: 동일한 multipart → `201` 문서 상세. 선택 `?requireSearchable=true`: 추출한 텍스트가 없으면 `422 OCR_REQUIRED`, 문서 미등록 |
+| GET | `/api/documents/{DOC-n}` | 문서 + 페이지 + `processingStatus` + `processingError` |
 | POST | `/api/documents/{DOC-n}/pages` | multipart `files` → 맨 뒤에 페이지 추가 |
 | PATCH | `/api/documents/{DOC-n}` | `{title}` |
 | DELETE | `/api/documents/{DOC-n}` | soft delete |
@@ -84,6 +85,12 @@ GRANT ALL PRIVILEGES ON devpbara.* TO 'devpbara'@'localhost';
 | GET | `/api/spaces/favorites` | 내 자주 쓰는 Space 목록 `[{id, title}]`, 최근 등록순 |
 | PUT | `/api/spaces/{id}/favorite` | 등록, 본문 없이 호출 → `200 {id, title}`. 같은 Space를 재등록해도 순서는 유지되며, 없는 Space는 `404` |
 | DELETE | `/api/spaces/{id}/favorite` | 내 등록 해제 → `204` (이미 해제된 경우 포함) |
+
+### 웹 문서의 페이지 준비
+
+- 접수 응답의 `Location`은 `/api/documents/{DOC-n}`이다. 목록과 상세의 `processingStatus`는 `PENDING`, `PROCESSING`, `READY`, `FAILED` 중 하나다. 페이지와 검색용 텍스트가 함께 커밋될 때 `READY`가 되며, 실패 이유는 상세의 `processingError`에만 제공한다.
+- Flyway V11에서 기존 문서는 `READY`로 유지된다. 원본은 `STORAGE_ROOT/document-uploads`에 임시 보관하고 성공 또는 실패 뒤 정리한다. 서버가 처리 도중 종료되면 작업의 10분 점유가 만료된 뒤 같은 DB·파일 저장소를 사용하는 서버가 다시 인수한다.
+- 컨테이너에서도 DB와 `STORAGE_ROOT`를 함께 보존해야 한다. 실패한 문서는 목록에서 삭제하고 파일을 확인한 뒤 다시 올릴 수 있다. MCP Skill의 동기 업로드와 준비된 문서에 페이지를 추가하는 API는 그대로 사용한다.
 
 ### Space 본문과 댓글
 

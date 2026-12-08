@@ -4,6 +4,7 @@ import com.devpbara.common.error.BusinessException;
 import com.devpbara.common.error.ErrorCode;
 import com.devpbara.document.domain.DocId;
 import com.devpbara.document.domain.Document;
+import com.devpbara.document.domain.DocumentProcessingStatus;
 import com.devpbara.document.mapper.DocumentMapper;
 import jakarta.persistence.EntityManager;
 import java.sql.Timestamp;
@@ -48,7 +49,8 @@ public class DocumentRepositoryImpl implements DocumentRepository {
             SELECT d.id, d.title, d.updated_at,
                    (SELECT COUNT(*) FROM pages p WHERE p.document_id = d.id) AS total_pages,
                    (SELECT COUNT(*) FROM specs s WHERE s.document_id = d.id AND s.deleted_at IS NULL) AS spec_count,
-                   (SELECT p.image_key FROM pages p WHERE p.document_id = d.id AND p.page_number = 1) AS thumbnail_key
+                   (SELECT p.image_key FROM pages p WHERE p.document_id = d.id AND p.page_number = 1) AS thumbnail_key,
+                   d.processing_status
             FROM documents d
             WHERE d.deleted_at IS NULL
             ORDER BY d.updated_at DESC, d.id DESC
@@ -65,7 +67,8 @@ public class DocumentRepositoryImpl implements DocumentRepository {
                         ((Number) row[3]).intValue(),
                         ((Number) row[4]).intValue(),
                         (String) row[5],
-                        toLocalDateTime(row[2])))
+                        toLocalDateTime(row[2]),
+                        DocumentProcessingStatus.valueOf((String) row[6])))
                 .toList();
     }
 
@@ -94,7 +97,9 @@ public class DocumentRepositoryImpl implements DocumentRepository {
                         throw new BusinessException(ErrorCode.CONFLICT, "업로드 중 문서가 변경되었습니다. 다시 시도하세요.");
                     }
                     // 페이지 업로드는 동시 제목 변경을 덮어쓰지 않는다.
-                    existing.update(existing.getTitle(), existing.getProjectId(), document.getUpdatedAt(), null);
+                    LocalDateTime updatedAt = document.getUpdatedAt().isAfter(existing.getUpdatedAt())
+                            ? document.getUpdatedAt() : existing.getUpdatedAt();
+                    existing.update(existing.getTitle(), existing.getProjectId(), updatedAt, null);
                     appendPages(existing, document);
                     return existing;
                 })

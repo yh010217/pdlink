@@ -61,8 +61,9 @@ public class DocumentService {
 
     /** 맨 뒤에 페이지 추가 (C-10). */
     public Document addPages(DocId docId, List<UploadedFile> files) {
-        List<PageImage> images = pageImageConverter.convert(files);
         Document document = findActive(docId);
+        document.ensureReady();
+        List<PageImage> images = pageImageConverter.convert(files);
         return saveWithPages(document, images, LocalDateTime.now(clock));
     }
 
@@ -87,13 +88,7 @@ public class DocumentService {
         List<PageSearchText> searchTexts = new ArrayList<>();
         try {
             for (PageImage image : images) {
-                String key = newImageKey(document.getId(), image.extension());
-                fileStorage.save(key, new ByteArrayInputStream(image.content()));
-                savedKeys.add(key);
-                var page = document.addPage(key, image.width(), image.height(), now);
-                if (image.searchText() != null) {
-                    searchTexts.add(new PageSearchText(page.pageNumber(), image.searchText()));
-                }
+                storePage(document, image, now, savedKeys, searchTexts);
             }
             return documentRepository.saveWithPages(document, previousPageCount, searchTexts);
         } catch (RuntimeException e) {
@@ -102,12 +97,23 @@ public class DocumentService {
         }
     }
 
+    void storePage(Document document, PageImage image, LocalDateTime now,
+                   List<String> savedKeys, List<PageSearchText> searchTexts) {
+        String key = newImageKey(document.getId(), image.extension());
+        savedKeys.add(key);
+        fileStorage.save(key, new ByteArrayInputStream(image.content()));
+        var page = document.addPage(key, image.width(), image.height(), now);
+        if (image.searchText() != null) {
+            searchTexts.add(new PageSearchText(page.pageNumber(), image.searchText()));
+        }
+    }
+
     /** 페이지 번호 대신 UUID를 쓴다 — 동시에 페이지를 추가해도 파일이 덮어써지지 않게. */
     private static String newImageKey(DocId docId, String extension) {
         return "documents/" + docId + "/" + UUID.randomUUID() + "." + extension;
     }
 
-    private void deleteQuietly(String key) {
+    void deleteQuietly(String key) {
         try {
             fileStorage.delete(key);
         } catch (RuntimeException e) {
