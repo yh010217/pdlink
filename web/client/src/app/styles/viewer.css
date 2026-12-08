@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 14px;
+  padding: 0 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   z-index: var(--z-float);
@@ -199,7 +199,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px 6px;
+  padding: 12px 14px 8px;
   font-size: 11.5px;
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
@@ -374,7 +374,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: var(--layout-section-gap);
   padding: 28px 36px 76px;
 }
 
@@ -750,8 +750,8 @@
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px 10px;
+  gap: 12px;
+  padding: 16px;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -764,17 +764,16 @@
   min-height: 0;
   list-style: none;
   margin: 0;
-  padding: 8px 10px 12px;
+  padding: 12px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
-/* 선택된 인스펙터가 열려 있을 때도 상단 목록은 깔끔하게 유지되어 1클릭 전환이 가능하다 */
 .side-panel--has-selection .side-panel-list {
-  flex: 0 1 38%;
-  min-height: 112px;
+  flex: 0 1 auto;
+  max-height: 38%;
 }
 
 .spec-row {
@@ -788,8 +787,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  padding: 8px 10px;
+  gap: 4px;
+  padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -872,7 +871,7 @@ a.spec-chip:hover {
 
 /* 선택된 핀 전용 하단 인스펙터 (중첩 박스 제거 · 깔끔한 헤어라인 섹션) */
 .spec-inspector {
-  flex: 1 1 62%;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -898,7 +897,7 @@ a.spec-chip:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 11px 12px 9px 14px;
+  padding: 12px 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -920,16 +919,16 @@ a.spec-chip:hover {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--layout-group-gap);
 }
 
 .spec-inspector-summary {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--layout-item-gap);
 }
 
 .spec-inspector-title {
@@ -1053,7 +1052,7 @@ a.spec-chip:hover {
 .inspector-section {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--layout-item-gap);
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
 }

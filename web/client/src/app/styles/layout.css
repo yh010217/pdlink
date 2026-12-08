@@ -166,15 +166,15 @@
 }
 
 .sidebar-favorites {
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--color-border);
 }
 
 .sidebar-favorite-list {
   display: grid;
   gap: 4px;
-  margin: 4px 0 0 14px;
+  margin: var(--layout-item-gap) 0 0 14px;
   padding: 0 0 0 8px;
   border-left: 1px solid var(--color-border);
   list-style: none;
@@ -203,8 +203,8 @@
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 14px;
+  gap: var(--layout-item-gap);
+  padding-top: var(--layout-group-gap);
   border-top: 1px solid var(--color-border);
 }
 
@@ -324,11 +324,11 @@
 /* 화면 제목 줄 */
 .page-head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 16px;
-  margin-bottom: 24px;
+  margin-bottom: var(--layout-section-gap);
 }
 
 .page-heading {
@@ -342,8 +342,15 @@
 }
 
 .page-heading p {
-  margin: 4px 0 0;
+  margin: var(--layout-item-gap) 0 0;
   font-size: var(--text-sm);
+}
+
+.section-heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
 }
 
 .page-actions {
@@ -358,8 +365,8 @@
 }
 
 .panel {
-  padding: 18px 20px;
-  margin-bottom: 20px;
+  padding: 20px;
+  margin-bottom: var(--layout-section-gap);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -381,18 +388,28 @@
 .notice {
   max-width: 580px;
   margin: 48px auto;
-  padding: 26px;
+  padding: var(--layout-section-gap);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
 
+.notice--empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
 .notice p {
   margin: 0;
+}
+
+.notice:not(.notice--empty) > div:last-child {
+  margin-top: var(--layout-item-gap);
 }
 
 .notice-image {
@@ -409,7 +426,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: var(--layout-section-gap);
   background: radial-gradient(circle at 50% 0%, rgba(180, 235, 255, 0.22), transparent 55%),
     var(--color-background);
 }
@@ -438,15 +455,19 @@
 
 .auth-card {
   width: min(380px, 100%);
-  padding: 24px;
+  padding: var(--layout-section-gap);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   animation: modal-in var(--duration-slow) var(--ease-out);
+}
+
+.auth-card .form > button[type='submit'] {
+  margin-top: var(--layout-item-gap);
 }
 
 /* ---------- 반응형 ---------- */

@@ -3,7 +3,7 @@ import { EmptyState, IconAlertCircle, IconArrowLeft } from '@/shared/ui';
 
 export function NotFoundPage() {
   return (
-    <section className="notice" style={{ border: 0, padding: 0 }}>
+    <section className="notice notice--empty">
       <EmptyState
         icon={<IconAlertCircle size={22} />}
         title="페이지를 찾을 수 없습니다"

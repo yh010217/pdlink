@@ -130,9 +130,12 @@ export function DocumentListPage() {
       </div>
 
       {showUpload && (
-        <div className="panel">
+        <section className="panel doc-upload-panel" aria-labelledby="document-upload-heading">
+          <h2 className="section-heading" id="document-upload-heading">
+            문서 업로드
+          </h2>
           <UploadDocumentForm onCreated={(doc) => navigate(`/docs/${doc.docId}`)} />
-        </div>
+        </section>
       )}
 
       {error && <FormError message={error} />}

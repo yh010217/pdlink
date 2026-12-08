@@ -5,8 +5,10 @@
 }
 
 .admin-desc {
-  margin: -10px 0 18px;
-  font-size: var(--text-sm);
+  max-width: 65ch;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 }
 
 .admin-desc code {
@@ -20,8 +22,16 @@
 .admin-form {
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: var(--layout-group-gap);
   flex-wrap: wrap;
+}
+
+.admin-form > .section-heading {
+  flex-basis: 100%;
+}
+
+.admin-results-heading {
+  margin-bottom: var(--layout-group-gap);
 }
 
 .admin-form-path {
@@ -51,7 +61,7 @@
 
 .table th,
 .table td {
-  padding: 11px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: middle;
@@ -77,11 +87,16 @@
   background: var(--color-muted-bg);
 }
 
-.table-cell-wrap {
+.table .table-cell-wrap {
   white-space: normal;
   min-width: 180px;
+  overflow-wrap: anywhere;
 }
 
-.table-action-col {
+.table td > .muted {
+  margin-top: 4px;
+}
+
+.table .table-action-col {
   text-align: right;
 }

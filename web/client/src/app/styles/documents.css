@@ -10,7 +10,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(264px, 1fr));
-  gap: 20px;
+  gap: 24px;
 }
 
 .doc-card {
@@ -71,11 +71,11 @@
 }
 
 .doc-card-body {
-  padding: 14px 16px 14px;
+  padding: 12px 16px 16px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 7px;
+  gap: 4px;
 }
 
 .doc-card-heading {
@@ -83,6 +83,7 @@
   align-items: center;
   gap: 4px;
   width: 100%;
+  margin-bottom: 4px;
 }
 
 .doc-card-title {
@@ -126,7 +127,9 @@
 }
 
 .doc-card-actions {
-  margin: auto 12px 12px;
+  margin-top: auto;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
 }
 
 /* 카드 하단 버튼 — 소프트 카피바라 브라운 틴트 + 동심원 반경 */
@@ -197,7 +200,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px 12px;
-  margin-bottom: 12px;
+  margin-bottom: var(--layout-group-gap);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
@@ -223,7 +226,7 @@
 }
 
 .code-dialog-item {
-  padding: 12px 14px;
+  padding: 12px 16px;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -290,10 +293,15 @@
 }
 
 /* ---------- 새 문서 업로드 ---------- */
+.doc-upload-panel {
+  display: grid;
+  gap: var(--layout-group-gap);
+}
+
 .upload-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--layout-group-gap);
 }
 
 .dropzone {
@@ -422,8 +430,10 @@
 .upload-submit {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
+  padding-top: var(--layout-group-gap);
+  border-top: 1px solid var(--color-border);
 }
 
 .upload-title-field {

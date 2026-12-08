@@ -92,6 +92,10 @@ export function AdminGitLabPage() {
       <div className="page-head">
         <div className="page-heading">
           <h1>GitLab 연동</h1>
+          <p className="muted admin-desc">
+            대상 브랜치에 Push되면 서버가 바뀐 파일을 GitLab에서 읽어 <code>@spec</code> 주석 위치를
+            갱신합니다. 설정 방법은 저장소의 <code>gitlab-sync/README.md</code>를 참고하세요.
+          </p>
         </div>
         <div className="page-actions">
           <Button icon={<IconRefresh size={15} />} onClick={load}>
@@ -99,12 +103,14 @@ export function AdminGitLabPage() {
           </Button>
         </div>
       </div>
-      <p className="muted admin-desc">
-        대상 브랜치에 Push되면 서버가 바뀐 파일을 GitLab에서 읽어 <code>@spec</code> 주석 위치를
-        갱신합니다. 설정 방법은 저장소의 <code>gitlab-sync/README.md</code>를 참고하세요.
-      </p>
-
-      <form className="panel admin-form" onSubmit={handleRegister}>
+      <form
+        className="panel admin-form"
+        aria-labelledby="gitlab-register-heading"
+        onSubmit={handleRegister}
+      >
+        <h2 className="section-heading" id="gitlab-register-heading">
+          프로젝트 등록
+        </h2>
         <label className="form-field admin-form-path">
           <span>GitLab 프로젝트 경로 또는 ID</span>
           <input
@@ -118,19 +124,20 @@ export function AdminGitLabPage() {
           <span className="form-field-label">
             대상 브랜치 <small>기본: develop</small>
           </span>
-          <input
-            placeholder="develop"
-            value={branch}
-            onChange={(e) => setBranch(e.target.value)}
-          />
+          <input placeholder="develop" value={branch} onChange={(e) => setBranch(e.target.value)} />
         </label>
         <Button type="submit" variant="brand" disabled={submitting || !path.trim()}>
           {submitting ? '등록 중…' : '등록 + 전체 스캔'}
         </Button>
       </form>
 
+      <h2 className="section-heading admin-results-heading" id="gitlab-projects-heading">
+        등록된 프로젝트
+      </h2>
       {error && <FormError message={error} />}
-      {!error && projects === null && <LoadingState label="프로젝트 목록을 불러오는 중…" centered />}
+      {!error && projects === null && (
+        <LoadingState label="프로젝트 목록을 불러오는 중…" centered />
+      )}
 
       {projects !== null && projects.length === 0 && (
         <EmptyState
@@ -142,7 +149,7 @@ export function AdminGitLabPage() {
 
       {projects !== null && projects.length > 0 && (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table" aria-labelledby="gitlab-projects-heading">
             <thead>
               <tr>
                 <th>프로젝트</th>
