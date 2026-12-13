@@ -1,5 +1,5 @@
 import { Check, MessageSquare, Pencil, Plus, RotateCcw, Send, Trash2, X } from 'lucide-react';
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import {
   createSpaceDiscussion,
@@ -11,7 +11,7 @@ import {
   type SpaceDiscussion,
 } from '@/entities/space';
 import { errorMessage } from '@/shared/api';
-import { Button, FormError, IconButton } from '@/shared/ui';
+import { Button, FormError, IconButton, IconRefresh } from '@/shared/ui';
 import { SpaceBlocks } from './SpaceBlocks';
 import { spaceBlockElementId } from './spaceBlockEditing';
 import type { useSpaceDiscussions } from './useSpaceDiscussions';
@@ -40,6 +40,8 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
   const [actionError, setActionError] = useState('');
   const region = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const addComment = useRef<HTMLButtonElement>(null);
+  const newCommentField = useRef<HTMLTextAreaElement>(null);
   const panelId = useId();
   const threads = view.threads ?? [];
   const blockIds = new Set(space.blocks.map((block) => block.id));
@@ -148,6 +150,7 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
     if (await modify(() => createSpaceDiscussion(space.id, target ?? null, body))) {
       setFilter('open');
       setComposing(false);
+      window.requestAnimationFrame(() => addComment.current?.focus({ preventScroll: true }));
       return true;
     }
     return false;
@@ -208,7 +211,7 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
             className="space-review-panel"
             tabIndex={-1}
             role="dialog"
-            aria-label={target ? '블록 댓글' : 'Space 댓글'}
+            aria-label={target ? '선택한 블록의 댓글' : 'Space 댓글'}
             onKeyDown={(event) => {
               if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
                 event.stopPropagation();
@@ -217,23 +220,12 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
             }}
           >
             <div className="space-review-panel-head">
-              <strong>
-                {target ? '블록 댓글' : '댓글'}{' '}
-                <span className="space-review-count">
-                  {target ? (counts.get(target)?.total ?? 0) : threads.length}
-                </span>
-              </strong>
-              <IconButton aria-label="댓글 닫기" title="댓글 닫기" onClick={closePanel}>
-                <X size={16} />
-              </IconButton>
-            </div>
-            <div className="space-review-content">
+              {target === undefined && (
+                <strong>
+                  댓글 <span className="space-review-count">{threads.length}</span>
+                </strong>
+              )}
               <div className="space-review-actions">
-                {target && (
-                  <Button size="sm" variant="ghost" onClick={() => showPanel(anchor)}>
-                    전체 댓글
-                  </Button>
-                )}
                 <select
                   aria-label="댓글 상태"
                   value={filter}
@@ -249,9 +241,33 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
                   disabled={view.loading}
                   onClick={view.refresh}
                 >
-                  <RotateCcw size={14} />
+                  <IconRefresh size={14} />
+                </IconButton>
+                {!readOnly && (
+                  <IconButton
+                    ref={addComment}
+                    aria-label={target ? '블록에 댓글 달기' : 'Space 전체에 댓글 달기'}
+                    title={target ? '블록에 댓글 달기' : 'Space 전체에 댓글 달기'}
+                    aria-expanded={composing}
+                    active={composing}
+                    disabled={busy}
+                    onClick={() => {
+                      if (composing) {
+                        newCommentField.current?.focus();
+                      } else {
+                        setComposing(true);
+                      }
+                    }}
+                  >
+                    <Plus size={16} />
+                  </IconButton>
+                )}
+                <IconButton aria-label="댓글 닫기" title="댓글 닫기" onClick={closePanel}>
+                  <X size={16} />
                 </IconButton>
               </div>
+            </div>
+            <div className="space-review-content">
               {view.loading && (
                 <p className="muted small" role="status">
                   댓글을 불러오는 중…
@@ -263,30 +279,31 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
               {!readOnly && composing && (
                 <CommentForm
                   key={target ?? 'page'}
-                  label={target ? '블록에 새 댓글' : 'Space 전체에 새 댓글'}
+                  fieldRef={newCommentField}
+                  label="새 댓글"
                   disabled={busy}
                   onSubmit={create}
-                  onCancel={() => setComposing(false)}
+                  onCancel={() => {
+                    setComposing(false);
+                    addComment.current?.focus();
+                  }}
                 />
               )}
-              {!readOnly && !composing && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  icon={<Plus size={14} />}
-                  onClick={() => setComposing(true)}
-                >
-                  {target ? '블록에 댓글 달기' : 'Space 전체에 댓글 달기'}
-                </Button>
-              )}
-              {!view.loading && !view.error && !shown.length && (
-                <p className="muted small">표시할 스레드가 없습니다.</p>
+              {!composing && !view.loading && !view.error && !shown.length && (
+                <p className="muted small">
+                  {filter === 'resolved'
+                    ? '해결된 댓글이 없습니다.'
+                    : filter === 'open'
+                      ? '미해결 댓글이 없습니다.'
+                      : '댓글이 없습니다.'}
+                </p>
               )}
               {shown.map((thread) => (
                 <DiscussionThread
                   key={thread.id}
                   spaceId={space.id}
                   thread={thread}
+                  showAnchor={target === undefined}
                   detached={
                     thread.detached || Boolean(thread.blockId && !blockIds.has(thread.blockId))
                   }
@@ -307,6 +324,7 @@ export function SpaceReview({ space, embedSpecUrl, view, actions }: Props) {
 function DiscussionThread({
   spaceId,
   thread,
+  showAnchor,
   detached,
   jump,
   modify,
@@ -315,6 +333,7 @@ function DiscussionThread({
 }: {
   spaceId: string;
   thread: SpaceDiscussion;
+  showAnchor: boolean;
   detached: boolean;
   jump: (blockId: string) => void;
   modify: Modify;
@@ -324,97 +343,118 @@ function DiscussionThread({
   const [editing, setEditing] = useState<string | null>(null);
   const [replying, setReplying] = useState(false);
   const resolutionLabel = thread.resolved ? '다시 열기' : '해결';
+  const resolution = (
+    <>
+      {thread.resolved && <small className="muted">해결됨</small>}
+      {!readOnly && (
+        <IconButton
+          disabled={disabled}
+          aria-label={resolutionLabel}
+          title={resolutionLabel}
+          onClick={() =>
+            void modify(() => resolveSpaceDiscussion(spaceId, thread.id, !thread.resolved))
+          }
+        >
+          {thread.resolved ? <RotateCcw size={14} /> : <Check size={15} />}
+        </IconButton>
+      )}
+    </>
+  );
+
   return (
     <section className="space-thread" aria-label="댓글 스레드">
-      <div className="space-review-panel-head">
-        {thread.blockId && !detached ? (
-          <Button size="sm" variant="ghost" onClick={() => jump(thread.blockId!)}>
-            본문으로 이동
-          </Button>
-        ) : (
-          <small className="muted">
-            {detached ? '대상 블록이 삭제되었거나 합쳐졌습니다' : 'Space 전체'}
-          </small>
-        )}
-        <div className="space-thread-actions">
-          {thread.resolved && <small className="muted">해결됨</small>}
-          {!readOnly && (
-            <IconButton
-              disabled={disabled}
-              aria-label={resolutionLabel}
-              title={resolutionLabel}
-              onClick={() =>
-                void modify(() => resolveSpaceDiscussion(spaceId, thread.id, !thread.resolved))
-              }
-            >
-              {thread.resolved ? <RotateCcw size={14} /> : <Check size={15} />}
-            </IconButton>
+      {showAnchor && (
+        <div className="space-thread-context">
+          {thread.blockId && !detached ? (
+            <Button size="sm" variant="ghost" onClick={() => jump(thread.blockId!)}>
+              본문으로 이동
+            </Button>
+          ) : (
+            <small className="muted">
+              {detached ? '대상 블록이 삭제되었거나 합쳐졌습니다' : 'Space 전체'}
+            </small>
           )}
+          <div className="space-thread-actions">{resolution}</div>
         </div>
-      </div>
-      {thread.anchorExcerpt && (
+      )}
+      {showAnchor && thread.anchorExcerpt && (
         <blockquote className="space-thread-excerpt">{thread.anchorExcerpt}</blockquote>
       )}
+      {!showAnchor && !thread.comments.length && (
+        <div className="space-thread-actions space-thread-resolution">{resolution}</div>
+      )}
       <ol className="space-thread-comments">
-        {thread.comments.map((comment) => (
-          <li key={comment.id}>
-            <span className="space-comment-avatar" aria-hidden="true">
-              {Array.from(comment.author?.trim() ?? '')[0] || '?'}
-            </span>
-            <div className="space-comment-main">
-              <div className="space-thread-byline">
-                <strong>{comment.author ?? '탈퇴한 사용자'}</strong>
-                <time dateTime={comment.createdAt}>
-                  {dateFormat.format(new Date(comment.createdAt))}
-                </time>
-                {comment.edited && !comment.deleted && <span>수정됨</span>}
-                {!readOnly && comment.mine && !comment.deleted && editing !== comment.id && (
-                  <div className="space-comment-owner-actions">
-                    <IconButton
-                      aria-label="댓글 수정"
-                      title="댓글 수정"
-                      disabled={disabled}
-                      onClick={() => setEditing(comment.id)}
-                    >
-                      <Pencil size={13} />
-                    </IconButton>
-                    <IconButton
-                      aria-label="댓글 삭제"
-                      title="댓글 삭제"
-                      disabled={disabled}
-                      onClick={() => {
-                        if (window.confirm('이 댓글을 삭제할까요?')) {
-                          void modify(() => deleteSpaceComment(spaceId, thread.id, comment.id));
-                        }
-                      }}
-                    >
-                      <Trash2 size={13} />
-                    </IconButton>
-                  </div>
+        {thread.comments.map((comment, index) => {
+          const ownerActions =
+            !readOnly && comment.mine && !comment.deleted && editing !== comment.id;
+          const inlineResolution = !showAnchor && index === 0 && (!readOnly || thread.resolved);
+          return (
+            <li key={comment.id}>
+              <span className="space-comment-avatar" aria-hidden="true">
+                {Array.from(comment.author?.trim() ?? '')[0] || '?'}
+              </span>
+              <div className="space-comment-main">
+                <div className="space-thread-byline">
+                  <strong>{comment.author ?? '탈퇴한 사용자'}</strong>
+                  <time dateTime={comment.createdAt}>
+                    {dateFormat.format(new Date(comment.createdAt))}
+                  </time>
+                  {comment.edited && !comment.deleted && <span>수정됨</span>}
+                  {(ownerActions || inlineResolution) && (
+                    <div className="space-comment-owner-actions">
+                      {ownerActions && (
+                        <>
+                          <IconButton
+                            aria-label="댓글 수정"
+                            title="댓글 수정"
+                            disabled={disabled}
+                            onClick={() => setEditing(comment.id)}
+                          >
+                            <Pencil size={13} />
+                          </IconButton>
+                          <IconButton
+                            aria-label="댓글 삭제"
+                            title="댓글 삭제"
+                            disabled={disabled}
+                            onClick={() => {
+                              if (window.confirm('이 댓글을 삭제할까요?')) {
+                                void modify(() =>
+                                  deleteSpaceComment(spaceId, thread.id, comment.id),
+                                );
+                              }
+                            }}
+                          >
+                            <Trash2 size={13} />
+                          </IconButton>
+                        </>
+                      )}
+                      {inlineResolution && resolution}
+                    </div>
+                  )}
+                </div>
+                {editing === comment.id && !comment.deleted ? (
+                  <CommentForm
+                    label="댓글 수정"
+                    initial={comment.body}
+                    disabled={disabled}
+                    onCancel={() => setEditing(null)}
+                    onSubmit={async (body) => {
+                      const saved = await modify(() =>
+                        editSpaceComment(spaceId, thread.id, comment.id, body),
+                      );
+                      if (saved) setEditing(null);
+                      return saved;
+                    }}
+                  />
+                ) : (
+                  <p className={`space-comment-text${comment.deleted ? ' muted' : ''}`}>
+                    {comment.deleted ? '삭제된 댓글입니다.' : comment.body}
+                  </p>
                 )}
               </div>
-              {editing === comment.id && !comment.deleted ? (
-                <CommentForm
-                  label="댓글 수정"
-                  initial={comment.body}
-                  disabled={disabled}
-                  onCancel={() => setEditing(null)}
-                  onSubmit={async (body) => {
-                    const saved = await modify(() =>
-                      editSpaceComment(spaceId, thread.id, comment.id, body),
-                    );
-                    if (saved) setEditing(null);
-                    return saved;
-                  }}
-                />
-              ) : (
-                <p className={`space-comment-text${comment.deleted ? ' muted' : ''}`}>
-                  {comment.deleted ? '삭제된 댓글입니다.' : comment.body}
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
       {!readOnly && (
         <>
@@ -449,12 +489,14 @@ function DiscussionThread({
 
 function CommentForm({
   label,
+  fieldRef,
   initial = '',
   disabled,
   onSubmit,
   onCancel,
 }: {
   label: string;
+  fieldRef?: Ref<HTMLTextAreaElement>;
   initial?: string;
   disabled: boolean;
   onSubmit: (text: string) => Promise<boolean>;
@@ -474,6 +516,7 @@ function CommentForm({
       }}
     >
       <textarea
+        ref={fieldRef}
         aria-label={label}
         placeholder={`${label}…`}
         rows={2}
